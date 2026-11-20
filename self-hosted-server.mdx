@@ -52,6 +52,8 @@ Usage: vibex-server [serve|status|stop|pairing-code|revoke|config-check|tui]
   pairing-code [--permission <level>] [--ttl-ms N] [--json]
                                           生成一次性配对码及其连接串
   revoke DEVICE_ID [--reason TEXT]        撤销已配对设备
+  im list|pair|revoke|bindings|unbind|test|enable|disable
+                                          管理 IM 频道：列出、配对、撤销身份、绑定、测试和启停
   config-check                            校验 VIBEX_* 部署配置
   tui                                     在容器里启动 Vibex TUI
 ```
@@ -65,6 +67,19 @@ docker exec -it vibex-server vibex-server tui
 ```
 
 TUI 与桌面端、移动端是同一类客户端：它连接这个运行时，读取同一批会话，不会在容器里再启动一个后端。详见 [Vibex TUI](/tui)。
+
+## IM 频道
+
+`vibex-server` 随运行时一起启动 IM 服务，所以常驻主机不需要桌面端也能接 Telegram。所有管理都在命令行完成，例如给一个群签发配对码：
+
+```bash
+vibex-server im pair --channel "Team bot" --chat -1001234567890
+vibex-server im list --json
+vibex-server im test --channel "Team bot"
+vibex-server im enable --channel "Team bot"
+```
+
+Bot token 写在 `<home>/im-secrets.json`，因此要把 home 挂成持久卷。频道、配对、绑定、消息保留和诊断边界见 [IM 频道](/im-channels)。
 
 ## 部署形态
 ### 只监听本机（默认）

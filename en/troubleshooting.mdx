@@ -103,6 +103,19 @@ Vibex's terminal scrollback buffer is fixed at 10000 lines; earlier output has a
 4. When `revoked` appears, you must pair again; when `resync_required` appears, wait for the authority to finish synchronizing.
 5. When using Relay, check `/health` and `/api/info`—and note that Relay has **no** `/api/v2/info`.
 
+## IM channels do not respond
+
+| Symptom | Likely cause | What to do |
+| --- | --- | --- |
+| There is no **IM channels** section | The beta switch is off. | Turn on **Settings → Developer → Experimental features → IM channels (beta)**. |
+| The bot ignores a direct message | The channel is not enabled, or this identity is not paired. | Check **Enabled** on the channel page, generate a new code, and send `/pair <code>` in the direct message. |
+| Nothing happens in a group | The group is unpaired, the message does not mention the bot, or the bot's privacy mode only shows it commands. | Mint a group code with `vibex-server im pair --channel ... --chat <chat id>` and mention the bot. |
+| The bot goes offline after the desktop closes | The desktop hosted the connection. | Run `vibex-server` on a host that stays up; the channel starts with the runtime. |
+| The pairing code is rejected | It expired, or it was used in the other kind of chat. | Generate another; a group needs a code minted with `--chat`. |
+| The channel state is **Needs attention** | The token is stale, the app is unpublished, or the network is down. | Read the error and retry time on the channel page. |
+
+The full walkthrough, commands and retention rules are in [IM channels](/en/im-channels).
+
 ## TUI will not start or attach
 
 | Symptom | Likely cause | What to do |

@@ -38,7 +38,7 @@ You can also choose **Temporary session** to try a prompt without binding a proj
 
 ## 4. Complete your first session
 
-1. At the top of the composer, choose the Agent, provider profile, model, and **Thinking depth**.
+1. Use the composer's **run configuration** chip to choose the Agent, provider profile, model, and **Thinking depth**; the chip reads `provider/model · thinking depth`.
 2. Enter a focused task, for example "Add install steps to `README.md`, and show the plan first".
 3. Watch the plan and tool calls in the timeline. When the Agent needs a file, a terminal, or permission, Vibex shows the request; choose **Allow** or **Deny**.
 4. When the Agent finishes, open the **Git** panel, review **Changes**, and decide whether to commit or keep asking.
@@ -62,7 +62,9 @@ You can combine several kinds of context:
 | `$` | Insert an enabled Skill. |
 | Attachment button | Add images and other session attachments. |
 
-Before sending you can choose the Agent, provider profile, model, thinking depth, conversation mode, and the built-in tools available to this session. Different Agents expose different options; the UI shows what the runtime probe reports.
+The run-configuration chip reads `provider/model · thinking depth`. Opening it puts the Agent row on top, the model list on the left, and thinking depth, conversation mode and the session's built-in tools in a column on the right. Different Agents expose different options; the UI shows what the runtime probe reports.
+
+A footer line sits under the composer: the session's Agent and project name on the left, the message schedule, the terminal and the context-usage ring on the right.
 
 A message written while a turn is running goes into the queue. You can edit it, delete it, steer the running turn, or schedule it for a later hour.
 

@@ -16,6 +16,7 @@ Vibex is local-first: the authoritative runtime stores projects, workspaces, ses
 | Browser profile | An isolated `user-data-dir` under the runtime home; imported login state lives there too |
 | Computer-use records | Redacted audit records under the runtime home; no screen pixels or typed text |
 | Gateway request ledger | The runtime database; tokens, latency, status, and routing metadata only |
+| IM channels | Channels, pairings, bindings, cards and message logs in the runtime database; bot tokens in the keychain, or `<home>/im-secrets.json` on a headless host. Audit rows are kept 180 days, message rows 14 days |
 | TUI preferences | `~/.vibex/tui-interface.json`, `~/.vibex/tui-keys.toml` (or the matching home) |
 | SSH / WSL connections | `ssh-connections.json`, `wsl-connections.json`, and the remote runtime registry under the desktop home |
 | Relay data | **None**. The Relay forwards encrypted frames and stores no business database |
@@ -70,6 +71,7 @@ Revoking a device in the authority's device list immediately closes its active c
 - Computer-use typed text, clipboard contents, and screenshots
 
 **Safe to keep:**
+- Redacted IM channel state (kind, enabled, connection state) with no chat id or message text
 - Version, channel, and platform
 - Structured error codes
 - Redacted timestamps

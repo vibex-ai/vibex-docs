@@ -1,0 +1,49 @@
+---
+title: "v0.1.7"
+description: "Agents can react to your messages, attachments are drawn above the bubble, sidebar folders nest across worktree scopes, and the transcript and TUI keep their place when a window changes."
+---
+
+## Highlights
+
+* **An Agent can react to your messages** — the new `vibex_react` tool lets an Agent attach any emoji to a user message. The runtime records it as a hidden system notice and the desktop draws it on the bubble's lower edge, in the same pill as delivery marks and the goal button. Whether a message gets a reaction is the Agent's choice; there is no random or automatic reaction.
+* **One switch governs reactions** — the switch lives in **Settings → Session → Message reactions** and ships on. Turning it off stops new reactions while the ones already recorded stay visible, and the same preference decides whether `vibex_react` appears in the tool catalogue.
+* **Attachments are drawn above the message** — pictures become thumbnails above the bubble and other files become file cards, instead of a line of text.
+* **Sidebar folders nest across worktree scopes** — a folder is an organization choice, not a worktree boundary. A parent in one workspace and a child in another are no longer detached; detailed mode lifts out-of-scope children to their own root so nothing disappears.
+* **Your reading place holds** — a reader scrolled up is no longer thrown to the live edge when the window is replaced, and the TUI can load older history even when a window already fits.
+
+## New features
+
+**Message reactions**
+
+* `vibex_react` accepts any emoji (a short expression up to 64 characters with no control characters) and records it as a hidden system notice; a newer reaction on the same message replaces the older one.
+* The desktop draws the reaction at the bubble's lower edge: a lone reaction is a quiet mark, and when it shares the pill with **steered** or **interrupted and resent**, or the goal button, one inset keeps them aligned.
+* **Settings → Session → Message reactions** is a feature switch, not a display filter: turning it off hides the tool from the catalogue, suppresses the invitation at the start of a human turn, and rejects a cached call.
+* The reaction is stored with the message, so later turns and authoritative refreshes do not change it.
+
+**Transcript and reading**
+
+* Attachments on a user message are drawn above the bubble: images as thumbnails, other files as file cards.
+* Your place survives a whole-window replacement: the new window reads back to the page holding the anchor, and when the anchor really cannot be honoured the view lands on the oldest row it does hold.
+* The TUI loads the page above a window that already fits the transcript band, so the wheel and PageUp keep working there.
+
+**Sidebar**
+
+* Folders nest across worktree scopes: validation and reconcile no longer detach a folder whose parent lives in another workspace.
+* Compact mode keeps the whole nested tree, while detailed mode lifts out-of-scope children to their own root so no folder or session disappears.
+
+## Fixes
+
+* A prompt that starts with a provider `/command` is no longer prefixed by the human-turn reaction invitation: a turn that executes a provider command skips the guideline, so the command stays the command.
+* Switching to a Provider whose model publishes a narrower effort scale settles the committed selection on what the binding accepted, instead of leaving an effort the Agent never offered and refusing later turns with `message_submission_runtime_binding_mismatch`.
+* A stopped or replaced window no longer costs the reader their place.
+
+## Internal, build and docs
+
+* Version numbers were bumped to `0.1.7`.
+* The runtime spec and its tests follow the new reaction semantics.
+
+## Related links
+
+* [View the full diff on GitHub](https://github.com/vibex-ai/vibex/compare/v0.1.6...v0.1.7)
+* [Previous release: v0.1.6](/en/changelog/v0.1.6)
+* [Back to the changelog](/en/changelog)

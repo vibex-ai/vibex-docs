@@ -52,6 +52,9 @@ Usage: vibex-server [serve|status|stop|pairing-code|revoke|config-check|tui]
   pairing-code [--permission <level>] [--ttl-ms N] [--json]
                                           mint a one-time code plus its pairing link
   revoke DEVICE_ID [--reason TEXT]        revoke a paired device
+  im list|pair|revoke|bindings|unbind|test|enable|disable
+                                          administer IM channels: list, pair, revoke
+                                          an identity, read bindings, test, enable
   config-check                            validate VIBEX_* deployment settings
   tui                                     start Vibex TUI inside the container
 ```
@@ -65,6 +68,19 @@ docker exec -it vibex-server vibex-server tui
 ```
 
 The TUI is the same kind of client as the desktop and mobile apps: it connects to this runtime and reads the same sessions. It never starts a second backend inside the container. See [Vibex TUI](/en/tui).
+
+## IM channels
+
+`vibex-server` starts the IM service with the rest of the runtime, so a long-running host reaches Telegram without a desktop. Administration happens on the command line; minting a code for a group, for example:
+
+```bash
+vibex-server im pair --channel "Team bot" --chat -1001234567890
+vibex-server im list --json
+vibex-server im test --channel "Team bot"
+vibex-server im enable --channel "Team bot"
+```
+
+Bot tokens live in `<home>/im-secrets.json`, so mount the home as a persistent volume. For channels, pairing, bindings, message retention and the diagnostics boundary, see [IM channels](/en/im-channels).
 
 ## Deployment shapes
 

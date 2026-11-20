@@ -9,7 +9,7 @@ A session stores the input, Agent output, and tool activity of one development t
 
 1. Choose the target project and location (**Local**, **New Worktree**, or **Temporary session**—see [Projects and workspaces](/en/workspaces)).
 2. At the far end of the workspace row, choose the **transport**: **Vibex interface** (the default, where Vibex draws the GUI timeline) or **Native terminal** (where the Agent's own CLI owns the conversation inside a PTY). See [Terminal mode](#terminal-mode).
-3. At the top of the composer, choose the Agent, provider profile, model, **Thinking depth**, **Conversation mode**, and the built-in tools available to this session.
+3. Use the composer's **run configuration** chip to choose the Agent, provider profile, model, **Thinking depth**, **Conversation mode**, and the built-in tools available to this session. The chip reads `provider/model · thinking depth`; opening it puts the Agent row on top, the model list on the left, and thinking depth, mode and feature toggles in a column on the right.
 4. Enter your task. Use `/` to pick a command or Prompt, `@` to reference a workspace file or an Agent, `$` to insert a Skill, or `↑` / `↓` to recall an earlier message from this session; you can also add attachments.
 5. Confirm the workspace and permission scope before sending. The Agent may need to read files, run terminal commands, or request extra authorization.
 
@@ -49,10 +49,10 @@ How it behaves:
 
 | Item | What you see |
 | --- | --- |
-| User and Agent messages | Markdown text, images, and attachments. |
+| User and Agent messages | Markdown text, images, and attachments. Attachments sit above the bubble (images as thumbnails), and the Agent's emoji reaction sits at the bubble's lower edge. |
 | Reasoning | A reasoning summary you can expand or collapse. |
 | Plan | Todo steps and their progress. |
-| Tool and process details | Tool name, argument summary, process and exit result, and a **{n} process events** count. |
+| Tool and process details | Tool name, argument summary, process and exit result, and a **{n} process events** count; a read of an image shows its thumbnail, and a click opens the full-window preview. |
 | Permission requests | Actions waiting for your approval or denial. |
 | Elicitation forms | Typed forms the Agent needs you to fill in. |
 | Delegation | Child Agent or delegated-task state and result. |
@@ -65,6 +65,8 @@ Right-click a user message, Agent answer, selection, process row, turn header or
 
 **Settings → Session** has **Auto-collapse tool calls**, off by default. With it on, a live run of tool activity draws only its one-line summary — changed files, commands, reads and failures — and you open the run to see the calls; a run holding an approval-pending row stays live.
 
+**Settings → Session → Message reactions** is on by default. While it is on, an Agent can use `vibex_react` to attach an emoji to any of your messages, and the reaction is drawn at the bubble's lower edge in the same pill as delivery marks. Turning it off stops new reactions; the ones already recorded stay visible.
+
 Tool arguments, terminal output, and file diffs may contain sensitive content. Review and redact before sharing diagnostics.
 
 ## Session groups and split panes
@@ -72,13 +74,22 @@ Tool arguments, terminal output, and file diffs may contain sensitive content. R
 A session group collects several sessions under one worktree, useful for several Agents or branches of one task:
 
 - Multi-select sessions in the sidebar and choose **New session group**.
-- **Split pane** to view members side by side, or **Merge panes** to return to one view.
-- The group header shows team state: running, waiting for approval, completed, or failed.
+- **Split pane** to view members side by side, or **Merge panes** to return to one view; the focused pane paints a focus ring, and a pane that loses the keyboard keeps its conversation.
+- The group name, live count and merge action replace the single session's title and menu in the title bar; hovering a group row offers collapse, more and new session.
+- The new-session page's filing control lists session groups beside folders, and a draft filed into a group joins it.
 - **Auto continue** can be enabled for the whole group.
 - Drag a group into a folder, swap it with another group, or drag it back to the workspace root; drag a member within the group to reorder, or out to remove it.
 - **Dissolve session group** does not delete the sessions.
 
 A group can only contain sessions from one worktree. Use several groups for several worktrees.
+
+## The composer
+
+The composer has two densities: a slim bar, or a full box that grows with the draft. The slim bar reads attach, input, expand, run configuration, send. The full box puts attachments on the left under the text, with run configuration and send on the right.
+
+A footer line sits under the input: the session's Agent mark and project name on the left, the message schedule, the terminal and the context-usage ring on the right. All three act on the session rather than the draft.
+
+In the run-configuration panel, tuning a thinking level, a conversation mode or a feature toggle keeps the panel open; picking a model closes it. A hand-typed `/name` executes only when the composer menu armed it; otherwise it is sent as ordinary text.
 
 ## Goals
 
@@ -105,7 +116,7 @@ A delegated task has a lifecycle:
 The UI shows:
 
 - The sidebar **ownership tree**: child sessions hang under the parent with a tree guide.
-- The session group's **team status header**: how many child Agents are running, waiting, or done.
+- The session group's **title bar**: the group name and live count replace a single session's title, and it reports how many child Agents are running, waiting, or done.
 - A **delegation card** that locates the child pane.
 - The `@` menu split into **Files** and **Agent delegation** tabs, each row saying what it names.
 

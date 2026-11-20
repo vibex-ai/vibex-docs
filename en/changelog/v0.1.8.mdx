@@ -1,0 +1,52 @@
+---
+title: "v0.1.8"
+description: "IM channels (beta) put Telegram in reach of the same runtime — create the bot in settings, pair, approve, and receive attachments — and settings pins undo beside close."
+---
+
+## Highlights
+
+* **Reach Vibex from a chat (beta)** — **Settings → IM channels** connects a Telegram bot to this runtime. Once paired, a chat message is a prompt and an approval button answers the same permission request the desktop shows. A channel accepts images and documents up to 10 MB, streams answers, splits long ones, publishes its command menu, and mirrors the Agent's reaction back into the chat.
+* **The entry stays hidden by default** — IM channels is a beta: turn on **IM channels (beta)** under **Settings → Developer → Experimental features** first. With the switch off, settings search and the command palette cannot find the section either.
+* **A friendlier settings page** — **Undo changes** is pinned beside the close button in the dialog's top-right corner, so it stays reachable while a long page scrolls; the Developer group is renamed **Experimental features**.
+* **Session and composer fixes** — Claude's `auto` mode is no longer rewritten to manual when model evidence offers it, a hand-typed `/name` is not executed as a provider command, and moving the caret into text that already holds a marker no longer opens the menu.
+
+## New features
+
+**IM channels (beta)**
+
+* The channel page is a master–detail surface: the channel list on the left, the selected channel's settings on the right. Adding a bot asks for a name, a bot token and a chat id, plus optional **Forum topic mode** (one topic per `/new` session; the bot must be a forum administrator).
+* Pairing uses a one-time code: press **Generate code** in settings to get a `VBX-ABC12-DEF34`-shaped code that expires in ten minutes, with a copy button beside it, then send `/pair <code>` in a direct message.
+* **Paired identities** can be revoked one at a time, **Session bindings** can be unbound, **New sessions** can name a default session whose workspace and Agent `/new` reuses, and **Language** decides how the bot replies in this one chat.
+* Commands cover `/status`, `/sessions`, `/use`, `/new`, `/agent`, `/provider`, `/model`, `/effort`, `/mode`, `/stop`, `/approve`, `/always`, `/deny`, `/say`, `/whoami`, `/unbind` and `/help`. Telegram publishes the table as the bot's command menu; where a command takes a choice, the reply carries buttons and also prints a short code, and the text form still works.
+* Approval cards offer the options the provider named. Every button carries a one-shot token, so a second tap, an expired card, or a button from another chat is refused.
+* Each assistant text block is its own message, edited as it streams; tool and reasoning activity share one progress line (**Thinking**, **Running a command**) that settles on **✅ Done**, or **⏹ Stopped.** after an interrupt.
+* An answer longer than one message is split on paragraph, line, then word boundaries and sent as `(1/3)`, `(2/3)`, in order. Markdown tables render as cells instead of their source.
+* A reaction the Agent sets on a user message is mirrored onto the chat message. Telegram only accepts its own reaction list, so an emoji outside it is skipped.
+* A diagnostic bundle gains an `imChannels` section with each channel's internal id, kind, whether it is enabled and configured, its connection state and failure counts — no chat id, session id or message text.
+
+**Settings**
+
+* **Undo changes** is pinned in the dialog's top-right corner beside the close button and no longer scrolls with the page.
+* The Developer page splits **FPS monitor** from **Experimental features**, which currently holds **IM channels (beta)**.
+
+## Fixes
+
+* Claude's model-gated `auto` mode stays `auto` when the model-scoped probe advertises it; a session that answers with another mode gets one system notice instead of a control that flips back silently.
+* A hand-typed `/name` executes only when the composer menu armed it; otherwise it is sent as the message you wrote, so a draft is no longer lost to `acp_slash_command_not_available`.
+* The `/`, `@` and `$` menu opens on typing, not on caret movement; after Escape it stays shut inside the same token.
+* A file link in a chat card opens targets outside the workspace as well.
+* IM channel reads, approvals and default-session changes run on the Tokio runtime instead of blocking or being dropped.
+* The turn header's Agent mark matches its label instead of another Agent's icon.
+
+## Internal, build and docs
+
+* Version numbers were bumped to `0.1.8`.
+* Headless deployments gain the `vibex-server im` command group for listing channels, pairing, revoking identities, reading bindings, testing a connection, and enabling or disabling a channel.
+* The runtime also carries a Lark / 飞书 adapter, but this release offers no setup entry for it, so this release offers a Telegram channel form only.
+* Channels, pairings, bindings and cards live in the runtime database; bot tokens live in the keychain or the host secret file; pairing and approval audit rows are kept 180 days, delivered-message rows 14 days.
+
+## Related links
+
+* [View the full diff on GitHub](https://github.com/vibex-ai/vibex/compare/v0.1.7...v0.1.8)
+* [Previous release: v0.1.7](/en/changelog/v0.1.7)
+* [Back to the changelog](/en/changelog)

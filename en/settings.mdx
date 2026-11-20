@@ -1,11 +1,11 @@
 ---
 title: "Settings"
-description: "Adjust Vibex's interface, workbench, sessions, remote instances, terminal, browser, computer use, and diagnostics."
+description: "Adjust Vibex's interface, workbench, sessions, IM channels, remote instances, terminal, browser, computer use, and diagnostics."
 ---
 
 Open **Settings** (`cmd-,`) to change the desktop's local preferences. Settings do not replace the Agent, Provider, MCP, or Skill configuration in the Config Center.
 
-A **Search settings** field at the top jumps straight to an option by name or keyword. Changed options show **Undo changes**.
+A **Search settings** field at the top jumps straight to an option by name or keyword. While there are unsaved changes, **Undo changes** sits beside the close button in the dialog's top-right corner, so it stays reachable while a long page scrolls.
 
 ## Sections
 
@@ -15,14 +15,15 @@ A **Search settings** field at the top jumps straight to an option by name or ke
 | **Appearance** | Theme, workbench background, window scale, interface and code fonts, motion, contrast. |
 | **Workbench** | Sidebar view, default new-session location, preview window host, layout memory, Git change count, editor autosave. |
 | **Remote instances** | SSH / WSL remote runtimes, pairing links, paired devices, compatibility, and uninstall. |
-| **Session** | Conversation content width, timeline display, message queue, auto-continue, Agent notifications. |
+| **IM channels** (beta) | Appears after the switch under **Developer → Experimental features**: Telegram bots, pairing, session bindings, and reply language. |
+| **Session** | Conversation content width, timeline display, message reactions, message queue, auto-continue, Agent notifications. |
 | **Archived sessions** | Automatic archiving window, restore, and permanent delete. |
 | **Terminal** | Default shell, the starting directory for new terminals, and where a terminal opens. |
 | **Browser** | Start page, search engine, frame quality, downloads, and login state. |
 | **Computer use** | Driver installation, system permissions, approval policy, panel, and timeout. |
 | **Shortcuts** | View, change, and reset keyboard shortcuts. |
 | **Data & Diagnostics** | Local storage usage and cleanup, diagnostics and recovery entry points. |
-| **Developer** | FPS monitor. |
+| **Developer** | FPS monitor and the experimental-feature switches. |
 | **About** | Version, channel, software updates, license, and platform information. |
 
 ## General
@@ -87,6 +88,7 @@ See [SSH and WSL remote runtimes](/en/ssh-runtime).
 
 Controls conversation content width (narrow / standard / full), timeline display (**turn preview rail**, **Agent generation status**, **reasoning display**, **expand reasoning by default**, **command card rendering**, **file edit card rendering**, **Auto-collapse tool calls**), and queue behavior:
 
+- **Message reactions**: let an Agent add emoji reactions to your messages, on by default. Turning it off stops new reactions while the ones already recorded stay visible; the same switch decides whether the runtime offers the `vibex_react` tool.
 - **Queue sending**: automatic or manual.
 - **Message send key**: Enter or Cmd/Ctrl+Enter.
 - **Auto-continue**: let eligible turns advance on their own; stops when input is needed. On by default.
@@ -162,15 +164,22 @@ Shows local storage usage (database, sessions, terminals, attachments, diagnosti
   These cleanup actions are **destructive** and cannot be rolled back. Read [Privacy and recovery](/en/privacy-and-recovery) first.
 </Warning>
 
+## IM channels (beta)
+
+This section is hidden by default. Turn on **IM channels (beta)** under **Settings → Developer → Experimental features** and it appears in the navigation; with the switch off, settings search and the command palette cannot find it either.
+
+The channel list is on the left and the selected channel's settings on the right: create and test a Telegram bot, generate pairing codes, manage paired identities and session bindings, and choose the default session for `/new` and the reply language. The full walkthrough is in [IM channels](/en/im-channels).
+
 ## Developer
 
 - **FPS monitor**: show frame rate and repaint information for diagnosing performance. While it is on, one sample a second is recorded to the diagnostics folder.
+- **Experimental features**: currently only **IM channels (beta)**, which reveals the section above.
 
 ## About
 
 Shows the current **version** and **channel** (Preview / ReleaseCandidate / Stable), platform information, and license, plus:
 
-- **Software update**: state and actions (**Check now** / **Download update** / **Install update** / **Restart now** / **Open release** / **Retry**). The manifest is signature-verified; a failed check never installs. The card shows the **latest version**, **publication time**, and **download size**, and renders the release notes as Markdown (**What's new in Vibex**); with no update it shows the installed version's notes.
+- **Software update**: state and actions (**Check now** / **Download update** / **Install update** / **Restart now** / **Open release** / **Retry**). The manifest is signature-verified; a failed check never installs. An interrupted download resumes from its retained partial file, so a large package on a slow link is no longer cancelled by a total timeout. The card shows the **latest version**, **publication time**, and **download size**, and renders the release notes as Markdown (**What's new in Vibex**); with no update it shows the installed version's notes.
 - **Environment summary**: copyable, non-sensitive environment information to attach to a report.
 - **Source code** / **Changelog**: open the repository and release notes.
 

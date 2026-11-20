@@ -1,0 +1,74 @@
+---
+title: "v0.1.9"
+description: "A reworked composer and session controls, a transcript rendered by turn id, steadier scrolling, SSH connections that adopt an existing runtime home, and resumable update downloads."
+---
+
+## Highlights
+
+* **The composer was reworked** — it glides between a slim bar and a box that grows with the draft. The bar reads attach, expand, run configuration, send, and the run-configuration chip reads `provider/model · thinking depth` so two Providers serving one model name are no longer indistinguishable. Thinking depth, conversation mode and Agent feature toggles move into a column docked beside the model list, so one panel owns the whole run configuration.
+* **Session controls moved to a footer line** — the line under the input carries the session's Agent mark and project name on the left, and the message schedule, the terminal and the context-usage ring on the right. None of the three edits the draft, so none of them sits inside the box you type into.
+* **The transcript renders through a new list** — timeline rows are keyed by turn id, with their own render boundary and their own scrollbar. An older page is spliced above the reader instead of rebuilding the timeline, a streaming turn only grows, and scrolling no longer rebuilds the transcript every frame.
+* **Images appear as thumbnails** — a sent or read row draws the picture itself and a click opens the same full-window preview; images outside the workspace (home directory, temp directory, a `file:` URI) show too.
+* **Session groups fold into the title bar** — a selected group member's title bar shows the group name, live count and merge action, group rows gain hover actions, the new-session page can file a draft into a group, and split panes keep their conversation and paint a focus ring.
+* **SSH can reuse a runtime already on the host** — the edit dialog detects and adopts an existing data directory, bringing its sessions and installed Agents; the desktop's network proxy also reaches the remote runtime.
+* **Large updates finish** — the download client now budgets the connection and each read stall instead of one total timeout, and resumes from its retained `.part` file; the assembled package is still verified against the signed size and hashes.
+
+## New features
+
+**Composer and run configuration**
+
+* The slim bar is one row: attach, input, expand, run configuration, send. A draft that wraps moves to the full box instead of folding controls into a 46px surface.
+* The full box derives its height from the draft and keeps its control row under the text: attachments on the left, run configuration and send on the right.
+* The run-configuration panel puts the Agent row on top and the Provider / model list below, with thinking depth, conversation mode and feature toggles in a docked column. Tuning a level or a mode keeps the panel open; picking a model closes it.
+* The panel's height follows the viewport only, so typing a search term does not make it jump.
+
+**Transcript and reading**
+
+* The timeline renders through `gpui::list`, keyed by turn id; the scrollbar has its own view, so a scroll repaints only the surface that changed.
+* An older page is spliced above the reader's row, so the reader does not move, and a streaming turn below never pushes a scrolled-up reader down.
+* A read row shows a thumbnail of the image and opens the same full-window preview as a transcript image.
+* A long session opens on a turn boundary instead of the middle of a running turn, so its history no longer looks missing.
+
+**Groups and panes**
+
+* The group name and live count move into the title bar; a group row's hover actions are collapse, more and new session.
+* The new-session page's filing control offers session groups beside folders; a draft filed into a group joins it.
+* Split panes paint a focus ring, and a pane that loses the keyboard in a layout wider than the four-pane budget keeps its conversation.
+
+**Remote and updates**
+
+* The SSH edit dialog gains **Runtime data directory**: leave it empty for the connection's own directory, or adopt one that already exists; **Detect existing data** marks the directories that are in use or hold no database.
+* The desktop's network proxy travels to the remote runtime as `VIBEX_NETWORK_PROXY_*` in the launcher's environment file, so Agent installs no longer fail on a host where the proxy is the only route out.
+* An update download resumes from its retained partial file, so a 100 MiB package on a slow link no longer ends as `app_update_network_failed`.
+
+## Fixes
+
+* A steer splits the projected turns, and an approval now settles across that split; closing the card no longer brings it straight back.
+* Session selection, history paging and token accounting read the authority actually on screen when the runtime is remote, instead of answering `session_not_found`.
+* A failed model or endpoint switch reports the specific error and the Agent's own refusal rather than a vague configuration unavailable.
+* Sending one queued message dispatches only that message, leaving the entries around it in place instead of reordering the queue.
+* Token counters never go backwards, so a stale read cannot make usage jump or go negative.
+* Injected runtime instructions no longer come back as a provider-named session title; the sidebar keeps the title seeded from your own words, and a one-time repair rebuilds the rows already overwritten.
+* A file link opens its tab before the panel is revealed, including when the editor is popped out into its own window.
+* The title bar's update panel is no longer culled by the strip's clip, so the button opens something you can see and click.
+* A pane that just lost focus in a wide split no longer collapses into the "select this pane" placeholder.
+* In-workspace directory junctions are followed the same way as symbolic links.
+
+## Performance
+
+* The transcript, the sidebar and the Agent poll each own a render boundary: a live batch notifies only the timeline surfaces, and scrolling the sidebar no longer repaints the workbench shell.
+* A short window is measured in one pass once seeded, while a long window still measures only the rows it paints; the first frame of a session no longer jumps as rows are measured one by one.
+* The transcript's tail and end anchor are maintained by the list itself, so a streaming turn no longer rebuilds the whole document.
+
+## Internal, build and docs
+
+* Version numbers were bumped to `0.1.9`.
+* The desktop moves to GPUI Kit 0.10.0 and runs on `gpui-fast`.
+* 0.1.9 ships desktop packages, the headless server and container images only; there are no Android or iOS packages, and the mobile client returns on the previous backend in a later release.
+* The scroll, anchor and render-boundary decisions are recorded in the desktop design notes.
+
+## Related links
+
+* [View the full diff on GitHub](https://github.com/vibex-ai/vibex/compare/v0.1.8...v0.1.9)
+* [Previous release: v0.1.8](/en/changelog/v0.1.8)
+* [Back to the changelog](/en/changelog)

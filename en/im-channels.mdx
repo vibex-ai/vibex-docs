@@ -1,0 +1,178 @@
+---
+title: "IM channels"
+description: "Connect a Telegram chat to this runtime: create the bot, pair, send prompts, and answer approvals from chat."
+---
+
+An IM channel makes a chat a remote control for the runtime. A message in the chat is a prompt to the same Agent session, and a button pressed in the chat answers the same permission request the desktop would show. The authoritative runtime, the session and the transcript do not change; there is simply one more client.
+
+<Warning>
+  IM channels is a **beta**: turn on **IM channels (beta)** under **Settings → Developer → Experimental features** before **Settings** shows the **IM channels** section. With the switch off, the section and its entries in settings search and the command palette all disappear.
+</Warning>
+
+## What it can do
+
+| | Telegram |
+| --- | --- |
+| Direct message | Yes |
+| Group chat | Yes, commands and `@bot` mentions |
+| Approval buttons | Inline keyboard, or `/approve <code>` |
+| Images and documents | Yes, up to 10 MB per file |
+| Topics | One topic per `/new` session |
+| Live turn | A progress line and a streamed answer |
+| Command menu | `/` picker published with `setMyCommands` |
+
+The shipped app only offers a Telegram bot form. The runtime also carries a Lark / 飞书 adapter, but it has no setup entry, so do not treat it as configurable.
+
+One runtime home owns its connections, so a second process cannot serve the same channels. When the channels run on a desktop's own runtime, closing the desktop takes them offline; for 7×24 service run the [headless runtime](#headless-deployments).
+
+## Create the bot
+
+1. Talk to [@BotFather](https://t.me/BotFather) in Telegram, send `/newbot`, and keep the token it returns.
+2. Add the bot to the chat it should serve. In a group, give it permission to read messages or it only sees commands.
+3. Get the chat id: send the bot one message, then open `https://api.telegram.org/bot<token>/getUpdates` and read `message.chat.id`. Group ids are negative; supergroups start with `-100`.
+4. Open **Settings → IM channels**, choose **Add Telegram bot**, and fill in **Name**, **Bot token** and **Chat id**.
+5. Turn on **Forum topic mode** when `/new` should create one topic per session. That needs a forum supergroup with the bot as an administrator.
+6. Adding a bot enables the channel; press **Test** on the channel row to check the token and chat id, and use the **Enabled** switch to turn it off later.
+
+The bot token is written to the OS keychain, or to the runtime's `im-secrets.json` on a headless deployment. Deleting the channel erases it.
+
+The channel page is a master–detail surface: the list on the left, the selected channel's settings on the right. Pairing, paired identities, session bindings, the default session for `/new` and the reply language all live on that page.
+
+## Pair the chat
+
+A channel runs no prompt until an identity is paired: a direct message gets one unpaired notice, and a group is ignored.
+
+1. Press **Generate code** in the channel's **Pairing** section. The code looks like `VBX-ABC12-DEF34`, expires in ten minutes, and has a copy button beside it.
+2. Send `/pair VBX-ABC12-DEF34` to the bot in a direct message.
+3. The bot confirms the pairing.
+
+A code is bound to the kind of chat it was minted for: a code generated in the app is a direct-message code and is refused in a group, while a group code names one chat and is refused anywhere else. A code that was already claimed cannot be reused.
+
+### Pairing a group
+
+A group needs its own code, because a direct code pasted into a group would otherwise pair everyone who saw it. Mint one from the command line, naming the chat:
+
+```bash
+vibex-server im pair --channel "Team bot" --chat -1001234567890
+```
+
+Then send `/pair <code>` in that group. The claimed identity is the person who sent it; other members still have to pair individually. An unpaired group is otherwise ignored, so the bot stays quiet in a busy room.
+
+### Who may do what
+
+Pairing grants full control: anyone paired can prompt the Agent, approve or deny what it asks, and unbind the chat with `/unbind`. A channel that needs read-only watchers should use a separate bot rather than a smaller role.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `/pair <code>` | Pair this chat |
+| `/help` | The short list; `/help commands` lists everything |
+| `/whoami` | Your identity and role |
+| `/status` | Bound session, runtime state, pending approvals |
+| `/sessions` | Recent sessions, one button each |
+| `/use <n or id>` | Bind this chat to a session |
+| `/agent` | Switch Agent |
+| `/provider [id]` | Pick the credential source for this Agent |
+| `/model [id]` | Pick the model |
+| `/effort [value]` | Pick the reasoning effort |
+| `/mode [id]` | Pick the Agent mode |
+| `/new <text>` | Start a session and send the first prompt |
+| `/stop` | Interrupt the running turn |
+| `/approve [code]` | Approve the pending request |
+| `/always [code]` | Allow for the rest of the session |
+| `/deny [code]` | Deny |
+| `/say <text>` | Send text that starts with `/` |
+| `/unbind` | Drop this chat's binding |
+
+Telegram publishes the table as the bot's command menu. Where a command takes a choice, the reply carries buttons and also prints a short code, and the text form still works.
+
+`/agent`, `/provider`, `/model`, `/effort` and `/mode` each own one part of the runtime selection: switching Agent or credential source clears the reasoning effort, because the new choice advertises its own. Every picker carries the selection revisions it was read at, so a card left open while someone else changed the selection is refused instead of overwriting the newer choice.
+
+`/new` needs a workspace and an Agent. When the channel has a default session it uses that; otherwise it copies the workspace and runtime selection of the session this chat is bound to; with neither it answers with instructions instead of guessing.
+
+## Approvals and questions
+
+When the Agent asks for permission, the channel posts a card with one button per option the provider named: **Approve**, **Always allow**, and **Deny**.
+
+- Every button carries a one-shot token: a second tap, an expired card, or a button from another chat is refused, and the first tap wins even if the desktop approves at the same moment.
+- When buttons are unavailable the card also prints a short code, and `/approve <code>` still answers.
+- A question with one boolean field, or one field restricted to a fixed option list, is answered with a button. Several fields, free text, numbers and multi-select send a notice, and the answer happens in Vibex.
+
+## Images and documents
+
+Send a photo or a document to the bot in a paired chat and it becomes an attachment on the prompt:
+
+- Photos arrive at their largest size; documents are accepted when their type is an image, text, JSON or PDF.
+- The cap is 10 MB; a larger file is rejected with a reason instead of being dropped silently.
+- The Agent receives the bytes, not a provider URL, so nothing fetches a remote file on your behalf.
+
+## How an answer appears
+
+- Each assistant text block is its own message, edited as that block streams. A turn that writes, calls a tool and writes again leaves several readable messages behind rather than one message that keeps changing.
+- Tools and reasoning share one progress message edited in place, such as **⏳ Thinking · 12s** or **⏳ Running a command · 30s**. The line names the kind of work, never its input or output, and settles on **✅ Done** when the turn finishes, or **⏹ Stopped.** after an interrupt.
+- An answer longer than one chat message is split on paragraph, line, then word boundaries and sent as `(1/3)`, `(2/3)`, in order; the first part replaces the streamed message.
+- Telegram receives HTML generated from the answer (`<b>`, `<code>`, `<pre>`, `<blockquote>`, links). If Telegram refuses the markup, the same text is re-sent as plain text, so a stray `<` in a code sample costs the formatting and never the answer.
+
+### Reactions
+
+When the Agent reacts to your message — the desktop's **Settings → Session → Message reactions** switch is what allows it — the same emoji is set on the chat message that sent the prompt. The mirror follows Telegram's reaction vocabulary: an emoji outside that list is skipped rather than sent and refused.
+
+## Headless deployments
+
+A desktop closes and takes its channels with it. For 7×24 service, run `vibex-server` on a host that stays up; it starts the IM service with the rest of the runtime. Manage channels over SSH:
+
+```bash
+vibex-server im list
+vibex-server im list --json
+
+# Mint a code for someone else to claim.
+vibex-server im pair --channel "Team bot" --ttl-minutes 10
+
+vibex-server im bindings --channel "Team bot"
+vibex-server im unbind --binding <binding-id>
+
+vibex-server im test --channel "Team bot"
+vibex-server im enable --channel "Team bot"
+vibex-server im disable --channel "Team bot"
+
+vibex-server im revoke --channel "Team bot" --principal <id-or-external-id>
+```
+
+`--channel` accepts the channel id or its display name, and `revoke` accepts either the Vibex principal id or the external id the chat shows. `enable` writes the enabled flag; the connection itself belongs to the process that owns the home, so a running daemon picks the change up on its next start.
+
+## State, retention and diagnostics
+
+| What | Where |
+| --- | --- |
+| Channels, pairings, bindings, cards | The runtime SQLite database |
+| Bot tokens | The OS keychain, or `<home>/im-secrets.json` |
+| Pairing and approval audit | `im_audit_logs`, kept 180 days |
+| Delivered and received messages | `im_messages`, kept 14 days |
+| Approval outcome | The session timeline, as a `PermissionResolution` |
+
+Old rows are pruned at start-up and every six hours. The transcript is the session timeline, so a message that was delivered is still readable in Vibex after the log entry is gone.
+
+A diagnostic bundle's `imChannels` section lists each channel's internal channel id, kind, whether it is enabled and configured, its connection state, consecutive failures and last error code. It carries no chat id, session id or message text.
+
+## Troubleshooting
+
+| Symptom | Cause |
+| --- | --- |
+| `This bot is not paired with you yet` | the code was never sent, or it expired |
+| `This action is already handled` | someone else resolved it first, or you tapped twice |
+| `This action belongs to another chat` | the card was forwarded |
+| `the channel secret is not configured` | the token was cleared; set it again |
+| Bot silent in a group | the group is unpaired, or you did not mention the bot, or its privacy mode only shows it commands |
+| Bot offline after closing the desktop | the desktop hosted the connection; run `vibex-server` |
+| Channel state is **Needs attention** | read the error and retry time on the channel page |
+
+One identity may send 20 messages a minute and one chat 40 a minute; pairing attempts are limited to 5 per chat per 10 minutes. A refused message gets one reply with the retry delay. Approval and answer buttons are never throttled, because a press answers a card that was already delivered.
+
+Live events reach a channel over a process-local stream with a bounded buffer. When the runtime produces faster than a chat can be written to, the buffer overwrites its oldest entries and reports how many it dropped; a chat is told once per backlog rather than once per batch. A reply that was lost is not replayed — open Vibex for the transcript.
+
+## Related pages
+
+- [Self-hosted headless runtime](/en/self-hosted-server) — long-running deployments and the `vibex-server` commands.
+- [Agent sessions](/en/sessions) — the session a chat drives.
+- [Privacy and recovery](/en/privacy-and-recovery) — diagnostics and local retention.
