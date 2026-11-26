@@ -9,7 +9,7 @@ description: "安裝 Vibex 的 Rust、Node、pnpm 和平台依賴。"
 | --- | --- |
 | Node.js | 22 |
 | pnpm | 11.3.0，由 `package.json` 的 `packageManager` 欄位宣告 |
-| Rust | 1.97.0，由 `rust-toolchain.toml` 固定 |
+| Rust | 1.99.1，由 `rust-toolchain.toml` 固定 |
 | Git | 用於克隆倉庫 |
 | Linux 圖形 | 可用的 Vulkan 驅動和圖形會話 |
 
@@ -33,13 +33,13 @@ cargo test -p vibex-desktop --locked
 pnpm smoke:first-frame
 ```
 
-TUI 可以直接從工作區執行：
+TUI 可以直接從工作區執行（客戶端 crate 是 `vibex-client`，產物二進位檔叫 `vibex`）：
 
 ```bash
-cargo run -p vibex-tui -- --home /tmp/vibex-dev
+cargo run -p vibex-client -- --home /tmp/vibex-dev
 ```
 
-內嵌瀏覽器需要本機安裝 Chrome、Chromium 或 Edge；電腦操作需要安裝驅動並在設定裡開啟。兩者都不是編譯依賴，但相關 smoke 和手動驗證需要它們。
+內嵌瀏覽器需要本機安裝 Chromium 系瀏覽器（Chrome、Chromium、Edge 或 Brave）；電腦操作需要安裝驅動並在設定裡開啟。兩者都不是編譯依賴，但相關 smoke 和手動驗證需要它們。
 
 ## 可選：行動端環境
 

@@ -9,8 +9,8 @@ TUI 隨每個桌面安裝包一起釋出：
 
 | 平台 | 入口 |
 | --- | --- |
-| Linux | `.deb` / AppImage 裡的 `/usr/bin/vibex` |
-| macOS | `.app` 旁邊的 `vibex`，安裝器會連結到 `PATH` |
+| Linux | `.deb` / AppImage 裡的 `/usr/bin/vibex`，以及同目錄下的 `vibex-tui` 啟動器 |
+| macOS | `Vibex.app/Contents/MacOS/vibex`；安裝包不寫 `PATH`，需要自己 `ln -s` 一次 |
 | Windows | NSIS 安裝的 `vibex.exe` |
 | 容器 | `docker exec -it <container> vibex-server tui` |
 
@@ -29,7 +29,8 @@ vibex
 | `vibex connect vibex://…` | 配對遠端執行階段並附著。 |
 | `vibex status` | 只報告 home、模式、端點和原因，不附著。 |
 | `vibex --home <dir>` | 使用另一個 home。 |
-| `vibex-server tui` | 從服務端二進位制啟動客戶端。 |
+| `vibex-server tui` | 從服務端二進位制啟動客戶端；`--local` 在容器內託管執行階段。 |
+| `vibex-desktop tui` | 只限 Linux：從桌面端二進位制啟動同一個客戶端，適合套件已經裝好、臨時想從 shell 接入的場景。 |
 
 `vibex status` 在出問題時應該第一個執行：它會說明這個 home 會用哪種執行階段、連哪個端點，以及為什麼。
 
@@ -101,20 +102,20 @@ Agent 的請求就地出現：
 
 ## 管理、配對與設定
 
-管理頁是桌面風格的配置中心，包含 **Agent**、**Providers**、**Model**、**MCP**、**Skill**、**Prompt** 和 **配對與遠端訪問**。只顯示當前執行階段真的能提供的操作；沒有權限的操作會說明原因，而不是消失。
+管理頁是桌面風格的配置中心，包含 **Agent**（含每個 Agent 的模型服務）、**MCP**、**Skills**、**Prompts** 和 **配對與遠端訪問** 五組入口，每組下面是具體的清單、市集或匯入頁。只顯示當前執行階段真的能提供的操作；沒有權限的操作會說明原因，而不是消失。
 
-Providers 表格可以直接切換它使用的閘道器，並按價格展示套餐預設；匯入的 Key 按其實際作用命名，放不下的欄會被丟棄而不是硬擠。
+Providers 清單把**閘道器**排在首位（狀態、路由群組與 Key 計數、可用 Key），以下是它消費的 Provider 及其 Key；閘道器列本身可以開停、設權杖上限、看請求記錄並重新整理快照。匯入的 Key 按其實際作用命名，放不下的欄會被丟棄而不是硬擠。
 
 終端會話在 TUI 裡只顯示它的 Agent 活動，並指出對話在桌面端——為一個它無法展示的對話畫空時間線沒有意義。
 
-配對頁把 **配對**、**已配對裝置** 和 **遠端訪問** 放在同一個標籤條裡：
+配對頁把 **配對**、**已配對裝置** 和 **遠端存取** 放在同一個標籤條裡：
 
 - 二維碼、一次性配對碼和連結都在面板裡生成。
 - 一次配對會攜帶執行階段釋出的所有路由，用 `[` / `]` 切換。
 - 本機區域網配對視窗用 `a` 允許、`r` 拒絕。
 - 已配對裝置可以撤銷，並檢視遠端協議審計。
 
-設定頁包含主題與明暗模式（20 套）、語言（十種：`en`、`zh-CN`、`zh-TW`、`ja`、`ko`、`de`、`fr`、`es`、`pt-BR`、`ru`）、圖示集、著陸 logo、動效、推理顯示、預設工作區和鍵位繫結。所有選擇寫入 `~/.vibex/tui-interface.json`，鍵位寫入 `~/.vibex/tui-keys.toml`。
+設定頁包含主題與明暗模式（內建 20 套）、語言（設定頁只提供 `en`、`zh-CN`、`zh-TW` 三種選擇；系統區域若是 `ja`、`ko`、`de`、`fr`、`es`、`pt-BR`、`ru`，會依共享文案表顯示對應譯文，未翻譯的句子回落到英文）、圖示集、著陸 logo、動效、推理顯示、預設工作區和鍵位繫結。介面選擇寫入 TUI home（預設跟隨 `VIBEX_HOME`，未設定時為 `~/.vibex`，可用 `VIBEX_TUI_HOME` 單獨覆蓋）下的 `tui-interface.json`；鍵位檔案則跟隨 `VIBEX_HOME` 下的 `tui-keys.toml`，或用 `VIBEX_TUI_KEYS` 指定路徑。
 
 ## 快捷鍵速查
 
@@ -128,7 +129,7 @@ Providers 表格可以直接切換它使用的閘道器，並按價格展示套�
 | `F9` | 重新載入鍵位檔案。 |
 | `Esc` | 關閉彈層；在輸入頁和會話列表之間切換。 |
 
-鍵位可以在設定裡逐項修改；衝突的鍵位會被拒絕，並指出已經佔用它的動作。TUI 也會讀取 `~/.vibex/tui-keys.toml`。
+鍵位可以在設定裡逐項修改；衝突的鍵位會被拒絕，並指出已經佔用它的動作。TUI 也會讀取執行階段 home 下的 `tui-keys.toml`（`$VIBEX_HOME/tui-keys.toml`，或在沒有設定時讀取 `~/.vibex`）。
 
 ## 通知與終端機行為
 

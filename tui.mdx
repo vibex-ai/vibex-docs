@@ -9,8 +9,8 @@ TUI 随每个桌面安装包一起发布：
 
 | 平台 | 入口 |
 | --- | --- |
-| Linux | `.deb` / AppImage 里的 `/usr/bin/vibex` |
-| macOS | `.app` 旁边的 `vibex`，安装器会链接到 `PATH` |
+| Linux | `.deb` / AppImage 里的 `/usr/bin/vibex`，以及同目录下的 `vibex-tui` 启动器 |
+| macOS | `Vibex.app/Contents/MacOS/vibex`；安装包不写 `PATH`，需要自己 `ln -s` 一次 |
 | Windows | NSIS 安装的 `vibex.exe` |
 | 容器 | `docker exec -it <container> vibex-server tui` |
 
@@ -29,7 +29,8 @@ vibex
 | `vibex connect vibex://…` | 配对远程运行时并附着。 |
 | `vibex status` | 只报告 home、模式、端点和原因，不附着。 |
 | `vibex --home <dir>` | 使用另一个 home。 |
-| `vibex-server tui` | 从服务端二进制启动客户端。 |
+| `vibex-server tui` | 从服务端二进制启动客户端；`--local` 在容器内托管运行时。 |
+| `vibex-desktop tui` | 只限 Linux：从桌面端二进制启动同一个客户端，适合包已经装好、临时想从 shell 接入的场景。 |
 
 `vibex status` 在出问题时应该第一个运行：它会说明这个 home 会用哪种运行时、连哪个端点，以及为什么。
 
@@ -101,20 +102,20 @@ Agent 的请求就地出现：
 
 ## 管理、配对与设置
 
-管理页是桌面风格的配置中心，包含 **Agent**、**Providers**、**Model**、**MCP**、**Skill**、**Prompt** 和 **配对与远程访问**。只显示当前运行时真的能提供的操作；没有权限的操作会说明原因，而不是消失。
+管理页是桌面风格的配置中心，包含 **Agent**（含每个 Agent 的模型服务）、**MCP**、**Skills**、**Prompts** 和 **配对与远程访问** 五组入口，每组下面是具体的列表、市场或导入页。只显示当前运行时真的能提供的操作；没有权限的操作会说明原因，而不是消失。
 
-Providers 表格可以直接切换它使用的网关，并按价格展示套餐预设；导入的 Key 按其实际作用命名，放不下的列会被丢弃而不是硬挤。
+Providers 列表把**网关**排在首位（状态、路由组与 Key 计数、可用 Key），以下是它消费的 Provider 及其 Key；网关行本身可以开停、设令牌上限、看请求记录并刷新快照。导入的 Key 按其实际作用命名，放不下的列会被丢弃而不是硬挤。
 
 终端会话在 TUI 里只显示它的 Agent 活动，并指出对话在桌面端——为一个它无法展示的对话画空时间线没有意义。
 
-配对页把 **配对**、**已配对设备** 和 **远程访问** 放在同一个标签条里：
+配对页把 **配对**、**已配对设备** 和 **远程接入** 放在同一个标签条里：
 
 - 二维码、一次性配对码和链接都在面板里生成。
 - 一次配对会携带运行时发布的所有路由，用 `[` / `]` 切换。
 - 本机局域网配对窗口用 `a` 允许、`r` 拒绝。
 - 已配对设备可以撤销，并查看远程协议审计。
 
-设置页包含主题与明暗模式（20 套）、语言（十种：`en`、`zh-CN`、`zh-TW`、`ja`、`ko`、`de`、`fr`、`es`、`pt-BR`、`ru`）、图标集、着陆 logo、动效、推理显示、默认工作区和键位绑定。所有选择写入 `~/.vibex/tui-interface.json`，键位写入 `~/.vibex/tui-keys.toml`。
+设置页包含主题与明暗模式（内置 20 套）、语言（设置页只提供 `en`、`zh-CN`、`zh-TW` 三种选择；系统区域若是 `ja`、`ko`、`de`、`fr`、`es`、`pt-BR`、`ru`，会按共享文案表显示对应译文，未翻译的句子回落到英文）、图标集、着陆 logo、动效、推理显示、默认工作区和键位绑定。界面选择写入 TUI home（默认跟随 `VIBEX_HOME`，未设置时为 `~/.vibex`，可用 `VIBEX_TUI_HOME` 单独覆盖）下的 `tui-interface.json`；键位文件则跟随 `VIBEX_HOME` 下的 `tui-keys.toml`，或用 `VIBEX_TUI_KEYS` 指定路径。
 
 ## 快捷键速查
 
@@ -128,7 +129,7 @@ Providers 表格可以直接切换它使用的网关，并按价格展示套餐�
 | `F9` | 重新加载键位文件。 |
 | `Esc` | 关闭弹层；在输入页和会话列表之间切换。 |
 
-键位可以在设置里逐项修改；冲突的键位会被拒绝，并指出已经占用它的动作。TUI 也会读取 `~/.vibex/tui-keys.toml`。
+键位可以在设置里逐项修改；冲突的键位会被拒绝，并指出已经占用它的动作。TUI 也会读取运行时 home 下的 `tui-keys.toml`（`$VIBEX_HOME/tui-keys.toml`，或在没有设置时读取 `~/.vibex`）。
 
 ## 通知与终端行为
 

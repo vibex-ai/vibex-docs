@@ -12,8 +12,9 @@ description: "為貢獻者和沒有現成產物的平台建置 Vibex。"
 | Git | 用於複製儲存庫 |
 | Node.js | 22 |
 | pnpm | `11.3.0`，以 `package.json` 中的 `packageManager` 欄位為準 |
-| Rust | `1.97.0`，由儲存庫的 `rust-toolchain.toml` 固定 |
+| Rust | `1.99.1`，由儲存庫的 `rust-toolchain.toml` 固定 |
 | 圖形環境 | Linux、macOS 或 Windows 的原生圖形工作階段；Linux 需要可用的 Vulkan 驅動程式 |
+| Linux 建置依賴 | `clang`、`gcc`/`g++`、`pkg-config`、GTK 3 與 WebKitGTK 4.1、`libfontconfig`、`libxkbcommon-x11`、`librsvg`、`patchelf`；打包 `.deb` 還需要 `xz`，打包 `.rpm` 需要 `rpmbuild` |
 
 ## 取得並執行桌面端
 
@@ -81,7 +82,7 @@ docker compose -f deploy/server/docker-compose.yml up --build -d vibex-server
 ```bash
 pnpm check
 pnpm release:build-smoke
-pnpm check:mobile-native
+pnpm check:mobile-native   # 行動端打包打開時才需要
 ```
 
-`pnpm check` 彙總 Rust 品質、前端型別與 lint、授權、UI 分層與視覺基線檢查。`pnpm release:build-smoke` 驗證桌面端、行動端和 Relay 的建置圖。完整命令清單見[建置與測試](/zh-TW/developer/build-and-test)。
+`pnpm check` 彙總 Rust 品質（格式、clippy、workspace 測試、future-incompat 清單、TUI PTY 層）、前端型別與 lint、授權檢查。`pnpm release:build-smoke` 驗證桌面端、行動端和 Relay 的建置圖。完整命令清單見[建置與測試](/zh-TW/developer/build-and-test)。

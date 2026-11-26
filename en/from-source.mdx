@@ -12,8 +12,9 @@ Build from source if you want to modify Vibex, review the implementation, or you
 | Git | Used to clone the repository |
 | Node.js | 22 |
 | pnpm | `11.3.0`, as pinned by the `packageManager` field in `package.json` |
-| Rust | `1.97.0`, pinned by the repository's `rust-toolchain.toml` |
+| Rust | `1.99.1`, pinned by the repository's `rust-toolchain.toml` |
 | Graphics environment | A native graphical session on Linux, macOS, or Windows; Linux needs a working Vulkan driver |
+| Linux build dependencies | `clang`, `gcc`/`g++`, `pkg-config`, GTK 3 and WebKitGTK 4.1, `libfontconfig`, `libxkbcommon-x11`, `librsvg`, and `patchelf`; packaging a `.deb` also needs `xz`, and an `.rpm` needs `rpmbuild` |
 
 ## Get and run the desktop
 
@@ -81,7 +82,7 @@ For detailed configuration, see [Self-hosted Relay](/en/relay) and [Self-hosted 
 ```bash
 pnpm check
 pnpm release:build-smoke
-pnpm check:mobile-native
+pnpm check:mobile-native   # only needed while mobile packaging is enabled
 ```
 
-`pnpm check` bundles the Rust quality checks, frontend type and lint checks, license checks, and UI layering and visual baseline checks. `pnpm release:build-smoke` validates the build graph for the desktop, mobile, and Relay. For the complete command list, see [Build and test](/en/developer/build-and-test).
+`pnpm check` bundles the Rust quality gate (formatting, clippy, workspace tests, the future-incompat allowlist, and the TUI PTY layer), frontend type and lint checks, and license checks. `pnpm release:build-smoke` validates the build graph for the desktop, mobile, and Relay. For the complete command list, see [Build and test](/en/developer/build-and-test).

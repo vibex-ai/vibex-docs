@@ -81,7 +81,7 @@ Vibex's terminal scrollback buffer is fixed at 10000 lines; earlier output has a
 
 | Symptom | Explanation |
 | --- | --- |
-| **Unsupported file** appears | The format cannot be previewed: `.bmp`, `.odt`, `.odp`, and files larger than 8 MiB or 50000 lines. |
+| **Unsupported file** appears | The format cannot be previewed: an unrecognized binary format. `.odt` / `.odp` must be converted to `docx` / `pptx` first; `.bmp` previews fine. Readable text over 8 MiB still opens read-only. |
 | An Office file errors | Only `docx`, `xlsx`, `ods`, and `pptx` can be rendered; `doc` / `xls` / `ppt` must be converted first. |
 | Audio or video | Not played inline; handed to the system default application. |
 | HTML / JSON / YAML | Opened as highlighted source text; not rendered or formatted. |
@@ -130,7 +130,7 @@ The full walkthrough, commands and retention rules are in [IM channels](/en/im-c
 
 | Symptom | Likely cause | What to do |
 | --- | --- | --- |
-| No browser is installed | Chrome, Chromium, or Edge is missing. | Install a supported browser and reopen the panel. |
+| No browser is installed | A Chromium-family browser is missing. | Install a supported browser and reopen the panel. |
 | The page opens but the Agent sees no elements | No accessibility tree, or the element is inside a cross-origin iframe. | Ask the Agent to observe again; use a screenshot or text extraction if needed. |
 | An element reference is stale | The page rerendered, navigated, or was observed again. | Observe again before acting. |
 | Navigation is denied | The target triggered a cross-origin or loopback approval. | Confirm the navigation in the panel; do not bypass approval. |

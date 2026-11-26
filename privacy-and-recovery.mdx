@@ -17,8 +17,8 @@ Vibex 采用本地优先模型：权威运行时保存项目、工作区、会�
 | 电脑操作记录 | 运行时 home 下的脱敏审计记录；不保存屏幕像素或输入文本 |
 | 网关请求台账 | 运行时数据库；只含 token、延迟、状态和路由元数据 |
 | IM 频道 | 运行时数据库里的频道、配对、绑定、卡片和收发消息记录；bot token 在钥匙串，无头主机上在 `<home>/im-secrets.json`。审计保留 180 天，消息记录保留 14 天 |
-| TUI 偏好 | `~/.vibex/tui-interface.json`、`~/.vibex/tui-keys.toml`（或对应 home） |
-| SSH / WSL 连接 | 桌面端 home 下的 `ssh-connections.json`、`wsl-connections.json` 和远端运行时注册表 |
+| TUI 偏好 | `tui-interface.json` 在 TUI home（默认跟随 `VIBEX_HOME`，可用 `VIBEX_TUI_HOME` 覆盖）；`tui-keys.toml` 跟随 `VIBEX_HOME`，或由 `VIBEX_TUI_KEYS` 指定 |
+| SSH / WSL 连接 | 桌面端 home 下的 `ssh-connections.json`、`wsl-connections.json`，以及远程运行时注册表 `remote-runtimes.json` |
 | Relay 数据 | **无**。Relay 只转发加密帧，不保存业务数据库 |
 
 Relay 的房间和连接是短暂状态。Relay 日志应只包含路由、计数和时序元数据。

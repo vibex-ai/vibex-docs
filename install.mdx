@@ -3,7 +3,7 @@ title: "安装"
 description: "下载并安装 Vibex 桌面端、移动端和 TUI，或准备自托管运行时。"
 ---
 
-Vibex 为桌面端、Android、iOS 和自托管服务端提供现成的发布产物。**普通使用者不需要安装 Rust、Node.js 或 pnpm**：桌面端安装包是自包含的，TUI 也随桌面安装包一起发布。
+Vibex 为桌面端和自托管服务端提供现成的发布产物；Android / iOS 客户端在移动端打包开关打开时才会出现在 Release 里。**普通使用者不需要安装 Rust、Node.js 或 pnpm**：桌面端安装包是自包含的，TUI 也随桌面安装包一起发布。
 
 所有产物都在同一个页面：
 
@@ -29,7 +29,7 @@ Vibex 为桌面端、Android、iOS 和自托管服务端提供现成的发布产
   从 0.1.3 起，Windows 安装包通过一个小助手读取用户 `Path` 的真实长度并保留它的类型，不会再覆盖超过 1023 个字符的值。如果更早的版本已经替换过你的 `Path`，本次更新无法重建丢失的条目；请从备份恢复，或手动重新添加目录。
 </Note>
 
-Linux 的 `.deb` 依赖 `libvulkan1`、`libxcb1`、`libxcb-xkb1`、`libxkbcommon0`、`libxkbcommon-x11-0`、`libdbus-1-3`、`libfontconfig1`，以及一个 appindicator 库（`libayatana-appindicator3-1` 或 `libappindicator3-1`）。发行版包管理器通常会自动解决这些依赖。`.rpm` 与 `.deb` 使用同一份已审核的载荷，安装的文件与权限一致。
+Linux 的 `.deb` 依赖 `libvulkan1`、`libxcb1`、`libxcb-xkb1`、`libxkbcommon0`、`libxkbcommon-x11-0`、`libdbus-1-3`、`libfontconfig1`，以及 GTK 3 运行时（`libgtk-3-0`，Ubuntu 24.04 起为 `libgtk-3-0t64`）。托盘由进程内的 ksni 后端提供，不再需要 appindicator。发行版包管理器通常会自动解决这些依赖。`.rpm` 与 `.deb` 使用同一份已审核的载荷，安装的文件与权限一致。
 
 Arch 用户可以从 AUR 安装 `vibex-bin`（`paru -S vibex-bin` / `yay -S vibex-bin`）：它把审核过的 Linux `.deb` 重新打包，只在稳定版发布时更新，因此版本号与最新正式版一致，并用 `namcap` 校验。
 
@@ -67,7 +67,7 @@ Arch 用户可以从 AUR 安装 `vibex-bin`（`paru -S vibex-bin` / `yay -S vibe
 
 ## Android
 
-Android 客户端从 GitHub Releases 侧载安装：
+Android 客户端只在移动端打包开着的那次发布里出现；最近一次稳定发布没有发布 Android 包。出现之后按下面的方式从 GitHub Releases 侧载安装：
 
 1. 下载 `vibex-<版本>-android-arm64.apk`。
 2. 在系统设置中允许来自该来源的安装。
@@ -75,10 +75,10 @@ Android 客户端从 GitHub Releases 侧载安装：
 
 Android 客户端没有应用商店，更新也走同一份发布清单：
 
-- 客户端只跟随 **Stable** 通道；预发布安装仍会知道它之后对应的稳定版。
+- 移动端只跟随 **Stable** 通道；预发布安装仍然会看到它之后对应的稳定版。
 - 应用会校验发布清单签名和 APK 的 SHA-256，然后把已暂存的文件交给系统安装器；Android 再校验签名密钥连续性。
 - 可以在应用内下载并安装，也可以打开浏览器里的签名下载链接。
-- 如果新 APK 的签名密钥与已安装版本不同，系统会拒绝覆盖安装。RC / 预览在未配置仓库密钥时使用一次性 CI 密钥，因此 **不同 RC 之间可能需要先卸载再安装**；卸载会清除本地配对凭据。
+- 如果新 APK 的签名密钥与已安装版本不同，系统会拒绝覆盖安装。RC / 预览在未配置仓库密钥时使用一次性的 `vibex-ci` 密钥，因此 **不同 RC 之间可能需要先卸载再安装**；卸载会清除本地配对凭据。
 
 <Warning>
   **Stable 发布必须配置固定的 Android 发布密钥**。没有配置时发布流水线会失败，而不是悄悄生成一个无法覆盖升级的包。
@@ -86,7 +86,7 @@ Android 客户端没有应用商店，更新也走同一份发布清单：
 
 ## iOS
 
-iOS 发布产物包括：
+与 Android 一样，iOS 产物只在移动端打包开着的那次发布里出现；当前版本没有发布。发布时的产物包括：
 
 - `vibex-<版本>-ios-unsigned.ipa`：完整的 arm64 真机构建，**未签名**。
 - `vibex-<版本>-ios-simulator.app.zip`：未签名模拟器构建。
@@ -115,8 +115,8 @@ Vibex TUI 随桌面安装包一起发布，不需要单独下载：
 
 | 平台 | 入口 |
 | --- | --- |
-| Linux | `.deb` / `.rpm` / AppImage 里的 `/usr/bin/vibex` |
-| macOS | `.app` 旁边的 `vibex`，安装器会链接到 `PATH` |
+| Linux | `.deb` / `.rpm` / AppImage 里的 `/usr/bin/vibex`，以及同目录下的 `vibex-tui` 启动器 |
+| macOS | `Vibex.app/Contents/MacOS/vibex`；安装包不会写入 `PATH`，需要自己链接一次：`ln -s "/Applications/Vibex.app/Contents/MacOS/vibex" ~/.local/bin/vibex` |
 | Windows | NSIS 安装的 `vibex.exe` |
 | 容器 | `docker exec -it <container> vibex-server tui` |
 

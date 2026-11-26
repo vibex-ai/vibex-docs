@@ -52,11 +52,11 @@ flowchart LR
 | `crates/config-switch` | 配置匯入匯出、原生配置改寫與金鑰儲存。 |
 | `crates/backup` / `crates/diagnostics` | 備份恢復與脫敏診斷。 |
 | `crates/app-update` | 簽名自動更新。 |
-| `crates/vibex-terminal-ui` / `crates/vibex-tui` | 終端機模擬與 Vibex TUI 客戶端。 |
+| `crates/vibex-terminal-ui` / `crates/vibex-tui` | PTY 與終端機模擬，以及 TUI 的介面狀態機（不含 seat 解析）。 |
 | `apps/desktop` | 原生工作台；內嵌執行階段。 |
 | `apps/server` | 無頭權威執行階段 `vibex-server`。 |
 | `apps/mobile` | 把共享遠端投影組合成 Android / iOS 原生介面。 |
-| `apps/tui` | 字元網格客戶端，渲染同一套執行階段投影。 |
+| `apps/tui`（crate `vibex-client`，產物 `vibex`） | 字元網格客戶端：home / 通道解析、`connect`、`status`、`computer` 子命令，並渲染同一套執行階段投影。 |
 | `apps/relay-server` | 轉發不透明的加密 WebSocket 幀。 |
 
 SSH / WSL 遠端執行階段由 `apps/desktop/src/ssh_connection` 配置和管理：桌面端通過 SSH 安裝 `vibex-server`、打開回環隧道並配對，然後把它當作 Remote v2 執行階段使用。詳見 [SSH Remote Runtime](https://github.com/vibex-ai/vibex/blob/main/docs/remote/ssh-runtime.md)。

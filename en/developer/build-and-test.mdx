@@ -11,17 +11,17 @@ Run every command from the repository root. The scripts are defined in the root 
 pnpm check
 ```
 
-It runs `check:rust`, `check:frontend`, and `check:licenses`, covering Rust quality gates, frontend types and lint, and third-party licenses.
+It runs `check:rust`, `check:frontend`, and `check:licenses`, covering Rust quality gates (formatting, clippy, workspace tests, and the TUI PTY layer), frontend types and lint, and third-party licenses.
 
 Individual subcommands:
 
 | Command | What it does |
 | --- | --- |
-| `pnpm check:rust` | Rust formatting, clippy, tests, and toolchain pin checks. |
+| `pnpm check:rust` | Rust formatting, clippy, workspace tests, the future-incompat allowlist, the toolchain pin, and the TUI PTY layer. |
 | `pnpm check:frontend` | Typecheck plus ESLint for each package. |
 | `pnpm check:licenses` | Validate the dependency license policy. |
 | `pnpm check:release` | Validate release identity and version consistency. |
-| `pnpm check:mobile-native` | Validate the mobile crate and native project contract. |
+| `pnpm check:mobile-native` | Validate the mobile crate and native project contract; part of release preflight only while mobile packaging is enabled. |
 | `pnpm check:native-content-package` | Check the packaging result of the native content runtime. |
 
 ## Build gates

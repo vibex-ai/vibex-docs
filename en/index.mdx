@@ -11,7 +11,7 @@ Vibex is built around an **authoritative runtime plus typed projections**:
   - The **local runtime embedded in the desktop** (the default).
   - The **headless runtime `vibex-server`**, running on your own server or always-on machine.
   - An **SSH / WSL remote runtime**, provisioned by the desktop on another machine or inside WSL2 (beta).
-- **Clients** are the desktop workbench, the iOS / Android mobile apps, and the **Vibex TUI**. They render the runtime's projections and send typed operations. Mobile and the TUI do not run Agents locally and do not keep a second copy of the workspace.
+- **Clients** are the desktop workbench, the iOS / Android mobile apps (currently not packaged into a release by default), and the **Vibex TUI**. They render the runtime's projections and send typed operations. The mobile app runs no Agent locally and keeps no second copy of the workspace; the TUI hosts the runtime in its own process when nothing else owns the home, so it can be the authority seat itself.
 
 The desktop can either **act as the authoritative runtime itself** or **connect to a remote authoritative runtime**. See [Remote access and mobile](/en/remote-mobile), [SSH and WSL remote runtimes](/en/ssh-runtime), and [Self-hosted headless runtime](/en/self-hosted-server).
 

@@ -11,17 +11,26 @@ description: "自託管執行階段、Relay 和桌面端的配置項參考。"
 | `VIBEX_PROVIDER_SECRET_STORE` | `keychain`（預設）或 `file`。沒有可用鑰匙串的主機需要設為 `file`。 |
 | `VIBEX_DISABLE_REMOTE_CLIENT` | 設為 `1` 時強制使用本地權威執行階段，忽略已儲存的遠端憑據。 |
 | `VIBEX_CHANNEL` | 構建期變數，不能在執行階段覆蓋。試影像執行階段切換通道會返回 `release_channel_override_rejected`。 |
+| `VIBEX_NETWORK_PROXY_MODE` | `system` / `direct` / `custom`。SSH 啟動遠端執行階段時由桌面端寫入啟動器環境檔，遠端據此使用同一套代理策略。 |
+| `VIBEX_NETWORK_PROXY_URL` | `custom` 模式下的代理位址，支援 `http`、`https`、`socks5`、`socks5h`。 |
+| `VIBEX_NETWORK_PROXY_BYPASS` | 不走代理的主機清單，原樣傳給子行程。 |
+| `VIBEX_COMPUTER_USE` | 執行階段建構電腦操作引擎時的開關，預設關閉；無頭部署若要在伺服器宿主機的桌面上操作，必須明確設為 `1`。 |
+| `VIBEX_DEV_SERVER_ARTIFACT` | 除錯建置的桌面端用它指向本機建置的伺服器產物，不再從簽章清單下載。 |
 
 ## Vibex TUI
 
 | 變數 | 說明 |
 | --- | --- |
 | `VIBEX_HOME` | 執行階段 home；TUI 用它決定附著到哪個執行階段。 |
-| `VIBEX_TUI_HOME` | 覆蓋 TUI 自己的偏好目錄。 |
+| `VIBEX_TUI_HOME` | 覆蓋 TUI 自己的偏好目錄（介面設定、側欄排列、佇列和執行歷史都在這裡）。預設是 `VIBEX_HOME`，未設定時為 `~/.vibex`。 |
 | `VIBEX_THEME` | 為本次執行指定主題，不寫入偏好檔案。 |
 | `VIBEX_TUI_ICONS` | 為本次執行指定圖示集。 |
 | `VIBEX_TUI_KEYS` | 覆蓋鍵位檔案路徑。 |
-| `VIBEX_TUI_INTERFACE` | 覆蓋 `tui-interface.json` 路徑。 |
+| `VIBEX_TUI_INTERFACE` | 覆蓋 `tui-interface.json` 的完整路徑。 |
+| `VIBEX_TUI_RUNTIME` | 覆蓋執行歷史 `tui-runtime.json` 的完整路徑。 |
+| `VIBEX_TUI_QUEUE` | 覆蓋佇列草稿 `tui-queue.json` 的完整路徑。 |
+| `VIBEX_TUI_COLOR` | `truecolor` / `ansi256` / `16` / `none`；`NO_COLOR` 優先於它。 |
+| `VIBEX_TUI_LOG` | 介面佔屏期間 `stderr` 的落盤檔案（預設 `$TMPDIR/vibex-tui-<pid>.log`）。 |
 
 ## 電腦操作
 
@@ -69,6 +78,7 @@ description: "自託管執行階段、Relay 和桌面端的配置項參考。"
 
 | 變數 | 說明 |
 | --- | --- |
+| `VIBEX_SERVICE_NAME` | `/api/v2/info` 與配對資訊裡顯示的服務名；預設為 `Vibex Headless Runtime`。 |
 | `VIBEX_MAX_CONNECTIONS` | 併發 WebSocket 連線數。 |
 | `VIBEX_MAX_IN_FLIGHT_RPCS` | 單連線併發 RPC 上限。 |
 | `VIBEX_OUTBOUND_QUEUE_CAPACITY` | 單連線事件佇列上限。 |
@@ -81,8 +91,9 @@ description: "自託管執行階段、Relay 和桌面端的配置項參考。"
 
 | 變數 | 預設值 | 說明 |
 | --- | --- | --- |
-| `VIBEX_RELAY_BIND_ADDR` | `127.0.0.1:9700` | 監聽地址。 |
-| `VIBEX_RELAY_HOST_BIND` | — | 顯式使用宿主機網路時覆蓋繫結。 |
+| `VIBEX_RELAY_BIND_ADDR` | `127.0.0.1:9700` | 監聽位址。 |
+| `RELAY_PORT` | — | `VIBEX_RELAY_BIND_ADDR` 缺席時的簡寫：只接受連接埠，繫結到 `127.0.0.1:{port}`。 |
+| `VIBEX_RELAY_HOST_BIND` | `127.0.0.1` | **僅 compose 檔使用的變數**：發佈連接埠時宿主機側的位址，不是容器內的繫結。 |
 | `VIBEX_RELAY_SITE_ADDRESS` | — | Caddy profile 使用的公網域名。 |
 | `VIBEX_RELAY_ROOM_TTL_MS` | `3600000` | 房間存活時間。 |
 | `VIBEX_RELAY_BRIDGE_TIMEOUT_MS` | `30000` | 相容橋接超時。 |
@@ -96,10 +107,10 @@ description: "自託管執行階段、Relay 和桌面端的配置項參考。"
 | `VIBEX_RELAY_MAX_QUEUE_BYTES_PER_CONNECTION` | `4194304` | 每連線佇列上限。 |
 | `VIBEX_RELAY_MAX_WEBSOCKET_FRAME_BYTES` | `2097152` | Relay WebSocket 幀上限；遠端時間線頁被限制在 512 KiB，為 E2EE 信封留出餘量。 |
 | `VIBEX_RELAY_MAX_BANDWIDTH_BYTES_PER_WINDOW` | `16777216` | 每視窗頻寬上限。 |
-| `VIBEX_RELAY_PUSH_PROVIDER` | 未設定 | 可選推送提供方。 |
-| `VIBEX_RELAY_PUSH_AUTH_TOKEN` | 未設定 | 推送認證令牌。 |
-| `VIBEX_RELAY_PUSH_ADAPTER_URL` | 未設定 | 推送介面卡地址。 |
-| `VIBEX_RELAY_PUSH_ADAPTER_AUTH_TOKEN` | 未設定 | 推送介面卡令牌。 |
+| `VIBEX_RELAY_PUSH_PROVIDER` | 未設定 | 可選推播提供方，取 `web_push`、`apns` 或 `fcm`。 |
+| `VIBEX_RELAY_PUSH_AUTH_TOKEN` | 未設定 | 保護 Relay 註冊與派發端點的入站權杖（24–4096 字元）。 |
+| `VIBEX_RELAY_PUSH_ADAPTER_URL` | 未設定 | 營運方自有推播配接器的派發位址。 |
+| `VIBEX_RELAY_PUSH_ADAPTER_AUTH_TOKEN` | 未設定 | 出站配接器請求使用的 Bearer 憑證（24–4096 字元）。 |
 
 ## 構建期變數
 

@@ -11,17 +11,17 @@ description: "选择合适的 Vibex 检查、smoke test 和发布构建命令。
 pnpm check
 ```
 
-它依次运行 `check:rust`、`check:frontend` 和 `check:licenses`，覆盖 Rust 质量门禁、前端类型与 lint、第三方许可证。
+它依次运行 `check:rust`、`check:frontend` 和 `check:licenses`，覆盖 Rust 质量门禁（含格式、clippy、workspace 测试与 TUI PTY 层）、前端类型与 lint、第三方许可证。
 
 单个子命令：
 
 | 命令 | 作用 |
 | --- | --- |
-| `pnpm check:rust` | Rust 格式、clippy、测试和工具链固定检查。 |
+| `pnpm check:rust` | Rust 格式、clippy、workspace 测试、future-incompat 清单、工具链固定与 TUI PTY 层。 |
 | `pnpm check:frontend` | 各包 typecheck 加 ESLint。 |
 | `pnpm check:licenses` | 校验依赖许可证策略。 |
 | `pnpm check:release` | 校验发布身份与版本一致性。 |
-| `pnpm check:mobile-native` | 移动端 crate 与原生项目契约。 |
+| `pnpm check:mobile-native` | 移动端 crate 与原生项目契约（仅在移动端打包开着时才在发布前置检查里运行）。 |
 | `pnpm check:native-content-package` | 检查原生内容运行时的打包结果。 |
 
 ## 构建门禁

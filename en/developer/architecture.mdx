@@ -52,11 +52,11 @@ The key point is that **one `DesktopRuntime` core has two frontends**: `apps/des
 | `crates/config-switch` | Configuration import and export, native config rewriting, and secret storage. |
 | `crates/backup` / `crates/diagnostics` | Backup and restore, plus redacted diagnostics. |
 | `crates/app-update` | Signed automatic updates. |
-| `crates/vibex-terminal-ui` / `crates/vibex-tui` | Terminal emulation and the Vibex TUI client. |
+| `crates/vibex-terminal-ui` / `crates/vibex-tui` | PTY and terminal emulation, plus the TUI's interface state machine (no seat resolution). |
 | `apps/desktop` | The native workbench; embeds the runtime. |
 | `apps/server` | The headless authoritative runtime `vibex-server`. |
 | `apps/mobile` | Composes shared remote projections into native Android / iOS interfaces. |
-| `apps/tui` | Character-grid client that renders the same runtime projections. |
+| `apps/tui` (crate `vibex-client`, output binary `vibex`) | The character-grid client: home and channel resolution, `connect`, `status`, and `computer`, rendering the same runtime projections. |
 | `apps/relay-server` | Forwards opaque encrypted WebSocket frames. |
 
 SSH and WSL remote runtimes are provisioned and managed by `apps/desktop/src/ssh_connection`: the desktop installs `vibex-server` over SSH, opens a loopback tunnel, pairs, and then uses it as a Remote v2 runtime. See [SSH Remote Runtime](https://github.com/vibex-ai/vibex/blob/main/docs/remote/ssh-runtime.md).

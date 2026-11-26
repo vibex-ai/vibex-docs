@@ -11,17 +11,26 @@ description: "Reference for self-hosted runtime, Relay, and desktop configuratio
 | `VIBEX_PROVIDER_SECRET_STORE` | `keychain` (default) or `file`. Hosts without a usable keychain must set `file`. |
 | `VIBEX_DISABLE_REMOTE_CLIENT` | Set to `1` to force the local authoritative runtime and ignore saved remote credentials. |
 | `VIBEX_CHANNEL` | A build-time variable that cannot be overridden at runtime. Trying to switch channels at runtime returns `release_channel_override_rejected`. |
+| `VIBEX_NETWORK_PROXY_MODE` | `system` / `direct` / `custom`. An SSH-provisioned remote runtime receives it in its launcher environment file so the host applies the same proxy policy. |
+| `VIBEX_NETWORK_PROXY_URL` | The proxy address in `custom` mode; `http`, `https`, `socks5`, and `socks5h` are accepted. |
+| `VIBEX_NETWORK_PROXY_BYPASS` | Hosts that bypass the proxy, passed through to child processes. |
+| `VIBEX_COMPUTER_USE` | Tells the runtime to assemble the computer-use engine; off by default. A headless deployment must set it to `1` explicitly to drive the host machine's desktop. |
+| `VIBEX_DEV_SERVER_ARTIFACT` | Points a debug desktop at a locally built server artifact instead of the signed manifest. |
 
 ## Vibex TUI
 
 | Variable | Description |
 | --- | --- |
 | `VIBEX_HOME` | Runtime home; the TUI uses it to decide which runtime to attach to. |
-| `VIBEX_TUI_HOME` | Overrides the TUI's own preferences directory. |
+| `VIBEX_TUI_HOME` | Overrides the TUI's own preferences directory (interface settings, sidebar arrangement, queue, and runtime memory). Defaults to `VIBEX_HOME`, or `~/.vibex` when unset. |
 | `VIBEX_THEME` | Sets the theme for this run without writing the preference file. |
 | `VIBEX_TUI_ICONS` | Sets the icon set for this run. |
 | `VIBEX_TUI_KEYS` | Overrides the key-binding file path. |
-| `VIBEX_TUI_INTERFACE` | Overrides the `tui-interface.json` path. |
+| `VIBEX_TUI_INTERFACE` | Overrides the full path of `tui-interface.json`. |
+| `VIBEX_TUI_RUNTIME` | Overrides the full path of the runtime memory, `tui-runtime.json`. |
+| `VIBEX_TUI_QUEUE` | Overrides the full path of the queue draft, `tui-queue.json`. |
+| `VIBEX_TUI_COLOR` | `truecolor` / `ansi256` / `16` / `none`; `NO_COLOR` outranks it. |
+| `VIBEX_TUI_LOG` | Spill file for `stderr` while the interface owns the screen (default `$TMPDIR/vibex-tui-<pid>.log`). |
 
 ## Computer use
 
@@ -69,6 +78,7 @@ description: "Reference for self-hosted runtime, Relay, and desktop configuratio
 
 | Variable | Description |
 | --- | --- |
+| `VIBEX_SERVICE_NAME` | Service name reported by `/api/v2/info` and the pairing material; defaults to `Vibex Headless Runtime`. |
 | `VIBEX_MAX_CONNECTIONS` | Number of concurrent WebSocket connections. |
 | `VIBEX_MAX_IN_FLIGHT_RPCS` | Concurrent RPC cap per connection. |
 | `VIBEX_OUTBOUND_QUEUE_CAPACITY` | Event queue cap per connection. |
@@ -82,7 +92,8 @@ description: "Reference for self-hosted runtime, Relay, and desktop configuratio
 | Variable | Default | Description |
 | --- | --- | --- |
 | `VIBEX_RELAY_BIND_ADDR` | `127.0.0.1:9700` | Listen address. |
-| `VIBEX_RELAY_HOST_BIND` | — | Overrides the binding when you explicitly use host networking. |
+| `RELAY_PORT` | — | Shorthand used only when `VIBEX_RELAY_BIND_ADDR` is absent: a bare port, bound to `127.0.0.1:{port}`. |
+| `VIBEX_RELAY_HOST_BIND` | `127.0.0.1` | **Compose-file only**: the host-side address the port is published on, not the in-container bind. |
 | `VIBEX_RELAY_SITE_ADDRESS` | — | The public domain used by the Caddy profile. |
 | `VIBEX_RELAY_ROOM_TTL_MS` | `3600000` | How long a room lives. |
 | `VIBEX_RELAY_BRIDGE_TIMEOUT_MS` | `30000` | Compatibility bridge timeout. |
@@ -96,10 +107,10 @@ description: "Reference for self-hosted runtime, Relay, and desktop configuratio
 | `VIBEX_RELAY_MAX_QUEUE_BYTES_PER_CONNECTION` | `4194304` | Queue limit per connection. |
 | `VIBEX_RELAY_MAX_WEBSOCKET_FRAME_BYTES` | `2097152` | Relay WebSocket frame limit; remote timeline pages are clamped to 512 KiB to leave room for the E2EE envelope. |
 | `VIBEX_RELAY_MAX_BANDWIDTH_BYTES_PER_WINDOW` | `16777216` | Bandwidth limit per window. |
-| `VIBEX_RELAY_PUSH_PROVIDER` | unset | Optional push provider. |
-| `VIBEX_RELAY_PUSH_AUTH_TOKEN` | unset | Push authentication token. |
-| `VIBEX_RELAY_PUSH_ADAPTER_URL` | unset | Push adapter address. |
-| `VIBEX_RELAY_PUSH_ADAPTER_AUTH_TOKEN` | unset | Push adapter token. |
+| `VIBEX_RELAY_PUSH_PROVIDER` | unset | Optional push provider: `web_push`, `apns`, or `fcm`. |
+| `VIBEX_RELAY_PUSH_AUTH_TOKEN` | unset | Inbound token protecting the Relay registration and dispatch endpoints (24–4096 characters). |
+| `VIBEX_RELAY_PUSH_ADAPTER_URL` | unset | Dispatch URL of the operator-owned push adapter. |
+| `VIBEX_RELAY_PUSH_ADAPTER_AUTH_TOKEN` | unset | Bearer credential for the outbound adapter request (24–4096 characters). |
 
 ## Build-time variables
 

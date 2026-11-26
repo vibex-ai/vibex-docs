@@ -139,7 +139,7 @@ vibex-server im disable --channel "Team bot"
 vibex-server im revoke --channel "Team bot" --principal <id-or-external-id>
 ```
 
-`--channel` accepts the channel id or its display name, and `revoke` accepts either the Vibex principal id or the external id the chat shows. `enable` writes the enabled flag; the connection itself belongs to the process that owns the home, so a running daemon picks the change up on its next start.
+`--channel` accepts the channel id or its display name, and `revoke` accepts either the Vibex principal id or the external id the chat shows. `enable` and `disable` write the enabled flag: the CLI process opens one connection of its own and exits, so the daemon that owns the home only connects or disconnects according to that flag on its next start.
 
 ## State, retention and diagnostics
 

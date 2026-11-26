@@ -7,15 +7,15 @@ description: "Artifact formats, build methods, and verification requirements for
 
 | Platform | Artifacts | Key dependencies |
 | --- | --- | --- |
-| Linux x86_64 | `.deb`, `.AppImage` | A Vulkan graphical session |
-| Linux aarch64 | `.deb` | Vulkan; no AppImage (linuxdeploy cannot cross-build one) |
+| Linux x86_64 | `.deb`, `.rpm`, `.AppImage` | A Vulkan graphical session |
+| Linux aarch64 | `.deb`, `.rpm` | Vulkan; no AppImage (linuxdeploy cannot cross-build one) |
 | macOS aarch64 / x86_64 | `.dmg` | A recent macOS; **unsigned and not notarized** |
 | Windows x86_64 / aarch64 | NSIS `.exe` | **Unsigned**; installs for the current user |
 | Android arm64 | `.apk`, `.aab` | Android SDK/NDK, `cargo-ndk`; Stable needs a fixed release key |
 | iOS | `ios-unsigned.ipa`, `ios-simulator.app.zip`, `xcframework.zip` | macOS, Xcode, XcodeGen; the device IPA is re-signed by the installer |
-| TUI | `vibex` / `vibex.exe` in the desktop package; `vibex-server tui` in containers | No extra runtime; works over SSH and tmux |
+| TUI | `vibex` in the desktop package (plus the `vibex-tui` launcher on Linux), `vibex.exe` on Windows; `vibex-server tui` in containers | No extra runtime; works over SSH and tmux |
 | SSH / WSL remote runtime | Desktop provisions `vibex-server` | OpenSSH; Linux glibc 2.35+ or macOS; WSL2 |
-| Self-hosted Linux / container | `ghcr.io/vibex-ai/vibex-server`, `ghcr.io/vibex-ai/vibex-relay-server` | Docker or the Rust binary, multi-architecture amd64/arm64 |
+| Self-hosted Linux / container | `ghcr.io/vibex-ai/vibex-server`, `ghcr.io/vibex-ai/vibex-relay` | Docker or the Rust binary, multi-architecture amd64/arm64 |
 
 <Warning>
   **Signing status is a known current limitation:** macOS and Windows installers are not code-signed, so users must allow them manually the first time they open them; iOS ships an unsigned device IPA and simulator build, with the device build re-signed by the installer. When no repository key is configured, Android uses a throwaway CI key generated for each release, so RC versions cannot upgrade in place over one another; Stable requires a fixed release key. Before a release, confirm whether any of this has changed.
@@ -43,14 +43,14 @@ The channel is derived from the tag (`*-preview.*` / `*-rc.*` / plain semver). T
 
 | Platform | Runner | Artifact format |
 | --- | --- | --- |
-| Linux x86_64 | ubuntu-24.04 | `deb,appimage` |
-| Linux aarch64 | ubuntu-24.04 (cross) | `deb` |
-| macOS aarch64 | macos-14 | `dmg` |
-| macOS x86_64 | macos-14 (cross) | `dmg` |
+| Linux x86_64 | ubuntu-24.04 | `deb,appimage` plus `rpm` |
+| Linux aarch64 | ubuntu-24.04 (cross) | `deb` plus `rpm` |
+| macOS aarch64 | macos-15 | `dmg` |
+| macOS x86_64 | macos-15 (cross) | `dmg` |
 | Windows x86_64 | windows-2022 | `nsis` |
 | Windows aarch64 | windows-2022 (cross) | `nsis` |
 
-Mobile builds in the same workflow: an Android APK + AAB, and the iOS XCFramework + unsigned simulator app. The release job requires **all** prerequisite jobs to succeed before it creates a release, so a partial matrix never produces a broken release.
+Mobile builds in the same workflow: an Android APK + AAB, and the iOS XCFramework + unsigned simulator app. Mobile packaging is currently behind the repository variable `VIBEX_MOBILE_RELEASES_ENABLED`, off by default: the phone client is still being ported to the backend the desktop runs on, so while the switch is unset both mobile jobs are skipped and the desktop, headless server, and container images still publish. The release job requires every prerequisite job that actually ran to succeed, so a partial matrix never produces a broken release.
 
 <Note>
   The workflow currently has **no** macOS notarization or Windows Authenticode step. Until those two steps are added, installers keep carrying the platform warnings.
@@ -63,7 +63,7 @@ pnpm build:mobile:android      # Debug
 pnpm package:mobile:android    # Release (unsigned)
 ```
 
-Set `VIBEX_MOBILE_ANDROID_TARGETS` (space-separated) to override the Debug ABIs; Release builds `arm64-v8a` only by default.
+Set `VIBEX_MOBILE_ANDROID_TARGETS` (space-separated) to override the Debug ABIs (default `arm64-v8a x86_64`); Release builds `arm64-v8a` only by default.
 
 The release workflow calls `apps/mobile/scripts/sign-android-release.sh`: APKs use `zipalign` + `apksigner`, and AABs use `jarsigner`. RC / Preview generate a throwaway `vibex-ci` key when no repository key is configured; Stable releases must configure `VIBEX_ANDROID_KEYSTORE_BASE64` and `VIBEX_ANDROID_KEYSTORE_PASSWORD`, plus the optional `VIBEX_ANDROID_KEY_PASSWORD` and the repository variable `VIBEX_ANDROID_KEY_ALIAS` (default `vibex`).
 
@@ -108,7 +108,7 @@ Mobile must handle backgrounding, network switches, disconnects, and reconnects.
 
 ## TUI and remote runtimes
 
-The TUI ships as a second binary in the desktop package: `/usr/bin/vibex` on Linux, `vibex` next to the macOS `.app`, `vibex.exe` on Windows, and `vibex-server tui` in containers. It is a client of the same runtime protocol; it does not link the desktop UI or open the database.
+The TUI ships as a second binary in the desktop package: `/usr/bin/vibex` plus its `vibex-tui` launcher on Linux, `Vibex.app/Contents/MacOS/vibex` on macOS, `vibex.exe` on Windows, and `vibex-server tui` in containers. It is a client of the same runtime protocol; it does not link the desktop UI or open the database, and it hosts the runtime in-process when the home is free.
 
 SSH / WSL remote runtimes are provisioned by the desktop: upload and install `vibex-server` over SSH, open a loopback tunnel, fetch a one-time pairing code, and pair. Artifacts must come from a signed manifest, and the host re-checks SHA-256. See `docs/remote/ssh-runtime.md` and `.trellis/spec/backend/ssh-remote-runtime.md`.
 

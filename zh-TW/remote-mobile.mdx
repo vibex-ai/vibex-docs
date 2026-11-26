@@ -16,7 +16,7 @@ Vibex 有兩種“人不在電腦前也能繼續幹活”的用法。先確認�
 
 兩條路線都靠**一次性配對**建立信任：第一次必須在裝置旁邊拿到配對碼或二維碼；配對成功後長期憑據儲存在兩端，之後會自動重連，不需要反覆配對。
 
-下面的步驟假設你已經裝好桌面端。Android 客戶端可以從 GitHub Releases 側載安裝；iOS 提供未簽名的真機 IPA 和模擬器包，真機需要用自己的 Apple ID 重簽名，詳見[安裝與平台](/zh-TW/install)。
+下面的步驟假設你已經裝好桌面端和行動端客戶端。行動端打包目前預設關閉（`VIBEX_MOBILE_RELEASES_ENABLED`），所以近幾次釋出裡可能還沒有 Android / iOS 產物；有產物時，Android 可從 GitHub Releases 側載安裝，iOS 提供未簽名的真機 IPA 和模擬器包，真機需要用自己的 Apple ID 重簽名，詳見[安裝與平台](/zh-TW/install)。
 
 ## 一、雲端開發：把 Vibex 部署到伺服器
 
@@ -56,8 +56,8 @@ services:
       VIBEX_TLS_MODE: pinned_certificate
       # 客戶端撥號的地址，埠必須和 VIBEX_BIND_ADDR 一致
       VIBEX_PUBLIC_HOST: 192.168.1.10:8765
-      # 允許客戶端在哪些目錄裡挑專案，冒號分隔；下面第 4 步會用到
-      VIBEX_WORKSPACE_ROOTS: /data:/data/repos
+      # 允許客戶端在哪些目錄裡挑專案，逗號分隔；下面第 4 步會用到
+      VIBEX_WORKSPACE_ROOTS: /data,/data/repos
     volumes:
       # 唯一需要備份的卷：資料庫 + 伺服器身份（丟了要重新配對所有裝置）
       - vibex-data:/data
@@ -117,8 +117,8 @@ services:
       # 只接受這些域名/來源的請求，必須和上面一致
       VIBEX_ALLOWED_HOSTS: vibex.example.com
       VIBEX_ALLOWED_ORIGINS: https://vibex.example.com
-      # 允許客戶端挑選專案的目錄，冒號分隔
-      VIBEX_WORKSPACE_ROOTS: /data:/data/repos
+      # 允許客戶端挑選專案的目錄，逗號分隔
+      VIBEX_WORKSPACE_ROOTS: /data,/data/repos
     volumes:
       # 唯一需要備份的卷：資料庫 + 伺服器身份
       - vibex-data:/data
@@ -173,7 +173,7 @@ docker logs vibex-server | grep -E 'pairing_(code|link)'
 1. 開啟行動端，選 **連線雲端伺服器**。
 2. 填 **伺服器地址**（例如 `192.168.1.10:8765`）和 **配對碼**，點 **使用配對碼連線**。
 3. 伺服器用自簽證書時，改把 `vibex://pair#/code/...` 連線串粘進 **連線串** 輸入框，它會同時帶上證書。
-4. 確認配對資訊即可；這臺裝置能做什麼由伺服器生成配對碼時決定，預設是 **完全控制**。想給它更小的權限，就在伺服器上用 `docker exec vibex-server vibex-server pairing-code --permission read-only` 重新生成一個配對碼（可選 `read-only`、`approve-only`、`full-control`）。
+4. 確認配對資訊即可；這臺裝置能做什麼由伺服器生成配對碼時決定，`vibex-server pairing-code` 的預設權限是 **完全控制**（桌面端發佈配對時預設給 **唯讀**）。想給它更小的權限，就在伺服器上用 `docker exec vibex-server vibex-server pairing-code --permission read-only` 重新生成一個配對碼（可選 `read-only`、`approve-only`、`full-control`）。
 
 ### 第 4 步：讓 Agent 看到你的程式碼
 
@@ -182,7 +182,7 @@ Agent 在伺服器上執行，**它只能看到伺服器（容器）裡的目錄
 - 在伺服器上 `git clone` 到 `/data/repos/你的專案`；或者
 - 在 compose 裡把宿主目錄掛進容器（示例中的 `- /srv/repos:/data/repos`）。
 
-然後確認容器內路徑寫在 `VIBEX_WORKSPACE_ROOTS` 裡（示例中的 `/data:/data/repos`）。回到客戶端：新建會話 → **專案目錄** → **選擇其他目錄**，你會看到 `/data` 和 `/data/repos` 兩個位置，進去選中專案即可。
+然後確認容器內路徑寫在 `VIBEX_WORKSPACE_ROOTS` 裡（範例中的 `/data,/data/repos`，逗號分隔）。回到客戶端：新建會話 → **專案目錄** → **選擇其他目錄**，你會看到 `/data` 和 `/data/repos` 兩個位置，進去選中專案即可。
 
 <Note>
   只掛載、不加進 `VIBEX_WORKSPACE_ROOTS`，客戶端瀏覽不到那個目錄；只加進 `VIBEX_WORKSPACE_ROOTS`、不掛載，執行階段裡也沒有這個路徑。
@@ -268,7 +268,7 @@ Agent 在伺服器上執行，**它只能看到伺服器（容器）裡的目錄
 ```yaml
 services:
   relay-server:
-    image: ghcr.io/vibex-ai/vibex-relay-server:rc
+    image: ghcr.io/vibex-ai/vibex-relay:rc
     container_name: vibex-relay-server
     restart: unless-stopped
     # 只把埠釋出到宿主機的迴環地址；公網入口交給 HTTPS 反代

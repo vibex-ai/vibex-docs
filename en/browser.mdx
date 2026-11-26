@@ -3,7 +3,7 @@ title: "Embedded browser"
 description: "Inspect pages in an isolated browser panel and let an Agent read and operate them."
 ---
 
-The embedded browser is a **tool panel**, the same rank as the terminal and the document preview. It is backed by the system Chrome, Chromium, or Edge installation and runs in the runtime's own isolated profile. It is not an application shell and not another WebUI product.
+The embedded browser is a **tool panel**, the same rank as the terminal and the document preview. It is backed by a Chromium-family browser installed on the system (probed in the order Chrome, Chromium, Edge, Brave) and runs in the runtime's own isolated profile. It is not an application shell and not another WebUI product.
 
 You and the Agent see the same page: you watch a live frame, while the Agent works from a structured page snapshot and a set of browser tools. That is what keeps the element it clicks and the element you see from diverging.
 
@@ -18,7 +18,7 @@ Choose **Browser** from the preview panel's **+** menu, or create a new browser 
 Browser tabs share the same tab strip and splits as files, diffs, and terminals. The panel can be popped out into its own window or shown full screen.
 
 <Note>
-  The embedded browser needs Chrome, Chromium, or Edge on the machine. When no browser is available, the panel says what is missing instead of showing a blank page.
+  The embedded browser needs a Chromium-family browser on the machine (Chrome, Chromium, Edge, or Brave). When none is available, the panel says what is missing instead of showing a blank page.
 </Note>
 
 ## Read and operate a page
@@ -68,7 +68,7 @@ Your own input into the page also pauses the Agent on that tab. The panel explai
 | **Search engine** | Used when the address bar holds a keyword; Google, Bing, Baidu, DuckDuckGo, or a custom template. |
 | **Lossless frames** | Sharper text, larger and slower stream; the panel's **HD** button toggles the same setting. |
 | **Allow downloads** | Off by default. When on, a page may save a file into the runtime's downloads directory. |
-| **Import browser login state** | Copy cookies and localStorage from this machine's Chrome, Edge, or Brave into the isolated profile. The source profile is only read. |
+| **Import browser login state** | Copy cookies and localStorage from a profile of an installed Chromium-family browser (Chrome, Chromium, Edge, Brave) into the isolated profile. The source profile is only read. |
 | **Clear browser data** | Delete cookies, localStorage, caches, and imported logins; open tabs close. |
 
 <Note>
@@ -87,7 +87,7 @@ Your own input into the page also pauses the Agent on that tab. The panel explai
 
 | Symptom | What to do |
 | --- | --- |
-| The panel says no browser is installed | Install Chrome, Chromium, or Edge, then reopen the panel. |
+| The panel says no browser is installed | Install a Chromium-family browser (Chrome, Chromium, Edge, or Brave), then reopen the panel. |
 | The page opens but the Agent sees no elements | Ask the Agent to observe again; windows without an accessibility tree and cross-origin iframes may not be actionable. |
 | Clicks land in the wrong place | Reopen the tab after changing display scaling; coordinates are viewport CSS pixels and an old frame is stale after scaling changes. |
 | A download does not start | Turn on **Allow downloads**; a refused download is reported in the panel. |

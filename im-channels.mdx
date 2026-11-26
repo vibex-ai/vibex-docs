@@ -139,7 +139,7 @@ vibex-server im disable --channel "Team bot"
 vibex-server im revoke --channel "Team bot" --principal <id-or-external-id>
 ```
 
-`--channel` 接受频道 id 或显示名称；`revoke` 接受 Vibex 的 principal id，也接受聊天里显示的外部 id。`enable` 只写启用标记，连接属于持有 home 的那个进程，因此运行中的守护进程会在下次启动时接上。
+`--channel` 接受频道 id 或显示名称；`revoke` 接受 Vibex 的 principal id，也接受聊天里显示的外部 id。`enable` / `disable` 只写启用标记：命令进程自己开一次连接就退出，真正持有 home 的那个守护进程在下次启动时才会按这个标记接上或断开。
 
 ## 状态、保留与诊断
 

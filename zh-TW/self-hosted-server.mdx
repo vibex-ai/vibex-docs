@@ -12,7 +12,7 @@ description: "在自己的伺服器上執行 vibex-server，讓桌面端和行�
 ## 什麼時候用它
 
 - 想讓會話和 Agent 常駐在一臺伺服器上，筆記本關機也不中斷。
-- 想在桌面端和手機之間共享同一批會話、工作區和憑據。
+- 想讓桌面端和手機接入同一批會話、工作區和 Agent 安裝。
 - 團隊裡有一臺常開的開發機，希望從任意裝置接入。
 
 只需要轉發流量、不需要託管執行階段的話，用 [Relay](/zh-TW/relay) 就夠了。
@@ -29,7 +29,7 @@ docker logs vibex-server | grep -E 'pairing_(code|link)|tls_fingerprint'
 curl -fsS http://127.0.0.1:8765/api/v2/info
 ```
 
-映象 tag 規則：`rc` 跟隨最新的候選版本，`latest` 只指向穩定版，`edge` 和 `sha-<commit>` 跟隨預設分支。
+映象 tag 規則：`rc` 跟隨最新的候選版本，`latest` 只指向穩定版，`edge` 和 `sha-<commit>` 跟隨預設分支。穩定版還會把同一份清單鏡像到 Docker Hub（`vibexai/vibex-server`）與 CNB（`docker.cnb.cool/vibex-ai/vibex/vibex-server`）；`rc` 與 `edge` 只在 GHCR。
 
 啟動日誌會列印 `server_id`、`endpoint`、一次性 `pairing_code`（形如 `NNN-NNN-NNN`）、`pairing_link`、`tls_fingerprint`，以及一段二維碼。把它們交給客戶端去配對，見[遠端訪問與行動端](/zh-TW/remote-mobile)。
 
@@ -46,16 +46,22 @@ docker exec vibex-server vibex-server pairing-code --json
 ```text
 Usage: vibex-server [serve|status|stop|pairing-code|revoke|config-check|tui]
 
-  serve [--no-pairing]                    執行權威無頭執行階段
-  status [--json]                         報告執行階段與配對狀態
-  stop                                    安全停止由本 home 啟動的執行階段
-  pairing-code [--permission <level>] [--ttl-ms N] [--json]
-                                          生成一次性配對碼及其連線串
-  revoke DEVICE_ID [--reason TEXT]        撤銷已配對裝置
+  --agent-delegation-mcp                Agent 委派 MCP stdio sidecar
+  --browser-mcp                         內嵌瀏覽器 MCP stdio sidecar
+  --computer-helper                     電腦操作引擎 helper（由執行階段啟動）
+  --computer-mcp                        電腦操作 MCP stdio sidecar
+  computer <command>                    透過正在執行的執行階段驅動桌面
+  serve [--no-pairing]                  執行權威無頭執行階段
+  pairing-code [--permission full-control] [--ttl-ms N] [--json]
+                                        生成一次性配對碼及其連線串
+  status [--json]                       報告執行階段狀態與回環健康檢查
+  stop                                  安全停止由本 home 啟動的執行階段
+  revoke DEVICE_ID [--reason TEXT]      撤銷已配對裝置
   im list|pair|revoke|bindings|unbind|test|enable|disable
-                                          管理 IM 頻道：列出、配對、撤銷身分、綁定、測試和啟停
-  config-check                            校驗 VIBEX_* 部署配置
-  tui                                     在容器裡啟動 Vibex TUI
+                                        管理 IM 頻道：列出、配對、撤銷身分、綁定、測試和啟停
+  config-check                          校驗 VIBEX_* 部署配置
+  tui [--local]                         執行終端客戶端；附著到正在執行的守護行程，
+                                        或用 --local 在本行程內託管執行階段
 ```
 
 不帶引數等同於 `serve`。`--permission` 接受 `read-only`、`approve-only`、`full-control`（預設 `full-control`）。`status --json` 適合指令碼和容器健康檢查；`stop` 只停止這個 home 的執行階段，不會刪除資料。
@@ -66,7 +72,7 @@ Usage: vibex-server [serve|status|stop|pairing-code|revoke|config-check|tui]
 docker exec -it vibex-server vibex-server tui
 ```
 
-TUI 與桌面端、行動端是同一類客戶端：它連線這個執行階段，讀取同一批會話，不會在容器裡再啟動一個後端。詳見 [Vibex TUI](/zh-TW/tui)。
+TUI 與桌面端、行動端是同一類客戶端：預設附著到容器裡已經在執行的守護行程（它透過回環和一個本機引導的裝置憑證接入），不會在容器裡再啟動一個後端；`--local` 則改為在本行程內託管執行階段，home 已被佔用時會直接失敗。詳見 [Vibex TUI](/zh-TW/tui)。
 
 ## IM 頻道
 
@@ -183,4 +189,4 @@ VIBEX_PROVIDER_SECRET_STORE=file       # 強制使用主機金鑰檔案
 curl -fsS http://127.0.0.1:8765/api/v2/info
 ```
 
-`/health` 和 `/api/info` 屬於 [Relay](/zh-TW/relay)；無頭執行階段的資訊端點是 `/api/v2/info`。
+無頭執行階段的資訊端點是 `/api/v2/info`。它同時保留了舊版 `/health` 和 `/api/info` 相容路由（同樣走 Host/Origin 校驗；未認證路由的每對端限流只計 `/api/v2/info`、`/api/v2/pairing/claim`、`/api/v2/pairing/code/claim`、`/api/v2/ws-ticket` 與三條 `/api/v2/pairing/lan*`），[Relay](/zh-TW/relay) 才只有後兩者。

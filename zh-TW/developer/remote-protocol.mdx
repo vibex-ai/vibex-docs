@@ -99,7 +99,9 @@ Vibex 有兩條形式不同的配對路徑，不要混用：
 | `/api/v2/info` | 能力、`serverIdentityPublicKey`、`pairingCodeClaimPath`。 |
 | `/api/v2/pairing/claim` | offer 宣告。 |
 | `/api/v2/pairing/code/claim` | 配對碼宣告。 |
-| `/api/v2/pairing/lan`、`/request`、`/status` | 區域網配對。 |
+| `/api/v2/pairing/lan`、`/request`、`/status` | 區域網配對（發現、請求、狀態）。 |
+| `/api/v2/pairing/lan-zero/hello`、`/request`、`/status`、`/claim` | 零設定區域網配對，執行在自己的回環監聽上。 |
+| `/health`、`/api/info`、`/api/agent`、`/api/workbench`、`/api/provider`、`/ws` | 舊版 `0.4` 相容路由，與 v2 路由共用 Host/Origin 安全邊界。 |
 | `/api/v2/ws-ticket` | 換取 WebSocket ticket。 |
 | `/ws/v2` | Remote v2 主通道。 |
 

@@ -139,7 +139,7 @@ vibex-server im disable --channel "Team bot"
 vibex-server im revoke --channel "Team bot" --principal <id-or-external-id>
 ```
 
-`--channel` 接受頻道 id 或顯示名稱；`revoke` 接受 Vibex 的 principal id，也接受聊天裡顯示的外部 id。`enable` 只寫啟用標記，連線屬於持有 home 的那個行程，因此執行中的守護行程會在下次啟動時接上。
+`--channel` 接受頻道 id 或顯示名稱；`revoke` 接受 Vibex 的 principal id，也接受聊天裡顯示的外部 id。`enable` / `disable` 只寫啟用標記：命令行程自己開一次連線就退出，真正持有 home 的那個守護行程在下次啟動時才會按這個標記接上或斷開。
 
 ## 狀態、保留與診斷
 

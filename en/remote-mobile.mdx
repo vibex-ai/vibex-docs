@@ -16,7 +16,7 @@ There are two ways to keep working when you are away from the machine that runs 
 
 Both paths establish trust with a **one-time pairing**: the first time, you need the pairing code or QR code from the machine itself. After that, long-lived credentials live on both sides and clients reconnect on their own.
 
-The steps below assume the desktop app is already installed. The Android client can be sideloaded from GitHub Releases; iOS ships an unsigned device IPA and a simulator build, and a device install must be re-signed with your own Apple ID. See [Install and platforms](/en/install) for both.
+The steps below assume the desktop and mobile clients are installed. Mobile packaging is currently off by default (`VIBEX_MOBILE_RELEASES_ENABLED`), so recent releases may not carry an Android or iOS artifact yet; when they do, the Android client sideloads from GitHub Releases and iOS ships an unsigned device IPA and a simulator build, with a device install re-signed under your own Apple ID. See [Install and platforms](/en/install) for both.
 
 ## 1. Cloud development: run Vibex on a server
 
@@ -59,7 +59,7 @@ services:
       # The address clients dial; the port must match VIBEX_BIND_ADDR
       VIBEX_PUBLIC_HOST: 192.168.1.10:8765
       # Directories a client may browse when picking a project (used in step 4)
-      VIBEX_WORKSPACE_ROOTS: /data:/data/repos
+      VIBEX_WORKSPACE_ROOTS: /data,/data/repos
     volumes:
       # The only volume you have to back up: database plus server identity
       - vibex-data:/data
@@ -120,7 +120,7 @@ services:
       VIBEX_ALLOWED_HOSTS: vibex.example.com
       VIBEX_ALLOWED_ORIGINS: https://vibex.example.com
       # Directories a client may browse when picking a project
-      VIBEX_WORKSPACE_ROOTS: /data:/data/repos
+      VIBEX_WORKSPACE_ROOTS: /data,/data/repos
     volumes:
       # The only volume you have to back up: database plus server identity
       - vibex-data:/data
@@ -175,7 +175,7 @@ Your firewall only needs `80`, `443`, and SSH. Keep `8765` on loopback and out o
 1. Open the mobile app and choose **Pair with a Cloud Server**.
 2. Enter the **server address** (for example `192.168.1.10:8765`) and the **pairing code**, then select **Pair with Code**.
 3. When the server uses a self-signed certificate, paste the `vibex://pair#/code/...` string into the **connection string** field instead; it carries the certificate too.
-4. Confirm the pairing; what this device may do comes from the server when it mints the pairing code, and defaults to **Full control**. To grant less, mint a new code on the server with `docker exec vibex-server vibex-server pairing-code --permission read-only` (choices: `read-only`, `approve-only`, `full-control`).
+4. Confirm the pairing; what this device may do comes from the server when it mints the pairing code, whose default is **Full control** (a pairing published from the desktop defaults to **Read only**). To grant less, mint a new code on the server with `docker exec vibex-server vibex-server pairing-code --permission read-only` (choices: `read-only`, `approve-only`, `full-control`).
 
 ### Step 4: let Agents see your code
 
@@ -184,7 +184,7 @@ Agents run on the server, so **they only see directories inside the server (cont
 - Clone it on the server into `/data/repos/your-project`, or
 - Mount a host directory into the container (the `- /srv/repos:/data/repos` line above).
 
-Then make sure the container path is listed in `VIBEX_WORKSPACE_ROOTS` (the `/data:/data/repos` value above). In any client, open a new session, select the **project directory** picker, choose **Choose another directory**, and pick your project under `/data` or `/data/repos`.
+Then make sure the container path is listed in `VIBEX_WORKSPACE_ROOTS` (the comma-separated `/data,/data/repos` value above). In any client, open a new session, select the **project directory** picker, choose **Choose another directory**, and pick your project under `/data` or `/data/repos`.
 
 <Note>
   Mounting a directory without listing it in `VIBEX_WORKSPACE_ROOTS` leaves it unbrowsable for clients; listing a path without mounting it leaves the directory nonexistent inside the runtime.
@@ -269,7 +269,7 @@ Phones and computers are often behind corporate networks or carrier NAT, so they
 ```yaml
 services:
   relay-server:
-    image: ghcr.io/vibex-ai/vibex-relay-server:rc
+    image: ghcr.io/vibex-ai/vibex-relay:rc
     container_name: vibex-relay-server
     restart: unless-stopped
     # Publish the port on the host's loopback only; the public entry point is an HTTPS proxy

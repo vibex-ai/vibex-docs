@@ -16,7 +16,7 @@ Vibex 有两种“人不在电脑前也能继续干活”的用法。先确认�
 
 两条路线都靠**一次性配对**建立信任：第一次必须在设备旁边拿到配对码或二维码；配对成功后长期凭据保存在两端，之后会自动重连，不需要反复配对。
 
-下面的步骤假设你已经装好桌面端。Android 客户端可以从 GitHub Releases 侧载安装；iOS 提供未签名的真机 IPA 和模拟器包，真机需要用自己的 Apple ID 重签名，详见[安装与平台](/install)。
+下面的步骤假设你已经装好桌面端和移动端客户端。移动端打包当前默认关闭（`VIBEX_MOBILE_RELEASES_ENABLED`），所以近几次发布里可能还没有 Android / iOS 产物；有产物时，Android 可从 GitHub Releases 侧载安装，iOS 提供未签名的真机 IPA 和模拟器包，真机需要用自己的 Apple ID 重签名，详见[安装与平台](/install)。
 
 ## 一、云端开发：把 Vibex 部署到服务器
 
@@ -56,8 +56,8 @@ services:
       VIBEX_TLS_MODE: pinned_certificate
       # 客户端拨号的地址，端口必须和 VIBEX_BIND_ADDR 一致
       VIBEX_PUBLIC_HOST: 192.168.1.10:8765
-      # 允许客户端在哪些目录里挑项目，冒号分隔；下面第 4 步会用到
-      VIBEX_WORKSPACE_ROOTS: /data:/data/repos
+      # 允许客户端在哪些目录里挑项目，逗号分隔；下面第 4 步会用到
+      VIBEX_WORKSPACE_ROOTS: /data,/data/repos
     volumes:
       # 唯一需要备份的卷：数据库 + 服务器身份（丢了要重新配对所有设备）
       - vibex-data:/data
@@ -117,8 +117,8 @@ services:
       # 只接受这些域名/来源的请求，必须和上面一致
       VIBEX_ALLOWED_HOSTS: vibex.example.com
       VIBEX_ALLOWED_ORIGINS: https://vibex.example.com
-      # 允许客户端挑选项目的目录，冒号分隔
-      VIBEX_WORKSPACE_ROOTS: /data:/data/repos
+      # 允许客户端挑选项目的目录，逗号分隔
+      VIBEX_WORKSPACE_ROOTS: /data,/data/repos
     volumes:
       # 唯一需要备份的卷：数据库 + 服务器身份
       - vibex-data:/data
@@ -173,7 +173,7 @@ docker logs vibex-server | grep -E 'pairing_(code|link)'
 1. 打开移动端，选 **连接云端服务器**。
 2. 填 **服务器地址**（例如 `192.168.1.10:8765`）和 **配对码**，点 **使用配对码连接**。
 3. 服务器用自签证书时，改把 `vibex://pair#/code/...` 连接串粘进 **连接串** 输入框，它会同时带上证书。
-4. 确认配对信息即可；这台设备能做什么由服务器生成配对码时决定，默认是 **完全控制**。想给它更小的权限，就在服务器上用 `docker exec vibex-server vibex-server pairing-code --permission read-only` 重新生成一个配对码（可选 `read-only`、`approve-only`、`full-control`）。
+4. 确认配对信息即可；这台设备能做什么由服务器生成配对码时决定，`vibex-server pairing-code` 的默认权限是 **完全控制**（桌面端发布配对时默认给 **只读**）。想给它更小的权限，就在服务器上用 `docker exec vibex-server vibex-server pairing-code --permission read-only` 重新生成一个配对码（可选 `read-only`、`approve-only`、`full-control`）。
 
 ### 第 4 步：让 Agent 看到你的代码
 
@@ -182,7 +182,7 @@ Agent 在服务器上运行，**它只能看到服务器（容器）里的目录
 - 在服务器上 `git clone` 到 `/data/repos/你的项目`；或者
 - 在 compose 里把宿主目录挂进容器（示例中的 `- /srv/repos:/data/repos`）。
 
-然后确认容器内路径写在 `VIBEX_WORKSPACE_ROOTS` 里（示例中的 `/data:/data/repos`）。回到客户端：新建会话 → **项目目录** → **选择其他目录**，你会看到 `/data` 和 `/data/repos` 两个位置，进去选中项目即可。
+然后确认容器内路径写在 `VIBEX_WORKSPACE_ROOTS` 里（示例中的 `/data,/data/repos`，逗号分隔）。回到客户端：新建会话 → **项目目录** → **选择其他目录**，你会看到 `/data` 和 `/data/repos` 两个位置，进去选中项目即可。
 
 <Note>
   只挂载、不加进 `VIBEX_WORKSPACE_ROOTS`，客户端浏览不到那个目录；只加进 `VIBEX_WORKSPACE_ROOTS`、不挂载，运行时里也没有这个路径。
@@ -268,7 +268,7 @@ Agent 在服务器上运行，**它只能看到服务器（容器）里的目录
 ```yaml
 services:
   relay-server:
-    image: ghcr.io/vibex-ai/vibex-relay-server:rc
+    image: ghcr.io/vibex-ai/vibex-relay:rc
     container_name: vibex-relay-server
     restart: unless-stopped
     # 只把端口发布到宿主机的回环地址；公网入口交给 HTTPS 反代

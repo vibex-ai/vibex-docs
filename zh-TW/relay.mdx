@@ -18,7 +18,7 @@ Relay **不**解密、授權、儲存或記錄任何業務資料，也不提供�
 容器映像檔是多架構的（`linux/amd64`、`linux/arm64`），每次發行都會更新：
 
 ```bash
-export VIBEX_RELAY_IMAGE=ghcr.io/vibex-ai/vibex-relay-server:rc
+export VIBEX_RELAY_IMAGE=ghcr.io/vibex-ai/vibex-relay:rc
 docker compose -f deploy/relay/docker-compose.yml pull relay-server
 docker compose -f deploy/relay/docker-compose.yml up -d --no-build relay-server
 curl -fsS http://127.0.0.1:9700/health
@@ -27,7 +27,7 @@ curl -fsS http://127.0.0.1:9700/api/info
 
 Compose 預設只發佈 `127.0.0.1:9700`。請保持這個預設值，讓 Caddy 或 Tailscale Serve 與它同機執行。
 
-映像 tag 規則與無頭執行環境一致：`rc` 跟隨最新候選版本，`latest` 只指向穩定版。
+映像 tag 規則與無頭執行環境一致：`rc` 跟隨最新候選版本，`latest` 只指向穩定版，`edge` 與 `sha-<commit>` 跟隨預設分支。穩定版還會把同一份清單鏡像到 Docker Hub（`vibexai/vibex-relay`）與 CNB（`docker.cnb.cool/vibex-ai/vibex/vibex-relay`）；`rc` 與 `edge` 只在 GHCR。
 
 ## 端點
 
@@ -38,10 +38,10 @@ Compose 預設只發佈 `127.0.0.1:9700`。請保持這個預設值，讓 Caddy 
 | `GET /ws` | PC 與裝置的全雙工 WebSocket。 |
 | `POST /api/rooms/{room_id}/pair` | 相容性橋接。 |
 | `POST /api/rooms/{room_id}/command` | 相容性橋接。 |
-| `POST /api/push/registrations` | 選用的推播配接器。 |
-| `POST /api/push/dispatch` | 選用的推播配接器。 |
+| `POST /api/push/registrations` | 選用推播配接器；需要 `VIBEX_RELAY_PUSH_AUTH_TOKEN` 的 Bearer 標頭，未設定時回傳 503，權杖錯誤回傳 401。 |
+| `POST /api/push/dispatch` | 選用推播配接器；同樣要求 Bearer 權杖，未設定時回傳 503，配接器逾時、無法連線或拒絕時回傳 502 `relay_push_provider_unavailable`。 |
 
-`/api/rooms/*` 是**保留的相容性橋接**，不是原生行動端的主要傳輸通道。
+`/api/rooms/*` 是**保留的相容性橋接**，不是原生行動端的主要傳輸通道。除此之外的任何路徑（包括根路徑、`/api/v2/*` 和靜態資源）都回傳 404。
 
 <Warning>
   Relay 上**沒有** `/api/v2/info`——那是權威執行環境閘道的端點。混用這兩個位址是常見的疑難排解誤區。
@@ -56,7 +56,7 @@ VIBEX_RELAY_SITE_ADDRESS=relay.example.com \
   docker compose -f deploy/relay/docker-compose.yml --profile caddy up --build -d
 ```
 
-Caddy 在同一個 HTTPS origin 上代理 `/ws`、`/health` 和 `/api/*`；根路徑和靜態資源路徑會傳回 404。用戶端會據此推導出 `wss://relay.example.com/ws`。
+Caddy 在同一個 HTTPS origin 上把所有請求轉發給 Relay；Relay 只應答 `/ws`、`/health` 和 `/api/*`，根路徑和靜態資源路徑由它回傳 404。用戶端會據此推導出 `wss://relay.example.com/ws`。
 
 ## 私有 Tailnet（Tailscale Serve）
 
@@ -98,7 +98,7 @@ Relay 的所有上限都有界限，預設值如下：
 
 ## 選用推播
 
-Relay 可以設定一個營運方自有的推播配接器，預設為關閉。相關環境變數為 `VIBEX_RELAY_PUSH_PROVIDER`、`VIBEX_RELAY_PUSH_AUTH_TOKEN`、`VIBEX_RELAY_PUSH_ADAPTER_URL` 和 `VIBEX_RELAY_PUSH_ADAPTER_AUTH_TOKEN`。
+Relay 可以設定一個營運方自有的推播配接器，預設為關閉。`VIBEX_RELAY_PUSH_PROVIDER` 取 `web_push`、`apns` 或 `fcm`；還需同時設定 `VIBEX_RELAY_PUSH_AUTH_TOKEN`、`VIBEX_RELAY_PUSH_ADAPTER_URL` 和 `VIBEX_RELAY_PUSH_ADAPTER_AUTH_TOKEN`（兩個 token 各 24–4096 字元），缺一項就不啟用；配接器位址必須是 HTTPS，或僅在回環開發時用 `http://localhost` / `127.0.0.1`，且不能帶憑證、查詢字串或 fragment。
 
 ## 安全性建議
 

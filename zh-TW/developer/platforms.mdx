@@ -7,15 +7,15 @@ description: "各平台的產物格式、構建方式和驗證要求。"
 
 | 平台 | 產物 | 關鍵依賴 |
 | --- | --- | --- |
-| Linux x86_64 | `.deb`、`.AppImage` | Vulkan 圖形會話 |
-| Linux aarch64 | `.deb` | Vulkan；不提供 AppImage（linuxdeploy 無法交叉構建） |
+| Linux x86_64 | `.deb`、`.rpm`、`.AppImage` | Vulkan 圖形會話 |
+| Linux aarch64 | `.deb`、`.rpm` | Vulkan；不提供 AppImage（linuxdeploy 無法交叉構建） |
 | macOS aarch64 / x86_64 | `.dmg` | 較新的 macOS；**未簽名、未公證** |
 | Windows x86_64 / aarch64 | NSIS `.exe` | **未簽名**；按當前使用者安裝 |
 | Android arm64 | `.apk`、`.aab` | Android SDK/NDK、`cargo-ndk`；Stable 需要固定釋出金鑰 |
 | iOS | `ios-unsigned.ipa`、`ios-simulator.app.zip`、`xcframework.zip` | macOS、Xcode、XcodeGen；真機 IPA 由安裝者重簽名 |
-| TUI | 隨桌面包釋出的 `vibex` / `vibex.exe`；容器裡 `vibex-server tui` | 無額外執行階段；SSH/tmux 可用 |
+| TUI | 隨桌面包釋出的 `vibex`（Linux 另有 `vibex-tui` 啟動器）/ `vibex.exe`；容器裡 `vibex-server tui` | 無額外執行階段；SSH/tmux 可用 |
 | SSH / WSL 遠端執行階段 | 由桌面端配置 `vibex-server` | OpenSSH；Linux glibc 2.35+ 或 macOS；WSL2 |
-| 自託管 Linux / 容器 | `ghcr.io/vibex-ai/vibex-server`、`ghcr.io/vibex-ai/vibex-relay-server` | Docker 或 Rust 二進位制，多架構 amd64/arm64 |
+| 自託管 Linux / 容器 | `ghcr.io/vibex-ai/vibex-server`、`ghcr.io/vibex-ai/vibex-relay` | Docker 或 Rust 二進位制，多架構 amd64/arm64 |
 
 <Warning>
   **簽名狀態是當前已知的限制：** macOS 與 Windows 安裝包沒有程式碼簽名，使用者首次開啟需要手動放行；iOS 釋出未簽名的真機 IPA 和模擬器構建，真機由安裝者重簽名。Android 在未配置倉庫金鑰時使用每次釋出生成的一次性 CI 金鑰，因此 RC 之間不能覆蓋升級；Stable 必須配置固定釋出金鑰。釋出前請確認這些狀態是否已有變化。
@@ -43,14 +43,14 @@ description: "各平台的產物格式、構建方式和驗證要求。"
 
 | 平台 | Runner | 產物格式 |
 | --- | --- | --- |
-| Linux x86_64 | ubuntu-24.04 | `deb,appimage` |
-| Linux aarch64 | ubuntu-24.04（交叉） | `deb` |
-| macOS aarch64 | macos-14 | `dmg` |
-| macOS x86_64 | macos-14（交叉） | `dmg` |
+| Linux x86_64 | ubuntu-24.04 | `deb,appimage`＋`rpm` |
+| Linux aarch64 | ubuntu-24.04（交叉） | `deb`＋`rpm` |
+| macOS aarch64 | macos-15 | `dmg` |
+| macOS x86_64 | macos-15（交叉） | `dmg` |
 | Windows x86_64 | windows-2022 | `nsis` |
 | Windows aarch64 | windows-2022（交叉） | `nsis` |
 
-行動端在同一個 workflow 中構建：Android APK + AAB，iOS XCFramework + 未簽名模擬器應用。釋出 job 要求**全部**前置 job 成功才會建立 release，因此不會出現部分矩陣的殘缺釋出。
+行動端在同一個 workflow 中構建：Android APK + AAB，iOS XCFramework + 未簽名模擬器應用。不過行動端打包目前是**儲存庫級開關** `VIBEX_MOBILE_RELEASES_ENABLED`，預設關閉：手機客戶端還在遷移到桌面端所用的後端，開關關閉時兩個 mobile job 被跳過，桌面端、無頭伺服器和容器映像照常釋出。釋出 job 要求實際執行過的前置 job 全部成功，因此不會出現部分矩陣的殘缺釋出。
 
 <Note>
   工作流目前**沒有** macOS 公證和 Windows Authenticode 步驟。加入這兩步之前，安裝包會一直帶有平台警告。
@@ -63,7 +63,7 @@ pnpm build:mobile:android      # Debug
 pnpm package:mobile:android    # Release（未簽名）
 ```
 
-設定 `VIBEX_MOBILE_ANDROID_TARGETS`（空格分隔）可覆蓋 Debug ABI，Release 預設只構建 `arm64-v8a`。
+設定 `VIBEX_MOBILE_ANDROID_TARGETS`（空格分隔）可覆蓋 Debug ABI（預設 `arm64-v8a x86_64`），Release 預設只構建 `arm64-v8a`。
 
 釋出工作流會呼叫 `apps/mobile/scripts/sign-android-release.sh`：APK 使用 `zipalign` + `apksigner`，AAB 使用 `jarsigner`。RC / 預覽在沒有倉庫金鑰時生成一次性的 `vibex-ci` 金鑰；Stable 釋出必須配置 `VIBEX_ANDROID_KEYSTORE_BASE64` 和 `VIBEX_ANDROID_KEYSTORE_PASSWORD`，可選 `VIBEX_ANDROID_KEY_PASSWORD` 和倉庫變數 `VIBEX_ANDROID_KEY_ALIAS`（預設 `vibex`）。
 
@@ -108,7 +108,7 @@ Linux 用 cargo-packager 打包，PDFium 執行階段只在 **linux-x86_64** 上
 
 ## TUI 與遠端執行階段
 
-TUI 作為桌面包的第二個二進位制釋出：Linux `/usr/bin/vibex`、macOS `.app` 旁的 `vibex`、Windows `vibex.exe`；容器裡用 `vibex-server tui`。它是同一套執行階段協議的客戶端，不連結桌面 UI，也不開啟資料庫。
+TUI 作為桌面包的第二個二進位制釋出：Linux `/usr/bin/vibex` 加同目錄的 `vibex-tui` 啟動器、macOS 在 `Vibex.app/Contents/MacOS/vibex`、Windows `vibex.exe`；容器裡用 `vibex-server tui`。它是同一套執行階段協議的客戶端，不連結桌面 UI，也不開啟資料庫；home 空閒時它也能在自己的行程裡託管執行階段。
 
 SSH / WSL 遠端執行階段由桌面端配置：通過 SSH 上傳並安裝 `vibex-server`，打開回環隧道，取得一次性配對碼並配對。釋出產物必須來自簽名清單；遠端會再次校驗 SHA-256。完整契約見 `docs/remote/ssh-runtime.md` 和 `.trellis/spec/backend/ssh-remote-runtime.md`。
 

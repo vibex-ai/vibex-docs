@@ -99,7 +99,9 @@ The level is fixed on the authority when the offer / pairing code is created; a 
 | `/api/v2/info` | Capabilities, `serverIdentityPublicKey`, `pairingCodeClaimPath`. |
 | `/api/v2/pairing/claim` | Offer claim. |
 | `/api/v2/pairing/code/claim` | Pairing-code claim. |
-| `/api/v2/pairing/lan`, `/request`, `/status` | LAN pairing. |
+| `/api/v2/pairing/lan`, `/request`, `/status` | LAN pairing: discovery, request, status. |
+| `/api/v2/pairing/lan-zero/hello`, `/request`, `/status`, `/claim` | Zero-config LAN pairing, served on its own loopback listener. |
+| `/health`, `/api/info`, `/api/agent`, `/api/workbench`, `/api/provider`, `/ws` | Legacy `0.4` compatibility routes sharing the v2 Host/Origin perimeter. |
 | `/api/v2/ws-ticket` | Exchange for a WebSocket ticket. |
 | `/ws/v2` | The main Remote v2 channel. |
 

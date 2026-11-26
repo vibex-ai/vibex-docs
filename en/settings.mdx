@@ -38,7 +38,7 @@ A **Search settings** field at the top jumps straight to an option by name or ke
 | **Launch at login** | Start Vibex when you sign in. |
 | **System notifications** | Master switch for desktop notifications. |
 | **Update prompts** | Show the title-bar update button and panel. Background checks stay on. |
-| **Automatic updates** | On by default. A signed release is downloaded automatically; install it in-app or when you quit. |
+| **Automatic updates** | On by default. A signed release is downloaded automatically; install it in-app or when you quit. A build without the embedded verification key says so plainly instead of silently skipping the check. |
 
 <Note>
   Automatic updates only accept the same channel. RC builds see only `-rc.*`; Stable sees only stable versions. A channel never falls through to another.
@@ -124,7 +124,7 @@ Controls the embedded browser panel's own tabs:
 | **Search engine** | Used when the address bar holds a keyword; Google, Bing, Baidu, DuckDuckGo, or a custom template. |
 | **Lossless frames** | Sharper text, larger and slower stream; the panel's HD button toggles the same setting. |
 | **Allow downloads** | Off by default. When on, pages may save files into the runtime downloads directory. |
-| **Import browser login state** | Copy cookies and localStorage from Chrome, Edge, or Brave into the isolated profile. The source is only read. |
+| **Import browser login state** | Copy cookies and localStorage from Chrome, Chromium, Edge, or Brave into the isolated profile. The source is only read. |
 | **Clear browser data** | Delete cookies, localStorage, caches, and imported logins; open tabs close. |
 
 See [Embedded browser](/en/browser).

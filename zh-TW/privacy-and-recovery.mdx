@@ -17,8 +17,8 @@ Vibex 採用本地優先模型：權威執行階段儲存專案、工作區、�
 | 電腦操作記錄 | 執行階段 home 下的脫敏審計記錄；不儲存螢幕畫素或輸入文本 |
 | 閘道器請求臺帳 | 執行階段資料庫；只含 token、延遲、狀態和路由後設資料 |
 | IM 頻道 | 執行階段資料庫裡的頻道、配對、綁定、卡片和收發訊息記錄；bot token 在鑰匙圈，無頭主機上在 `<home>/im-secrets.json`。審計保留 180 天，訊息記錄保留 14 天 |
-| TUI 偏好 | `~/.vibex/tui-interface.json`、`~/.vibex/tui-keys.toml`（或對應 home） |
-| SSH / WSL 連線 | 桌面端 home 下的 `ssh-connections.json`、`wsl-connections.json` 和遠端執行階段登錄檔 |
+| TUI 偏好 | `tui-interface.json` 在 TUI home（預設跟隨 `VIBEX_HOME`，可用 `VIBEX_TUI_HOME` 覆蓋）；`tui-keys.toml` 跟隨 `VIBEX_HOME`，或由 `VIBEX_TUI_KEYS` 指定 |
+| SSH / WSL 連線 | 桌面端 home 下的 `ssh-connections.json`、`wsl-connections.json`，以及遠端執行階段登錄檔 `remote-runtimes.json` |
 | Relay 資料 | **無**。Relay 只轉發加密幀，不儲存業務資料庫 |
 
 Relay 的房間和連線是短暫狀態。Relay 日誌應只包含路由、計數和時序後設資料。

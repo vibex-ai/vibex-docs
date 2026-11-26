@@ -12,7 +12,7 @@ description: "Run vibex-server on your own server so the desktop and mobile shar
 ## When to use it
 
 - You want sessions and Agents to live on a server and keep going when your laptop is closed.
-- You want to share the same sessions, workspaces, and credentials between your desktop and phone.
+- You want your desktop and your phone to reach the same sessions, workspaces, and Agent installs.
 - Your team has an always-on development machine that you want to reach from any device.
 
 If you only need to forward traffic and do not need a hosted runtime, [Relay](/en/relay) is enough.
@@ -29,7 +29,7 @@ docker logs vibex-server | grep -E 'pairing_(code|link)|tls_fingerprint'
 curl -fsS http://127.0.0.1:8765/api/v2/info
 ```
 
-Image tag rules: `rc` follows the latest release candidate, `latest` points only to stable releases, and `edge` and `sha-<commit>` follow the default branch.
+Image tag rules: `rc` follows the latest release candidate, `latest` points only to stable releases, and `edge` and `sha-<commit>` follow the default branch. A stable release also mirrors the same manifest list to Docker Hub (`vibexai/vibex-server`) and CNB (`docker.cnb.cool/vibex-ai/vibex/vibex-server`); `rc` and `edge` stay GHCR-only.
 
 The startup log prints `server_id`, `endpoint`, a one-time `pairing_code` (of the form `NNN-NNN-NNN`), `pairing_link`, `tls_fingerprint`, and a QR code. Hand these to a client to pair it; see [Remote access and mobile](/en/remote-mobile).
 
@@ -46,17 +46,23 @@ docker exec vibex-server vibex-server pairing-code --json
 ```text
 Usage: vibex-server [serve|status|stop|pairing-code|revoke|config-check|tui]
 
-  serve [--no-pairing]                    run the authoritative headless runtime
-  status [--json]                         report runtime and pairing state
-  stop                                    safely stop the runtime started by this home
-  pairing-code [--permission <level>] [--ttl-ms N] [--json]
-                                          mint a one-time code plus its pairing link
-  revoke DEVICE_ID [--reason TEXT]        revoke a paired device
+  --agent-delegation-mcp                Agent delegation MCP stdio sidecar
+  --browser-mcp                         embedded browser MCP stdio sidecar
+  --computer-helper                     computer-use engine helper (spawned by the runtime)
+  --computer-mcp                        computer-use MCP stdio sidecar
+  computer <command>                    drive the desktop of a running runtime
+  serve [--no-pairing]                  run the authoritative headless runtime
+  pairing-code [--permission full-control] [--ttl-ms N] [--json]
+                                        mint a one-time code plus its pairing link
+  status [--json]                       report runtime state and loopback health
+  stop                                  stop the runtime owned by this home
+  revoke DEVICE_ID [--reason TEXT]      revoke a paired device
   im list|pair|revoke|bindings|unbind|test|enable|disable
-                                          administer IM channels: list, pair, revoke
-                                          an identity, read bindings, test, enable
-  config-check                            validate VIBEX_* deployment settings
-  tui                                     start Vibex TUI inside the container
+                                        administer IM channels: list, pair, revoke
+                                        an identity, read bindings, test, enable
+  config-check                          validate VIBEX_* deployment settings
+  tui [--local]                         run the terminal client; attaches to a running
+                                        daemon, or hosts the runtime with --local
 ```
 
 With no arguments it behaves like `serve`. `--permission` accepts `read-only`, `approve-only`, or `full-control` (the default is `full-control`). `status --json` is suitable for scripts and container health checks; `stop` only stops this home's runtime and deletes no data.
@@ -67,7 +73,7 @@ The container can also run the TUI directly:
 docker exec -it vibex-server vibex-server tui
 ```
 
-The TUI is the same kind of client as the desktop and mobile apps: it connects to this runtime and reads the same sessions. It never starts a second backend inside the container. See [Vibex TUI](/en/tui).
+The TUI is the same kind of client as the desktop and mobile apps: by default it attaches to the daemon already running in the container over loopback with a locally bootstrapped device credential, so it never starts a second backend there; `--local` hosts the runtime in this process instead and fails outright when the home is already taken. See [Vibex TUI](/en/tui).
 
 ## IM channels
 
@@ -185,4 +191,4 @@ The gateway does not log keys, pairing codes, or authentication tokens. Credenti
 curl -fsS http://127.0.0.1:8765/api/v2/info
 ```
 
-`/health` and `/api/info` belong to [Relay](/en/relay); the headless runtime's info endpoint is `/api/v2/info`.
+The headless runtime's info endpoint is `/api/v2/info`. It also keeps the legacy `/health` and `/api/info` compatibility routes behind the same Host/Origin check; the per-peer unauthenticated rate limit counts only `/api/v2/info`, `/api/v2/pairing/claim`, `/api/v2/pairing/code/claim`, `/api/v2/ws-ticket`, and the three `/api/v2/pairing/lan*` routes. Only [Relay](/en/relay) has just the legacy pair.

@@ -9,7 +9,7 @@ description: "Install the Rust, Node, pnpm, and platform dependencies for Vibex.
 | --- | --- |
 | Node.js | 22 |
 | pnpm | 11.3.0, declared by the `packageManager` field in `package.json` |
-| Rust | 1.97.0, pinned by `rust-toolchain.toml` |
+| Rust | 1.99.1, pinned by `rust-toolchain.toml` |
 | Git | Used to clone the repository |
 | Linux graphics | A working Vulkan driver and a graphical session |
 
@@ -33,13 +33,13 @@ cargo test -p vibex-desktop --locked
 pnpm smoke:first-frame
 ```
 
-Run the TUI directly from the workspace:
+Run the TUI directly from the workspace (the client crate is `vibex-client`; the binary it builds is `vibex`):
 
 ```bash
-cargo run -p vibex-tui -- --home /tmp/vibex-dev
+cargo run -p vibex-client -- --home /tmp/vibex-dev
 ```
 
-The embedded browser needs Chrome, Chromium, or Edge on the machine; computer use needs its driver installed and enabled in Settings. Neither is a compile dependency, but their smoke and manual checks need them.
+The embedded browser needs a Chromium-family browser on the machine; computer use needs its driver installed and enabled in Settings. Neither is a compile dependency, but their smoke and manual checks need them.
 
 ## Optional: mobile environment
 

@@ -17,8 +17,8 @@ Vibex is local-first: the authoritative runtime stores projects, workspaces, ses
 | Computer-use records | Redacted audit records under the runtime home; no screen pixels or typed text |
 | Gateway request ledger | The runtime database; tokens, latency, status, and routing metadata only |
 | IM channels | Channels, pairings, bindings, cards and message logs in the runtime database; bot tokens in the keychain, or `<home>/im-secrets.json` on a headless host. Audit rows are kept 180 days, message rows 14 days |
-| TUI preferences | `~/.vibex/tui-interface.json`, `~/.vibex/tui-keys.toml` (or the matching home) |
-| SSH / WSL connections | `ssh-connections.json`, `wsl-connections.json`, and the remote runtime registry under the desktop home |
+| TUI preferences | `tui-interface.json` in the TUI home (follows `VIBEX_HOME`; `VIBEX_TUI_HOME` overrides it), and `tui-keys.toml` under `VIBEX_HOME` or at `VIBEX_TUI_KEYS` |
+| SSH / WSL connections | `ssh-connections.json`, `wsl-connections.json`, and the remote runtime registry `remote-runtimes.json` under the desktop home |
 | Relay data | **None**. The Relay forwards encrypted frames and stores no business database |
 
 Relay rooms and connections are transient. Relay logs should contain routing, counts, and timing metadata only.
