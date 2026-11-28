@@ -11,7 +11,7 @@ Vibex is built around an **authoritative runtime plus typed projections**:
   - The **local runtime embedded in the desktop** (the default).
   - The **headless runtime `vibex-server`**, running on your own server or always-on machine.
   - An **SSH / WSL remote runtime**, provisioned by the desktop on another machine or inside WSL2 (beta).
-- **Clients** are the desktop workbench, the iOS / Android mobile apps (currently not packaged into a release by default), and the **Vibex TUI**. They render the runtime's projections and send typed operations. The mobile app runs no Agent locally and keeps no second copy of the workspace; the TUI hosts the runtime in its own process when nothing else owns the home, so it can be the authority seat itself.
+- **Clients** are the desktop workbench, the native iOS / Android mobile apps, and the **Vibex TUI**. They render the runtime's projections and send typed operations. The mobile app runs no Agent locally and keeps no second copy of the workspace; the TUI hosts the runtime in its own process when nothing else owns the home, so it can be the authority seat itself.
 
 The desktop can either **act as the authoritative runtime itself** or **connect to a remote authoritative runtime**. See [Remote access and mobile](/en/remote-mobile), [SSH and WSL remote runtimes](/en/ssh-runtime), and [Self-hosted headless runtime](/en/self-hosted-server).
 
@@ -47,9 +47,9 @@ The desktop can either **act as the authoritative runtime itself** or **connect 
 - Install MCP servers and Skills from in-app markets, write reusable Prompts, and scope each resource per Agent.
 - Queue follow-ups, steer a running turn, schedule a send for later, or let auto-continue carry a turn to completion.
 - Filter usage by time, Agent, Provider, model, project, and session, with explicit coverage states.
-- Search every conversation, import local Agent history, and archive and restore sessions.
+- Search every conversation, import local Agent history, clone sessions and organization across instances, and archive and restore sessions.
 - Run a session in **terminal mode**, where the Agent's own CLI owns the conversation inside a native PTY; thirteen Agents are verified.
-- Pair a phone with the desktop, then follow progress, answer questions, approve requests, and use the terminal remotely.
+- Pair a native Android or iOS mobile app with the desktop, then follow progress, answer questions, approve requests, edit files, manage Git/worktrees, and use a native terminal remotely.
 - Continue the same sessions in a terminal with the TUI, or through SSH / WSL / a self-hosted runtime.
 - Reach the runtime from a Telegram chat (beta): send prompts, watch streamed answers, and answer approvals with buttons.
 

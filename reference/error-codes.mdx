@@ -17,6 +17,23 @@ Vibex 的失败以**结构化错误码**返回，界面会显示为 `错误码: 
 | `server_shutdown` | 权威运行时正在关闭。 | 重启后重连。 |
 | `permission_denied` | 当前设备权限级别不足。 | 用更高权限级别重新配对。 |
 
+## Relay 中继
+
+| 错误码 | 含义 | 处理 |
+| --- | --- | --- |
+| `official_relay_traffic_limit_exceeded` | 内置官方中继已达到当前周期的流量配额上限。 | 切换到局域网、Tailscale 或自建 Relay，或等待下个配额周期重置。 |
+| `relay_traffic_limit_exceeded` | 自托管 Relay 已达到 `VIBEX_RELAY_MAX_TRAFFIC_BYTES` 配额上限（HTTP 503，活动连接断开）。 | 检查 `/api/info` 中的 `trafficQuota`，调高配额、重置状态文件或等待周期重置。 |
+| `relay_rate_limit` | 超过每房间请求频率、单 IP 连接/建房速率，或客户端 IP 跟踪表已满。 | 降低重连/请求频率；自建时检查反向代理 `X-Forwarded-For` 与 IP 限流阈值。 |
+| `relay_connection_limit` | 达到总连接数、单 IP 并发连接数、最大房间数或每房间设备数上限。 | 断开无用连接，或调高自建 Relay 的连接与房间上限。 |
+| `relay_queue_limit` / `relay_bandwidth_limit` | 单连接发送队列或窗口带宽超限。 | 检查网络吞吐或升级客户端以启用 E2EE 帧压缩（`plaintext_deflate_v1`）。 |
+| `relay_peer_not_found` | 房间内对应的 PC 或设备连接当前不在线。 | 确认桌面端保持在线后重试。 |
+| `relay_session_revoked` | 该中继会话对应的设备授权已被撤销。 | 在权威端重新配对。 |
+| `relay_unsupported_protocol` | Relay 协议版本或加密套件不兼容。 | 将桌面端、移动端与 Relay 升级到匹配版本。 |
+| `relay_invalid_room` / `relay_invalid_frame` / `relay_invalid_correlation` | 房间 ID 无效、帧格式非法或关联 ID 不匹配。 | 重新建立连接或重新配对。 |
+| `relay_crypto_setup_failed` / `relay_decrypt_failed` / `relay_replay_detected` / `relay_frame_out_of_order` | 端到端握手、解密或防重放校验失败。 | 断开重连；持续失败时检查时钟与重新配对。 |
+| `relay_push_authentication_required` | 推送端点缺少或提供了错误的 `VIBEX_RELAY_PUSH_AUTH_TOKEN`。 | 检查推送客户端与 Relay 的入站 Bearer 令牌配置。 |
+| `relay_push_provider_unavailable` | 推送适配器未配置（503）或调用超时/不可达/返回非 2xx（502）。 | 检查推送适配器运行状态与出站配置。 |
+
 ## 会话与工作区
 
 | 错误码 | 含义 | 处理 |

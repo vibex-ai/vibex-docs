@@ -75,7 +75,7 @@ While refreshing, the page keeps the previous result and marks it stale. If load
 
 - Usage comes from Agent executions recorded by the authoritative runtime and from adapter reports. **The authoritative runtime is the authoritative source of these statistics.**
 - Usage Statistics does **not** read full prompts, file contents, terminal output, or provider keys.
-- **Mobile does not show usage detail** — the mobile usage page only shows session counts and says "Usage details are available on the desktop host."
+- **Cross-session usage details are desktop-only** — mobile shows the current session's token usage above the composer (toggled under **Settings → Conversation → Token usage**), while full time-range filters, trend charts, and grouped tables are available only on desktop.
 - A single query has a row limit (100000 rows); exceeding it returns `agent_usage_query_too_large`.
 
 When you export diagnostics, follow the redaction requirements in [Privacy and recovery](/en/privacy-and-recovery).

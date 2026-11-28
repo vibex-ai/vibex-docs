@@ -49,24 +49,27 @@ pnpm package:preview   # 或 package:rc / package:stable
 
 ## 建置 Android
 
-需要 Android SDK/NDK、`cargo-ndk`，以及目標 ABI 對應的 Rust target。Debug 預設建置 `arm64-v8a` 與 `x86_64`，Release 預設只建置 `arm64-v8a`。
+行動端基於 Native Shell（`nsh`），正式宿主是 `apps/mobile/android` 下的 Kotlin 專案，將 Rust 引擎打包為 `libnsh.so`。需要 Android SDK（platform / build-tools 35）、NDK、JDK 17–21、Gradle 8.9+ 以及目標 ABI 的 Rust targets：
 
 ```bash
 pnpm build:mobile:android
 pnpm package:mobile:android
 ```
 
-用 `VIBEX_MOBILE_ANDROID_TARGETS`（以空格分隔）可以覆寫 Debug 的 ABI 清單。本機 `pnpm package:mobile:android` 產生的是**未簽章**的 Release APK，發佈前必須自行對齊並簽章；打 tag 的 GitHub Release 會由發佈流程自動完成簽章。
+本機腳本預設建置 `arm64-v8a,armeabi-v7a,x86_64`，可用逗號分隔的 `VIBEX_MOBILE_ABIS` 覆寫；正式發佈的 APK 只包含 `arm64-v8a`。本機 `pnpm package:mobile:android` 產生的是**未簽章**的 Release APK 與 AAB，發佈前必須自行對齊並簽章；打 tag 的 GitHub Release 會由發佈流程自動完成簽章。
+
+除錯單一介面時也可以用 `nsh` CLI 直接啟動 runner：`cd apps/mobile && nsh run --target android`。
 
 ## 建置 iOS
 
-需要 macOS、Xcode、XcodeGen，以及 `aarch64-apple-ios` 和 `aarch64-apple-ios-sim` 兩個 Rust target。
+正式宿主是 `apps/mobile/ios` 下的 Swift 專案（由 XcodeGen 根據 `project.yml` 產生 `Vibex.xcodeproj`）。需要 macOS、Xcode、XcodeGen，以及 `aarch64-apple-ios` 和 `aarch64-apple-ios-sim` 兩個 Rust target：
 
 ```bash
 pnpm build:mobile:ios
+pnpm package:mobile:ios   # 輸出未簽章真機 IPA 及校驗檔案
 ```
 
-腳本會建置 `VibexFFI.xcframework` 並產生 Xcode 專案。程式碼簽章、實機或模擬器選擇以及發佈憑證都由本機環境管理，不要提交憑證或 provisioning profile。
+腳本按 `iphoneos` / `iphonesimulator` SDK 分別建置並連結 Rust 靜態函式庫，然後產生 Xcode 專案。程式碼簽章、實機或模擬器選擇以及發佈憑證都由本機環境管理，不要提交憑證或 provisioning profile。除錯單一介面時也可用 `cd apps/mobile && nsh run --target ios` 或 `catalyst`。
 
 ## 在本機執行 Relay 與伺服器端
 
@@ -82,7 +85,7 @@ docker compose -f deploy/server/docker-compose.yml up --build -d vibex-server
 ```bash
 pnpm check
 pnpm release:build-smoke
-pnpm check:mobile-native   # 行動端打包打開時才需要
+pnpm check:mobile-native
 ```
 
-`pnpm check` 彙總 Rust 品質（格式、clippy、workspace 測試、future-incompat 清單、TUI PTY 層）、前端型別與 lint、授權檢查。`pnpm release:build-smoke` 驗證桌面端、行動端和 Relay 的建置圖。完整命令清單見[建置與測試](/zh-TW/developer/build-and-test)。
+`pnpm check` 彙總 Rust 品質（格式、clippy、workspace 測試、future-incompat 清單、TUI PTY 層）、前端型別與 lint、授權檢查。`pnpm release:build-smoke` 驗證桌面端、行動端和 Relay 的建置圖。`pnpm check:mobile-native` 校驗 Android / iOS 原生宿主 ABI 契約和原地升級約束。完整命令清單見[建置與測試](/zh-TW/developer/build-and-test)。

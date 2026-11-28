@@ -91,22 +91,35 @@ description: "自託管執行階段、Relay 和桌面端的配置項參考。"
 
 | 變數 | 預設值 | 說明 |
 | --- | --- | --- |
-| `VIBEX_RELAY_BIND_ADDR` | `127.0.0.1:9700` | 監聽位址。 |
+| `VIBEX_RELAY_BIND_ADDR` | `127.0.0.1:9700` | 監聽位址（容器映像預設設為 `0.0.0.0:9700`）。 |
 | `RELAY_PORT` | — | `VIBEX_RELAY_BIND_ADDR` 缺席時的簡寫：只接受連接埠，繫結到 `127.0.0.1:{port}`。 |
 | `VIBEX_RELAY_HOST_BIND` | `127.0.0.1` | **僅 compose 檔使用的變數**：發佈連接埠時宿主機側的位址，不是容器內的繫結。 |
 | `VIBEX_RELAY_SITE_ADDRESS` | — | Caddy profile 使用的公網域名。 |
-| `VIBEX_RELAY_ROOM_TTL_MS` | `3600000` | 房間存活時間。 |
-| `VIBEX_RELAY_BRIDGE_TIMEOUT_MS` | `30000` | 相容橋接超時。 |
-| `VIBEX_RELAY_HEARTBEAT_TIMEOUT_MS` | `45000` | 心跳超時。 |
+| `VIBEX_RELAY_ROOM_TTL_MS` | `3600000` | 房間存活時間（毫秒）。 |
+| `VIBEX_RELAY_BRIDGE_TIMEOUT_MS` | `30000` | 相容橋接逾時（毫秒）。 |
+| `VIBEX_RELAY_HEARTBEAT_TIMEOUT_MS` | `45000` | 心跳逾時（毫秒）。 |
 | `VIBEX_RELAY_MAX_ROOMS` | `1024` | 最大房間數。 |
 | `VIBEX_RELAY_MAX_TOTAL_CONNECTIONS` | `4096` | 最大總連線數。 |
+| `VIBEX_RELAY_MAX_PENDING_PER_ROOM` | `64` | 每房間待處理請求數上限。 |
 | `VIBEX_RELAY_MAX_CONNECTIONS_PER_ROOM` | `1` | 每房間 PC 連線數，**固定為 1**。 |
 | `VIBEX_RELAY_MAX_DEVICES_PER_ROOM` | `8` | 每房間裝置數。 |
-| `VIBEX_RELAY_MAX_BODY_BYTES` | `1048576` | 請求體上限。 |
+| `VIBEX_RELAY_MAX_BODY_BYTES` | `1048576` | HTTP 請求主體上限（1 MiB）。 |
+| `VIBEX_RELAY_MAX_WEBSOCKET_FRAME_BYTES` | `2097152` | Relay WebSocket 訊框上限（2 MiB）；遠端時間線頁限制在 256 KiB，且對端握手可協商 `plaintext_deflate_v1` 對加密前明文做 raw-deflate 壓縮。 |
+| `VIBEX_RELAY_RATE_LIMIT_WINDOW_MS` | `1000` | 房間請求與頻寬限流視窗（毫秒）。 |
 | `VIBEX_RELAY_MAX_REQUESTS_PER_WINDOW_PER_ROOM` | `120` | 每房間每視窗請求數。 |
-| `VIBEX_RELAY_MAX_QUEUE_BYTES_PER_CONNECTION` | `4194304` | 每連線佇列上限。 |
-| `VIBEX_RELAY_MAX_WEBSOCKET_FRAME_BYTES` | `2097152` | Relay WebSocket 幀上限；遠端時間線頁被限制在 512 KiB，為 E2EE 信封留出餘量。 |
-| `VIBEX_RELAY_MAX_BANDWIDTH_BYTES_PER_WINDOW` | `16777216` | 每視窗頻寬上限。 |
+| `VIBEX_RELAY_MAX_QUEUE_BYTES_PER_CONNECTION` | `4194304` | 每連線佇列上限（4 MiB）。 |
+| `VIBEX_RELAY_MAX_BANDWIDTH_BYTES_PER_WINDOW` | `16777216` | 每視窗頻寬上限（16 MiB）。 |
+| `VIBEX_RELAY_MAX_TRAFFIC_BYTES` | 未設定（關閉） | 可選的全域累計流量上限；支援純位元組數或 `B`/`KB`/`MB`/`GB`/`TB`/`KiB`/`MiB`/`GiB`/`TiB`（例如 `100GiB`）。 |
+| `VIBEX_RELAY_TRAFFIC_LIMIT_MODE` | `monthly` | 流量配額週期：`daily`（UTC 自然日）、`weekly`（ISO-8601 UTC 週）、`monthly`（UTC 自然月）或 `total`（累計總量）。 |
+| `VIBEX_RELAY_TRAFFIC_STATE_PATH` | 未設定（僅記憶體） | 流量配額狀態 JSON 檔案路徑；設定後以原子寫入持久化計數，使容器重啟不遺失用量。 |
+| `VIBEX_RELAY_MAX_CONNECTIONS_PER_IP` | `32` | 單個用戶端 IP 的最大並發連線數。 |
+| `VIBEX_RELAY_MAX_CONNECTION_ATTEMPTS_PER_IP_PER_WINDOW` | `120` | 單個用戶端 IP 在 IP 限流視窗內的最大連線嘗試次數。 |
+| `VIBEX_RELAY_MAX_ROOM_CREATES_PER_IP_PER_WINDOW` | `20` | 單個用戶端 IP 在 IP 限流視窗內的最大建房次數。 |
+| `VIBEX_RELAY_IP_RATE_LIMIT_WINDOW_MS` | `60000` | 單 IP 准入限流視窗（毫秒）。 |
+| `VIBEX_RELAY_MAX_TRACKED_CLIENT_IPS` | `65536` | 用戶端 IP 追蹤表容量上限；滿時新位址回傳 `relay_rate_limit`。 |
+| `VIBEX_RELAY_MAX_PUSH_INSTALLATIONS` | `256` | 最大推播安裝註冊數。 |
+| `VIBEX_RELAY_MAX_PUSH_DEDUP_ENTRIES` | `4096` | 推播去重快取條目上限。 |
+| `VIBEX_RELAY_PUSH_ADAPTER_TIMEOUT_MS` | `10000` | 推播配接器請求逾時（毫秒，上限 `60000`）。 |
 | `VIBEX_RELAY_PUSH_PROVIDER` | 未設定 | 可選推播提供方，取 `web_push`、`apns` 或 `fcm`。 |
 | `VIBEX_RELAY_PUSH_AUTH_TOKEN` | 未設定 | 保護 Relay 註冊與派發端點的入站權杖（24–4096 字元）。 |
 | `VIBEX_RELAY_PUSH_ADAPTER_URL` | 未設定 | 營運方自有推播配接器的派發位址。 |
@@ -119,7 +132,9 @@ description: "自託管執行階段、Relay 和桌面端的配置項參考。"
 | 變數 | 說明 |
 | --- | --- |
 | `VIBEX_CHANNEL` | `preview` / `rc` / `stable`，決定產品身份和資料目錄。 |
-| `VIBEX_MOBILE_ANDROID_TARGETS` | 空格分隔的 ABI 列表，覆蓋 Debug 預設值。 |
+| `VIBEX_MOBILE_ABIS` | 逗號分隔的 Android ABI 列表（預設 `arm64-v8a,armeabi-v7a,x86_64`）；正式發佈 APK 僅包含 `arm64-v8a`。 |
+| `VIBEX_MOBILE_PROFILE` | 行動端打包設定（例如 `release`）。 |
+| `VIBEX_MOBILE_VERSION` | 覆蓋打包寫入 Android / iOS 產物的版本號。 |
 | `VIBEX_ANDROID_KEYSTORE_BASE64` | 釋出簽名用的 keystore。 |
 | `VIBEX_ANDROID_KEYSTORE_PASSWORD` | keystore 密碼。 |
 | `VIBEX_ANDROID_KEY_PASSWORD` | 金鑰密碼（可選）。 |

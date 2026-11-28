@@ -76,6 +76,9 @@ Vibex 有兩條形式不同的配對路徑，不要混用：
 
 所有業務操作都經過裝置認證、權限和工作區授權。變更使用有界冪等鍵；檔案操作額外使用內容修訂 / CAS。
 
+- 時間線分頁受單頁位元組預算約束（`REMOTE_TIMELINE_PAGE_MAX_BYTES = 256 KiB`），按回合對齊後的截斷上限同樣硬性低於 Relay 訊框上限，防止超長工具回合觸發 `relay_queue_limit`。
+- `fetch_turn_index` 在 `ReadAgentSession` 權限下提供全會話輪次索引；`RestartTerminalSession` 用於重啟已退出的原生終端會話；`ExportSessionCloneBundle` / `ImportSessionCloneBundle` 承載跨執行個體會話複製。
+
 客戶端發現序號或游標缺口時返回 `resync_required`，並指向一個權威操作重新獲取。附件流在開始前重新認證並授權其 domain；終端機附件帶工作區作用域，終端機輸入需 generation 檢查、授權和審計，**不保留原始位元組**。
 
 裝置授權撤銷後，該裝置的所有活動連線立即收到 `device_revoked`。執行階段關閉時傳送 `server_shutdown`，排空監聽並釋放 socket。
@@ -111,6 +114,13 @@ Relay 是一個**零知識房間路由器**：它只轉發不透明加密幀，�
 
 Relay 上的端點是 `/health`、`/api/info`、`/ws`、`/api/rooms/{room_id}/pair|command` 和兩個 `/api/push/*`。**Relay 上沒有 `/api/v2/info`**——那是權威執行階段的端點。
 
+實作與相容邊界：
+
+- **E2EE 訊框壓縮（`plaintext_deflate_v1`）**：對端在 Relay 握手能力清單裡宣告 `plaintext_deflate_v1` 後，大於等於 `512` 位元組的明文信封會在加密前做 raw-deflate 壓縮並附加 `0x01` 魔數位元組（解壓上限 `16 MiB` 以防 zip bomb），時間線與清單負載可縮減 5–8 倍；對舊版 Relay 與不支援該能力的舊對端完全向後相容。
+- **配對轉錄繫結**：經 Relay 認領配對時，轉錄雜湊與臨時證明必須繫結 `Ready` 訊框攜帶的權限上下文，確保已認識的裝置重新配對時通過轉錄校驗。
+- **會話事件泵生命週期**：桌面端替換或斷開某臺裝置的 Relay 會話時，必須顯式中止該會話的 `GatewayEventTasks` 事件泵，避免殘留任務持續封裝事件造成假流量與心跳逾時。
+- **流量配額與單 IP 准入**：Relay 支援可選的全域累計流量配額（`daily` / `weekly` / `monthly` / `total`）；超限時向活動連線傳送 `relay_traffic_limit_exceeded` 並中斷連線，新請求回傳 HTTP 503，但 `/health` 與 `/api/info` 仍回傳 `200 OK` 並報告 `trafficQuota.exceeded: true`。客戶端據此區分官方中繼（`official_relay_traffic_limit_exceeded`）與自建中繼（`relay_traffic_limit_exceeded`）。
+
 本地檢查：
 
 ```bash
@@ -120,7 +130,7 @@ cargo test -p vibex-remote-client --test relay_smoke --locked -- --nocapture
 
 ## 連線策略
 
-客戶端可以在 Direct、Tailnet、Relay 和區域網之間探測和回退。路線恢復後應重新探測並切換，**不需要重複配對**；如果裝置已被撤銷，任何路線都必須失敗。
+客戶端可以在 Direct、Tailnet、Relay 和區域網之間探測和回退，並支援按已儲存執行階段記住使用者偏好的連線方式。路線恢復後應重新探測並切換，**不需要重複配對**；如果裝置已被撤銷，任何路線都必須失敗。
 
 ## 部署
 

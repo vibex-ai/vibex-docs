@@ -19,6 +19,8 @@ Vibex reports failures as structured error codes, shown in the UI as `error code
 | `device_revoked` | The device has been revoked. | Pair again. |
 | `resync_required` | The client detected a sequence or cursor gap. | Wait for the authority to resynchronize, and do not resend commands that have side effects. |
 | `server_shutdown` | The authoritative runtime is shutting down. | Restart the runtime and reconnect. |
+| `official_relay_traffic_limit_exceeded` | The built-in official relay reached its traffic quota for the current period. | Switch to LAN / Tailscale under mobile **Runtime actions → Connection method**, or use a self-hosted Relay. |
+| `relay_traffic_limit_exceeded` | A self-hosted Relay reached its `VIBEX_RELAY_MAX_TRAFFIC_BYTES` traffic quota. | Check `trafficQuota` in `/api/info`, raise the cap, or wait for the period reset. |
 
 ### Sessions and workspaces
 
@@ -57,6 +59,7 @@ If your problem is not in these tables, include the **complete error code string
 
 - Check whether the timeline is waiting on a permission request or an elicitation for you to handle.
 - Confirm no other run is occupying the same workspace.
+- Long-running tasks no longer time out hard at two hours; if there is no new output for more than 10 minutes, desktop displays an idle notice above the composer where you can choose **Stop and continue** or dismiss it to keep waiting.
 - Right after the app restarts, wait for persisted state to finish loading.
 - If a session shows `running` but no process exists, restart the authoritative runtime once so it re-detects state.
 
@@ -98,10 +101,11 @@ Vibex's terminal scrollback buffer is fixed at 10000 lines; earlier output has a
 ## The phone cannot connect
 
 1. Confirm the authoritative runtime is running and that a connection method is enabled (**Official relay** / **Local network pairing** / **Tailscale Serve** / **Direct HTTPS** / **Self-hosted Relay**).
-2. Check the network between the phone and the authority; if Direct fails, try Tailnet or Relay.
+2. Check the network between the phone and the authority; on the mobile home screen, open **Runtime actions → Connection method** to switch between auto, LAN, direct / Tailscale, and relay.
 3. Generate a new QR code or connection string; do not reuse old pairing credentials.
 4. When `revoked` appears, you must pair again; when `resync_required` appears, wait for the authority to finish synchronizing.
-5. When using Relay, check `/health` and `/api/info`—and note that Relay has **no** `/api/v2/info`.
+5. When using Relay, check `/health` and `/api/info` (note that Relay has **no** `/api/v2/info`): if `trafficQuota.exceeded` is `true` (`official_relay_traffic_limit_exceeded` or `relay_traffic_limit_exceeded`), the relay has reached its period traffic limit—switch to LAN, Tailscale, or a self-hosted Relay; on `relay_rate_limit`, check reverse-proxy forwarded headers and per-IP rate-limit settings.
+6. On iOS, backgrounding the app suspends it and drops the connection after roughly 30 seconds due to platform limits; reopening the app automatically reconnects and syncs deltas.
 
 ## IM channels do not respond
 

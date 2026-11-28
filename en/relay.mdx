@@ -3,11 +3,11 @@ title: "Self-hosted Relay"
 description: "Deploy a relay service that only forwards end-to-end encrypted frames."
 ---
 
-Relay is a **zero-knowledge room router**. When a PC and a paired device cannot connect directly, each opens a full-duplex WebSocket (`/ws`) to the Relay, and Remote v2 control, RPC, event, and binary frames travel end-to-end encrypted between the device and the PC.
+Relay is a **zero-knowledge room router**. When a PC and a paired device cannot connect directly, each opens a full-duplex WebSocket (`/ws`) to the Relay, and Remote v2 control, RPC, event, and binary frames travel end-to-end encrypted between the device and the PC (peers can also negotiate `plaintext_deflate_v1` during the handshake to raw-deflate plaintext envelopes before encryption; Relay always forwards only opaque ciphertext).
 
-Relay does **not** decrypt, authorize, store, or log any business payload, and it provides no mobile web UI and no business API.
+Relay does **not** decrypt, decompress, authorize, store, or log any business payload, and it provides no mobile web UI and no business API.
 
-Desktop pairing uses the **built-in relay** by default: its official origin lives in `vibex-core`, needs no address, and cannot be mistaken for a configurable endpoint. Deploy the self-hosted Relay here only when you want to own the relay or the built-in origin is unreachable from your network.
+Desktop pairing uses the **built-in relay** by default: its official origin lives in `vibex-core`, needs no address, and cannot be mistaken for a configurable endpoint. Deploy the self-hosted Relay here only when you want to own the relay, the official relay has reached its traffic quota, or the built-in origin is unreachable from your network.
 
 <Note>
   Relay only forwards. To actually host sessions and Agents on a server, use the [Self-hosted headless runtime](/en/self-hosted-server).
@@ -18,7 +18,7 @@ Desktop pairing uses the **built-in relay** by default: its official origin live
 The container image is multi-arch (`linux/amd64`, `linux/arm64`) and is updated with every release:
 
 ```bash
-export VIBEX_RELAY_IMAGE=ghcr.io/vibex-ai/vibex-relay:rc
+export VIBEX_RELAY_IMAGE=ghcr.io/vibex-ai/vibex-relay:latest
 docker compose -f deploy/relay/docker-compose.yml pull relay-server
 docker compose -f deploy/relay/docker-compose.yml up -d --no-build relay-server
 curl -fsS http://127.0.0.1:9700/health
@@ -33,12 +33,12 @@ Image tag rules match the headless runtime: `rc` follows the latest release cand
 
 | Endpoint | Purpose |
 | --- | --- |
-| `GET /health` | Status, uptime, active rooms, and active connections. |
-| `GET /api/info` | Capability flags and limits. |
-| `GET /ws` | Full-duplex WebSocket between the PC and devices. |
+| `GET /health` | Status, uptime, active rooms, active connections, and `trafficQuota` snapshot; still returns `200 OK` (`trafficQuota.exceeded: true`) when the traffic quota is exhausted so container health checks stay green. |
+| `GET /api/info` | Capability flags (`pcWebsocket`, `deviceWebsocket`, `websocketFrames`, `pushProviderConfigured`), active limits, and `trafficQuota` state. |
+| `GET /ws` | Full-duplex WebSocket between the PC and devices. Returns HTTP 503 (`relay_traffic_limit_exceeded`) when the traffic quota is exhausted. |
 | `POST /api/rooms/{room_id}/pair` | Compatibility bridge. |
 | `POST /api/rooms/{room_id}/command` | Compatibility bridge. |
-| `POST /api/push/registrations` | Optional push adapter; requires a Bearer token matching `VIBEX_RELAY_PUSH_AUTH_TOKEN`, returns 503 when unconfigured and 401 on a wrong token. |
+| `POST /api/push/registrations` | Optional push adapter; requires a Bearer token matching `VIBEX_RELAY_PUSH_AUTH_TOKEN`, returns 503 when unconfigured and 401 (`relay_push_authentication_required`) on a wrong token. |
 | `POST /api/push/dispatch` | Optional push adapter; it also requires the Bearer token, returns 503 when unconfigured, and 502 `relay_push_provider_unavailable` when the adapter times out, is unreachable, or rejects the notification. |
 
 `/api/rooms/*` is a **reserved compatibility bridge**, not the primary transport for native mobile clients. Every other path — including the root, `/api/v2/*`, and static assets — returns 404.
@@ -66,27 +66,54 @@ tailscale serve --bg http://127.0.0.1:9700
 tailscale serve status
 ```
 
-Use the HTTPS address shown by `tailscale serve status` as the Relay origin. Serve terminates tailnet HTTPS and proxies the WebSocket upgrade, and both ends still use `/ws`.
+Use the HTTPS address shown by `tailscale serve status` as the Relay origin. Serve terminates tailnet HTTPS and proxies the WebSocket upgrade, and both ends still use `/ws`. Turn off the mapping with `tailscale serve --https=443 off`.
 
 ## Key limits
 
-Every Relay limit is bounded. The defaults are:
+Every Relay limit is bounded. Active values are reported by `/api/info`; for the full list of environment variables, see [Environment variables](/en/reference/environment-variables#relay):
 
 | Setting | Default |
 | --- | --- |
-| Listen address | `127.0.0.1:9700` |
-| Room TTL | 3600000 ms |
-| Maximum rooms | 1024 |
-| Maximum total connections | 4096 |
-| Connections per room | 1 (cannot be raised) |
-| Devices per room | 8 |
-| Request body limit | 1 MiB |
-| Requests per room per window | 120 (window 1000 ms) |
-| Queue per connection | 4 MiB |
-| Bandwidth per window | 16 MiB |
-| WebSocket frame limit | 2 MiB |
+| Listen address | `127.0.0.1:9700` (`0.0.0.0:9700` inside the container image) |
+| Room TTL | `3600000` ms |
+| Bridge timeout / heartbeat timeout | `30000` ms / `45000` ms |
+| Maximum rooms / maximum total connections | `1024` / `4096` |
+| PC connections per room / devices per room | `1` (cannot be raised) / `8` |
+| Pending requests per room | `64` |
+| Request body limit / WebSocket frame limit | `1 MiB` / `2 MiB` |
+| Requests per room per window | `120` (window `1000` ms) |
+| Queue per connection / bandwidth per window | `4 MiB` / `16 MiB` |
+| Max concurrent connections per IP | `32` |
+| Connection attempts / room creates per IP per window | `120` / `20` (IP window `60000` ms) |
+| Max tracked client IPs | `65536` |
+| Push registrations / dedup cache / adapter timeout | `256` / `4096` / `10000` ms (max 60 s) |
 
-Rate limits are charged to the client address: behind a loopback reverse proxy the right-most `X-Forwarded-For` entry is used, otherwise the peer address. `/api/info` reports the effective limits.
+Per-IP admission control charges limits to the client address: behind a loopback reverse proxy, the right-most `X-Forwarded-For` entry is used; direct non-loopback peers ignore forwarded headers to prevent spoofing; local loopback calls without forwarded headers are exempt from per-IP counting. When the tracked IP table is full, new addresses are rejected with `relay_rate_limit` while existing addresses are unaffected.
+
+## Cumulative traffic quota
+
+Relay supports an optional **global cumulative traffic quota**, **disabled by default** (when `VIBEX_RELAY_MAX_TRAFFIC_BYTES` is unset or empty). Both the official relay and self-hosted Relays can enable it to cap total relayed bytes across all rooms and connections:
+
+```bash
+VIBEX_RELAY_MAX_TRAFFIC_BYTES=100GiB       # raw bytes or B/KB/MB/GB/TB/KiB/MiB/GiB/TiB
+VIBEX_RELAY_TRAFFIC_LIMIT_MODE=monthly     # daily, weekly, monthly (default), or total
+VIBEX_RELAY_TRAFFIC_STATE_PATH=/var/lib/vibex-relay/traffic-quota.json
+```
+
+Four period modes are available:
+
+| Mode | Reset behavior | Example `trafficQuota.period` |
+| --- | --- | --- |
+| `daily` | Resets automatically at `00:00:00Z` each UTC calendar day | `2026-11-29` |
+| `weekly` | Resets automatically each ISO-8601 UTC week (Monday `00:00:00Z`) | `2026-W48` |
+| `monthly` | Default; resets automatically each UTC calendar month | `2026-11` |
+| `total` | Accumulates across restarts until you raise the cap or reset the state file | *(none)* |
+
+- `VIBEX_RELAY_TRAFFIC_STATE_PATH` is optional. When set, usage is persisted atomically to JSON so container restarts do not lose counts (remember to mount a persistent volume).
+- When `usedBytes >= limitBytes`, Relay stops forwarding for all rooms:
+  - Active WebSocket connections receive a `relay_traffic_limit_exceeded` error frame and disconnect.
+  - New `/ws`, HTTP bridge (`/api/rooms/{room_id}/*`), and push requests return HTTP `503` with `code: "relay_traffic_limit_exceeded"`.
+  - `/health` and `/api/info` continue returning `200 OK` with `trafficQuota.exceeded: true`, keeping container health checks green while letting desktop and mobile notify you immediately (mapped to `official_relay_traffic_limit_exceeded` for the official relay, and kept as `relay_traffic_limit_exceeded` for self-hosted Relays).
 
 ## Zero-knowledge verification
 

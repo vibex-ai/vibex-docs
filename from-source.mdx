@@ -49,24 +49,27 @@ pnpm package:preview   # 或 package:rc / package:stable
 
 ## 构建 Android
 
-需要 Android SDK/NDK、`cargo-ndk`，以及目标 ABI 对应的 Rust target。Debug 默认构建 `arm64-v8a` 与 `x86_64`，Release 默认只构建 `arm64-v8a`。
+移动端基于 Native Shell（`nsh`），正式宿主是 `apps/mobile/android` 下的 Kotlin 工程，将 Rust 引擎打包为 `libnsh.so`。需要 Android SDK（platform / build-tools 35）、NDK、JDK 17–21、Gradle 8.9+ 以及目标 ABI 的 Rust targets：
 
 ```bash
 pnpm build:mobile:android
 pnpm package:mobile:android
 ```
 
-用 `VIBEX_MOBILE_ANDROID_TARGETS`（空格分隔）可以覆盖 Debug 的 ABI 列表。本地 `pnpm package:mobile:android` 生成的是**未签名**的 Release APK，分发前必须自行对齐并签名；打 tag 的 GitHub Release 会由发布流程自动完成签名。
+本地脚本默认构建 `arm64-v8a,armeabi-v7a,x86_64`，可用逗号分隔的 `VIBEX_MOBILE_ABIS` 覆盖；正式发布的 APK 只包含 `arm64-v8a`。本地 `pnpm package:mobile:android` 生成的是**未签名**的 Release APK 与 AAB，分发前必须自行对齐并签名；打 tag 的 GitHub Release 会由发布流程自动完成签名。
+
+调试单个界面时也可以用 `nsh` CLI 直接启动 runner：`cd apps/mobile && nsh run --target android`。
 
 ## 构建 iOS
 
-需要 macOS、Xcode、XcodeGen，以及 `aarch64-apple-ios` 和 `aarch64-apple-ios-sim` 两个 Rust target。
+正式宿主是 `apps/mobile/ios` 下的 Swift 工程（由 XcodeGen 根据 `project.yml` 生成 `Vibex.xcodeproj`）。需要 macOS、Xcode、XcodeGen，以及 `aarch64-apple-ios` 和 `aarch64-apple-ios-sim` 两个 Rust target：
 
 ```bash
 pnpm build:mobile:ios
+pnpm package:mobile:ios   # 输出未签名真机 IPA 及校验文件
 ```
 
-脚本会构建 `VibexFFI.xcframework` 并生成 Xcode 工程。代码签名、真机或模拟器选择以及分发凭据都由本机环境管理，不要提交证书或 provisioning profile。
+脚本按 `iphoneos` / `iphonesimulator` SDK 分别构建并链接 Rust 静态库，然后生成 Xcode 工程。代码签名、真机或模拟器选择以及分发凭据都由本机环境管理，不要提交证书或 provisioning profile。调试单个界面时也可用 `cd apps/mobile && nsh run --target ios` 或 `catalyst`。
 
 ## 本地运行 Relay 与服务端
 
@@ -82,7 +85,7 @@ docker compose -f deploy/server/docker-compose.yml up --build -d vibex-server
 ```bash
 pnpm check
 pnpm release:build-smoke
-pnpm check:mobile-native   # 移动端打包打开时才需要
+pnpm check:mobile-native
 ```
 
-`pnpm check` 汇总 Rust 质量（格式、clippy、workspace 测试、future-incompat 清单、TUI PTY 层）、前端类型与 lint、许可证检查。`pnpm release:build-smoke` 校验桌面端、移动端和 Relay 的构建图。完整命令清单见[构建与测试](/developer/build-and-test)。
+`pnpm check` 汇总 Rust 质量（格式、clippy、workspace 测试、future-incompat 清单、TUI PTY 层）、前端类型与 lint、许可证检查。`pnpm release:build-smoke` 校验桌面端、移动端和 Relay 的构建图。`pnpm check:mobile-native` 校验 Android / iOS 原生宿主 ABI 契约和原地升级约束。完整命令清单见[构建与测试](/developer/build-and-test)。

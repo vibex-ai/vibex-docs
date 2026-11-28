@@ -38,7 +38,7 @@ How it behaves:
 - The configured model rides the command line; an Agent default passes nothing rather than a guessed id.
 - Terminal mode carries a **provider profile** only. When the page has no profile to hand over, the switch's tooltip says the CLI will use its own login.
 - The session row still reports the Agent's activity, unread state and notifications, drawn from the observation facts Vibex records outside the terminal grid. When a reading is unavailable the state is unknown rather than guessed as idle.
-- A session whose process ends is closed and marked as an error; a restart re-offers the same argv, working directory and provider profile, and rebuilds the PTY from the recorded argv.
+- A session whose process ends is closed and marked as an error; a restart re-offers the same argv, working directory and provider profile, and rebuilds the PTY from the recorded argv. On mobile, native terminal sessions also render a native PTY directly in the main session view with restart support, without occupying the user terminal tabs in the right workbench.
 - MCP servers, Vibex delegation, the embedded browser and computer use reach the CLI through the launch input it actually reads, with credentials kept out of the command line. Agents with no per-process MCP input (Cursor, Gemini, Grok, Kimi Code, Devin) show both tool panels as unavailable.
 
 <Warning>
@@ -59,7 +59,9 @@ How it behaves:
 | Goals | Goal phase, statistics, and controls. |
 | Status events | Running, queued, waiting, completed, failed, stopped, and reconnected. |
 
-A turn shows its **Worked for** duration. While generating it shows **Thinking...** or **Waiting for confirmation...**. Settled turns fold; the transcript reads a bounded window and paging older history does not move your place.
+A turn shows its **Worked for** duration. While generating it shows **Thinking...** or **Waiting for confirmation...**. Settled turns fold; the transcript reads a bounded window and paging older history does not move your place. The **session preview strip** on the right side of desktop is backed by the full-session turn index (`fetch_turn_index`), numbering turns across the entire conversation; clicking an unloaded turn pages older history on demand and scrolls straight to it.
+
+Long turns no longer have a hard two-hour timeout: the runtime keeps waiting for Agent output, process exit, or user cancellation. If a running turn produces no new output for 10 consecutive minutes, desktop shows an idle notice above the composer where you can choose **Stop and continue** or dismiss the notice (any new activity clears it automatically).
 
 Right-click a user message, Agent answer, selection, process row, turn header or the timeline to open a menu: copy, quote into the composer, fork at the row, edit and resend, stop a streaming answer, or copy a process row's command, output, input, diff or path. A selection can be copied as text or Markdown, quoted, found, and used to open one external link. A selection inside a row takes priority over that row's menu; a menu opened on a group pane or the read-only child Agent rail acts on that transcript, and the child rail keeps copy and quote only.
 
@@ -185,6 +187,15 @@ A computer-use approval card also names the target application, action class, an
 - The index builds in the background and stays warm; archived sessions are not searched.
 
 Use `cmd-f` for **Find in current session**.
+
+## Clone sessions across instances
+
+When you configure multiple Vibex runtime instances (for example, your local desktop alongside an SSH, WSL, or self-hosted headless runtime), you can migrate existing work directly instead of re-explaining context:
+
+- Open the sidebar menu on a **project**, **folder**, **session group**, or **single / multi-selected sessions**, and choose **Clone to Another Instance**.
+- Select the target instance and confirm the target workspace path.
+- Optionally check syncing missing provider and model configurations; if the target instance lacks the required Agent runtime, the dialog warns you and guides you through repairing Agent readiness.
+- Cloning exports a bounded session bundle and imports it into the target instance, migrating native session artifacts for Claude, Codex, and OpenCode to preserve prompt caches, and falling back to ACP resume automatically when native resume is unavailable.
 
 ## Import local history
 

@@ -19,6 +19,8 @@ Vibex 的失败以结构化错误码返回，界面会显示 `错误码: 说明`
 | `device_revoked` | 该设备已被撤销。 | 重新配对。 |
 | `resync_required` | 客户端检测到序号或游标缺口。 | 等待权威端重新同步，不要重复发送有副作用的命令。 |
 | `server_shutdown` | 权威运行时正在关闭。 | 重启运行时后重连。 |
+| `official_relay_traffic_limit_exceeded` | 内置官方中继已达当前周期流量限额。 | 在移动端 **运行时操作 → 连接方式** 切到局域网 / Tailscale，或改用自建 Relay。 |
+| `relay_traffic_limit_exceeded` | 自建 Relay 已达 `VIBEX_RELAY_MAX_TRAFFIC_BYTES` 流量限额。 | 检查 `/api/info` 的 `trafficQuota`，调整上限或等待周期重置。 |
 
 ### 会话与工作区
 
@@ -56,6 +58,7 @@ Vibex 的失败以结构化错误码返回，界面会显示 `错误码: 说明`
 
 - 查看时间线是否停在 permission request 或 elicitation，等待你处理。
 - 确认没有另一个运行正在占用同一个工作区。
+- 长任务不再在两小时处强行超时；如果超过 10 分钟没有任何新输出，桌面端会在输入框上方显示静默提示，可以直接点**停止并继续**，或忽略后继续等待。
 - 应用刚重启时，等待持久化状态加载完成。
 - 会话显示 `running` 但实际没有进程时，重启一次权威运行时让它重新探测状态。
 
@@ -97,10 +100,11 @@ Vibex 的终端滚动缓冲区固定为 10000 行，更早的输出已经丢弃�
 ## 手机无法连接
 
 1. 确认权威运行时正在运行，并且已经启用了一种连接方式（**官方中继服务** / **局域网配对** / **Tailscale Serve** / **Direct HTTPS** / **自建 Relay**）。
-2. 检查手机和权威端的网络；Direct 失败时改试 Tailnet 或 Relay。
+2. 检查手机和权威端的网络；在移动端首屏的 **运行时操作 → 连接方式** 里可以在自动、局域网、直连 / Tailscale 和中继之间切换。
 3. 重新生成二维码或连接串，不要复用旧的配对凭据。
 4. 显示 `revoked` 时必须重新配对；显示 `resync_required` 时等待权威端同步完成。
-5. 使用 Relay 时检查 `/health` 和 `/api/info`——注意 Relay 上**没有** `/api/v2/info`。
+5. 使用 Relay 时检查 `/health` 和 `/api/info`（注意 Relay 上**没有** `/api/v2/info`）：如果 `trafficQuota.exceeded` 为 `true`（报错 `official_relay_traffic_limit_exceeded` 或 `relay_traffic_limit_exceeded`），说明中继达到周期流量限额，请改用局域网、Tailscale 或自建 Relay；遇到 `relay_rate_limit` 时检查反向代理转发头与单 IP 限流配置。
+6. iOS 应用切入后台约 30 秒后会被系统挂起并断开连接，属 iOS 平台限制，重新打开应用即可自动重连并同步增量。
 
 ## IM 频道没有反应
 

@@ -91,22 +91,35 @@ description: "Reference for self-hosted runtime, Relay, and desktop configuratio
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `VIBEX_RELAY_BIND_ADDR` | `127.0.0.1:9700` | Listen address. |
+| `VIBEX_RELAY_BIND_ADDR` | `127.0.0.1:9700` | Listen address (defaults to `0.0.0.0:9700` inside the container image). |
 | `RELAY_PORT` | — | Shorthand used only when `VIBEX_RELAY_BIND_ADDR` is absent: a bare port, bound to `127.0.0.1:{port}`. |
 | `VIBEX_RELAY_HOST_BIND` | `127.0.0.1` | **Compose-file only**: the host-side address the port is published on, not the in-container bind. |
 | `VIBEX_RELAY_SITE_ADDRESS` | — | The public domain used by the Caddy profile. |
-| `VIBEX_RELAY_ROOM_TTL_MS` | `3600000` | How long a room lives. |
-| `VIBEX_RELAY_BRIDGE_TIMEOUT_MS` | `30000` | Compatibility bridge timeout. |
-| `VIBEX_RELAY_HEARTBEAT_TIMEOUT_MS` | `45000` | Heartbeat timeout. |
+| `VIBEX_RELAY_ROOM_TTL_MS` | `3600000` | How long a room lives (milliseconds). |
+| `VIBEX_RELAY_BRIDGE_TIMEOUT_MS` | `30000` | Compatibility bridge timeout (milliseconds). |
+| `VIBEX_RELAY_HEARTBEAT_TIMEOUT_MS` | `45000` | Heartbeat timeout (milliseconds). |
 | `VIBEX_RELAY_MAX_ROOMS` | `1024` | Maximum number of rooms. |
 | `VIBEX_RELAY_MAX_TOTAL_CONNECTIONS` | `4096` | Maximum total connections. |
+| `VIBEX_RELAY_MAX_PENDING_PER_ROOM` | `64` | Maximum pending requests per room. |
 | `VIBEX_RELAY_MAX_CONNECTIONS_PER_ROOM` | `1` | PC connections per room, **fixed at 1**. |
 | `VIBEX_RELAY_MAX_DEVICES_PER_ROOM` | `8` | Devices per room. |
-| `VIBEX_RELAY_MAX_BODY_BYTES` | `1048576` | Request body limit. |
+| `VIBEX_RELAY_MAX_BODY_BYTES` | `1048576` | HTTP request body limit (1 MiB). |
+| `VIBEX_RELAY_MAX_WEBSOCKET_FRAME_BYTES` | `2097152` | Relay WebSocket frame limit (2 MiB); remote timeline pages are clamped to 256 KiB, and peers can negotiate `plaintext_deflate_v1` during handshake to raw-deflate plaintext before encryption. |
+| `VIBEX_RELAY_RATE_LIMIT_WINDOW_MS` | `1000` | Room request and bandwidth rate-limit window (milliseconds). |
 | `VIBEX_RELAY_MAX_REQUESTS_PER_WINDOW_PER_ROOM` | `120` | Requests per room per window. |
-| `VIBEX_RELAY_MAX_QUEUE_BYTES_PER_CONNECTION` | `4194304` | Queue limit per connection. |
-| `VIBEX_RELAY_MAX_WEBSOCKET_FRAME_BYTES` | `2097152` | Relay WebSocket frame limit; remote timeline pages are clamped to 512 KiB to leave room for the E2EE envelope. |
-| `VIBEX_RELAY_MAX_BANDWIDTH_BYTES_PER_WINDOW` | `16777216` | Bandwidth limit per window. |
+| `VIBEX_RELAY_MAX_QUEUE_BYTES_PER_CONNECTION` | `4194304` | Queue limit per connection (4 MiB). |
+| `VIBEX_RELAY_MAX_BANDWIDTH_BYTES_PER_WINDOW` | `16777216` | Bandwidth limit per window (16 MiB). |
+| `VIBEX_RELAY_MAX_TRAFFIC_BYTES` | unset (off) | Optional global cumulative traffic cap; accepts raw bytes or `B`/`KB`/`MB`/`GB`/`TB`/`KiB`/`MiB`/`GiB`/`TiB` (for example `100GiB`). |
+| `VIBEX_RELAY_TRAFFIC_LIMIT_MODE` | `monthly` | Traffic quota period: `daily` (UTC calendar day), `weekly` (ISO-8601 UTC week), `monthly` (UTC calendar month), or `total` (cumulative lifetime total). |
+| `VIBEX_RELAY_TRAFFIC_STATE_PATH` | unset (in-memory only) | Path to the traffic quota JSON state file; persists counters with atomic writes so restarts do not lose usage. |
+| `VIBEX_RELAY_MAX_CONNECTIONS_PER_IP` | `32` | Maximum concurrent connections from a single client IP. |
+| `VIBEX_RELAY_MAX_CONNECTION_ATTEMPTS_PER_IP_PER_WINDOW` | `120` | Maximum connection attempts from a single client IP within the IP rate-limit window. |
+| `VIBEX_RELAY_MAX_ROOM_CREATES_PER_IP_PER_WINDOW` | `20` | Maximum room creations from a single client IP within the IP rate-limit window. |
+| `VIBEX_RELAY_IP_RATE_LIMIT_WINDOW_MS` | `60000` | Per-IP admission rate-limit window (milliseconds). |
+| `VIBEX_RELAY_MAX_TRACKED_CLIENT_IPS` | `65536` | Capacity cap for the client IP tracking table; when full, new addresses receive `relay_rate_limit`. |
+| `VIBEX_RELAY_MAX_PUSH_INSTALLATIONS` | `256` | Maximum registered push installations. |
+| `VIBEX_RELAY_MAX_PUSH_DEDUP_ENTRIES` | `4096` | Maximum push deduplication cache entries. |
+| `VIBEX_RELAY_PUSH_ADAPTER_TIMEOUT_MS` | `10000` | Push adapter request timeout (milliseconds, cap `60000`). |
 | `VIBEX_RELAY_PUSH_PROVIDER` | unset | Optional push provider: `web_push`, `apns`, or `fcm`. |
 | `VIBEX_RELAY_PUSH_AUTH_TOKEN` | unset | Inbound token protecting the Relay registration and dispatch endpoints (24–4096 characters). |
 | `VIBEX_RELAY_PUSH_ADAPTER_URL` | unset | Dispatch URL of the operator-owned push adapter. |
@@ -119,7 +132,9 @@ These apply only when building or packaging from source:
 | Variable | Description |
 | --- | --- |
 | `VIBEX_CHANNEL` | `preview` / `rc` / `stable`; determines product identity and data directories. |
-| `VIBEX_MOBILE_ANDROID_TARGETS` | Space-separated ABI list that overrides the Debug defaults. |
+| `VIBEX_MOBILE_ABIS` | Comma-separated Android ABI list (default `arm64-v8a,armeabi-v7a,x86_64`); release APKs include only `arm64-v8a`. |
+| `VIBEX_MOBILE_PROFILE` | Mobile packaging profile (for example `release`). |
+| `VIBEX_MOBILE_VERSION` | Overrides the version number stamped into Android / iOS artifacts. |
 | `VIBEX_ANDROID_KEYSTORE_BASE64` | The keystore used for release signing. |
 | `VIBEX_ANDROID_KEYSTORE_PASSWORD` | Keystore password. |
 | `VIBEX_ANDROID_KEY_PASSWORD` | Key password (optional). |

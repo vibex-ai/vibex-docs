@@ -17,6 +17,23 @@ Vibex 的失敗以**結構化錯誤碼**返回，介面會顯示為 `錯誤碼: 
 | `server_shutdown` | 權威執行階段正在關閉。 | 重啟後重連。 |
 | `permission_denied` | 當前裝置權限級別不足。 | 用更高權限級別重新配對。 |
 
+## Relay 中繼
+
+| 錯誤碼 | 含義 | 處理 |
+| --- | --- | --- |
+| `official_relay_traffic_limit_exceeded` | 內建官方中繼已達到目前週期的流量配額上限。 | 切換到區域網路、Tailscale 或自建 Relay，或等待下個配額週期重置。 |
+| `relay_traffic_limit_exceeded` | 自託管 Relay 已達到 `VIBEX_RELAY_MAX_TRAFFIC_BYTES` 配額上限（HTTP 503，活動連線中斷）。 | 檢查 `/api/info` 中的 `trafficQuota`，調高配額、重置狀態檔案或等待週期重置。 |
+| `relay_rate_limit` | 超過每房間請求頻率、單 IP 連線／建房速率，或用戶端 IP 追蹤表已滿。 | 降低重連／請求頻率；自建時檢查反向代理 `X-Forwarded-For` 與 IP 限流閾值。 |
+| `relay_connection_limit` | 達到總連線數、單 IP 並發連線數、最大房間數或每房間裝置數上限。 | 斷開無用連線，或調高自建 Relay 的連線與房間上限。 |
+| `relay_queue_limit` / `relay_bandwidth_limit` | 單連線傳送佇列或視窗頻寬超限。 | 檢查網路吞吐或升級客戶端以啟用 E2EE 訊框壓縮（`plaintext_deflate_v1`）。 |
+| `relay_peer_not_found` | 房間內對應的 PC 或裝置連線目前不在線上。 | 確認桌面端保持線上後重試。 |
+| `relay_session_revoked` | 該中繼會話對應的裝置授權已被撤銷。 | 在權威端重新配對。 |
+| `relay_unsupported_protocol` | Relay 協定版本或加密套件不相容。 | 將桌面端、行動端與 Relay 升級到匹配版本。 |
+| `relay_invalid_room` / `relay_invalid_frame` / `relay_invalid_correlation` | 房間 ID 無效、訊框格式非法或關聯 ID 不符。 | 重新建立連線或重新配對。 |
+| `relay_crypto_setup_failed` / `relay_decrypt_failed` / `relay_replay_detected` / `relay_frame_out_of_order` | 端對端握手、解密或防重放校驗失敗。 | 斷開重連；持續失敗時檢查時鐘與重新配對。 |
+| `relay_push_authentication_required` | 推播端點缺少或提供了錯誤的 `VIBEX_RELAY_PUSH_AUTH_TOKEN`。 | 檢查推播客戶端與 Relay 的入站 Bearer 權杖設定。 |
+| `relay_push_provider_unavailable` | 推播配接器未設定（503）或呼叫逾時／不可達／回傳非 2xx（502）。 | 檢查推播配接器執行狀態與出站設定。 |
+
 ## 會話與工作區
 
 | 錯誤碼 | 含義 | 處理 |

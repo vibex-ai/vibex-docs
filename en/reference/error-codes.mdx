@@ -17,6 +17,23 @@ Vibex reports failures as **structured error codes**, shown in the UI as `error 
 | `server_shutdown` | The authoritative runtime is shutting down. | Restart it and reconnect. |
 | `permission_denied` | The current device permission level is insufficient. | Re-pair with a higher permission level. |
 
+## Relay
+
+| Error code | Meaning | What to do |
+| --- | --- | --- |
+| `official_relay_traffic_limit_exceeded` | The built-in official relay has reached its traffic quota for the current period. | Switch to LAN, Tailscale, or a self-hosted Relay, or wait for the next quota period reset. |
+| `relay_traffic_limit_exceeded` | A self-hosted Relay has reached its `VIBEX_RELAY_MAX_TRAFFIC_BYTES` quota (HTTP 503; active connections close). | Check `trafficQuota` in `/api/info`, raise the cap, reset the state file, or wait for the period reset. |
+| `relay_rate_limit` | Exceeded the per-room request rate, per-IP connection/room-creation rate, or the tracked client IP table is full. | Lower reconnect/request frequency; on self-hosted Relays, check reverse-proxy `X-Forwarded-For` and per-IP rate limits. |
+| `relay_connection_limit` | Reached the total connections, per-IP concurrent connections, max rooms, or devices-per-room cap. | Close unused connections, or raise the connection and room caps on a self-hosted Relay. |
+| `relay_queue_limit` / `relay_bandwidth_limit` | Exceeded a per-connection send queue or per-window bandwidth cap. | Check network throughput or upgrade clients to enable E2EE frame compression (`plaintext_deflate_v1`). |
+| `relay_peer_not_found` | The target PC or device connection in the room is currently offline. | Make sure desktop stays online and retry. |
+| `relay_session_revoked` | The device grant for this relay session has been revoked. | Re-pair on the authority. |
+| `relay_unsupported_protocol` | Incompatible Relay protocol version or cipher suite. | Upgrade desktop, mobile, and Relay to matching versions. |
+| `relay_invalid_room` / `relay_invalid_frame` / `relay_invalid_correlation` | Invalid room ID, malformed frame, or mismatched correlation ID. | Reconnect or re-pair. |
+| `relay_crypto_setup_failed` / `relay_decrypt_failed` / `relay_replay_detected` / `relay_frame_out_of_order` | End-to-end handshake, decryption, or replay-protection check failed. | Disconnect and reconnect; if persistent, check clocks and re-pair. |
+| `relay_push_authentication_required` | Missing or wrong `VIBEX_RELAY_PUSH_AUTH_TOKEN` on a push endpoint. | Check the inbound Bearer token configured on the push client and Relay. |
+| `relay_push_provider_unavailable` | Push adapter is unconfigured (503) or timed out / unreachable / returned non-2xx (502). | Check the push adapter service status and outbound configuration. |
+
 ## Sessions and workspaces
 
 | Error code | Meaning | What to do |

@@ -43,8 +43,9 @@ cargo run -p vibex-client -- --home /tmp/vibex-dev
 
 ## 可選：行動端環境
 
-- **Android** —— Android SDK/NDK、`cargo-ndk`，以及目標 ABI 的 Rust targets。
+- **Android** —— Android SDK（platform / build-tools 35）、NDK、JDK 17–21、Gradle 8.9+，以及目標 ABI 的 Rust targets（自訂宿主由 `apps/mobile/scripts/build-android-host.sh` 建置）。
 - **iOS** —— macOS、Xcode、XcodeGen，以及 `aarch64-apple-ios` 和 `aarch64-apple-ios-sim` targets。
+- **介面快速迭代** —— 可選安裝 [Native Shell](https://nsh.dev/docs/installation)（`nsh`）CLI，在 `apps/mobile` 下執行 `nsh run --target ios|android|catalyst`。
 
 ## 可選：自託管環境
 

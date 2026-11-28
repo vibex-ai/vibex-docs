@@ -21,7 +21,7 @@ pnpm check
 | `pnpm check:frontend` | 各包 typecheck 加 ESLint。 |
 | `pnpm check:licenses` | 校驗依賴許可證策略。 |
 | `pnpm check:release` | 校驗釋出身份與版本一致性。 |
-| `pnpm check:mobile-native` | 行動端 crate 與原生專案契約（僅在行動端打包開著時才在發佈前置檢查裡執行）。 |
+| `pnpm check:mobile-native` | 校驗 Native Shell 行動端 Android / iOS 原生宿主 ABI 契約、權限清單與原地升級約束（`apps/mobile/scripts/check-upgrade.mjs`）。 |
 | `pnpm check:native-content-package` | 檢查原生內容執行階段的打包結果。 |
 
 ## 構建門禁

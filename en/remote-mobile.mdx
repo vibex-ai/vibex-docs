@@ -16,7 +16,7 @@ There are two ways to keep working when you are away from the machine that runs 
 
 Both paths establish trust with a **one-time pairing**: the first time, you need the pairing code or QR code from the machine itself. After that, long-lived credentials live on both sides and clients reconnect on their own.
 
-The steps below assume the desktop and mobile clients are installed. Mobile packaging is currently off by default (`VIBEX_MOBILE_RELEASES_ENABLED`), so recent releases may not carry an Android or iOS artifact yet; when they do, the Android client sideloads from GitHub Releases and iOS ships an unsigned device IPA and a simulator build, with a device install re-signed under your own Apple ID. See [Install and platforms](/en/install) for both.
+The steps below assume the desktop and mobile clients are installed. The Android and iOS clients have been rebuilt with native UI on Native Shell (`nsh`) and are packaged by default with tagged releases: sideload the Android APK from GitHub Releases, or download the unsigned iOS device IPA (or simulator bundle) and re-sign it with a free Apple ID (existing legacy GPUI mobile installs upgrade in place). See [Install](/en/install) for details.
 
 ## 1. Cloud development: run Vibex on a server
 
@@ -172,10 +172,9 @@ Your firewall only needs `80`, `443`, and SSH. Keep `8765` on loopback and out o
 
 ### Step 3: connect the mobile client
 
-1. Open the mobile app and choose **Pair with a Cloud Server**.
-2. Enter the **server address** (for example `192.168.1.10:8765`) and the **pairing code**, then select **Pair with Code**.
-3. When the server uses a self-signed certificate, paste the `vibex://pair#/code/...` string into the **connection string** field instead; it carries the certificate too.
-4. Confirm the pairing; what this device may do comes from the server when it mints the pairing code, whose default is **Full control** (a pairing published from the desktop defaults to **Read only**). To grant less, mint a new code on the server with `docker exec vibex-server vibex-server pairing-code --permission read-only` (choices: `read-only`, `approve-only`, `full-control`).
+1. Open the mobile home screen and tap **Link** (or **Scan** to scan the QR code printed in the console).
+2. When the server uses a self-signed certificate (`pinned_certificate`), paste the full `vibex://pair#/code/...` connection string so it carries the certificate fingerprint; when using public HTTPS with only a numeric pairing code, enter the **server address** and **pairing code** separately.
+3. Confirm the pairing; what this device may do comes from the server when it mints the pairing code, whose default is **Full control** (a pairing published from the desktop defaults to **Read only**). To grant less, mint a new code on the server with `docker exec vibex-server vibex-server pairing-code --permission read-only` (choices: `read-only`, `approve-only`, `full-control`).
 
 ### Step 4: let Agents see your code
 
@@ -226,50 +225,58 @@ Your computer stays the authority: Agents, files, Git, and terminals all run on 
 
 ### Step 2: pair the phone
 
-- On the same Wi-Fi: the mobile app discovers **nearby desktops**; select yours and confirm.
-- On another network: scan the QR code or open the copied `vibex://` link.
-- Manually: choose **Pair with Code** in the mobile app and enter the address and pairing code shown on the desktop.
+The mobile home screen offers three ways to connect:
 
-The permission level is chosen on the desktop when it publishes the pairing offer, and the desktop asks you to confirm the device when the phone claims it. The phone then shows the desktop's session list.
+- **Scan**: scan the QR code with the native camera, or pick a QR code screenshot from your photo library.
+- **Find**: automatically discover nearby desktops on the same Wi-Fi (NSD on Android, Bonjour on iOS, with mDNS fallback); tap your desktop and confirm the six-digit pairing code on the desktop for zero-config LAN pairing.
+- **Link**: paste a full `vibex://` pairing link or server connection string, or manually enter the **server address** and **pairing code**.
+
+The permission level is chosen on the desktop when it publishes the pairing offer, and the desktop asks you to confirm the device when the phone claims it. Once paired, the phone opens the three-page session workspace.
 
 The desktop can also connect to an **SSH or WSL remote runtime** (beta) under **Settings → Remote instances**, which is always visible. That runtime is reachable only through the desktop's SSH tunnel; the phone cannot pair with it directly. The phone still connects to the desktop, which forwards to the remote runtime. See [SSH and WSL remote runtimes](/en/ssh-runtime).
 
 ### Step 3: what the phone can do
 
+Mobile uses a left–center–right three-page swipe layout—**Drawer** ↔ **Main session view** ↔ **Right workbench (Files / Changes / Terminal)**—rendered with native platform views (UIKit on iOS, native Views on Android):
+
 | Capability | Notes |
 | --- | --- |
-| Sessions | Read the timeline, send follow-up messages, rename, delete, fork, and multi-select. |
-| Session groups and ownership tree | Create and keep groups, and see delegated child sessions; a collapsed group says how many it holds. |
-| Approvals and elicitation | Approve or reject permission requests and fill in elicitation forms. |
-| Files and right rail | Browse a nested file tree, search by name or content, **edit and save files**, view images and jump to a line, and read paged diffs with copyable paths. |
-| Git | View status and diffs, stage / unstage / revert / commit, view history, fetch / push, create a worktree, select one, or finish one. |
-| Terminal | Create, attach, resize, and send input; tabs, the Return key, touch text selection, and forwarded mouse events work. |
-| Queue and drafts | View the queue, move a waiting send to another hour, keep drafts across restarts, recall sent messages, edit and share. |
-| Goals | Rewrite, pause, resume, or clear a goal. |
-| Notifications and haptics | Notifications are on by default; gestures have haptic feedback; a long press opens a row's own actions. |
-| Usage | Shows only the session count, with the note "Usage details are available on the desktop host." |
+| Drawer and organization | Follows the authoritative runtime's project and workspace order, with nested folders, session groups, pins, unread badges, search, jump to current session, and batch archive, delete, and group actions. |
+| Sessions and conversation | Native streaming Markdown rendering, turn grouping, upward history paging, in-session find, rename, archive, delete, new temporary or worktree sessions, and the delegated **Team** sheet (**Accept** / **Interrupt** / **Cancel** subtasks). |
+| Composer and attachments | Supports `/` commands, `@` mentions, `$` skills, camera capture and file/image attachments (with previews), message queue (reordering and scheduled sends), recalling previous messages, replacing the last user message, resuming paused turns, and per-session auto-continue toggle. |
+| Native terminal sessions | Agent sessions running in **Native terminal** mode render a native PTY directly in the main mobile session view with one-tap restart on exit, without occupying user terminal tabs in the right workbench. |
+| Approvals and elicitation | Displays permission request cards and typed elicitation forms (text, number, single-select, multi-select, boolean) above the composer. |
+| Files | Collapsible directory tree, search by name or content (content hits jump straight to the matching line), read-only viewer with find and jump-to-line, Markdown and image previews, and **in-place code editing and saving**. |
+| Changes (Git) | View status and diffs, stage / unstage / revert / commit / amend, fetch / pull / push, switch local branches, search commit history and inspect commit details, and full worktree management (create, archive, restore, merge, resolve conflicts, and discard). |
+| Terminal (workbench) | Dedicated **Terminal** tab in the right workbench for your own multi-tab PTY shells, with a modifier key bar, copy output, and size sync; closing the workbench does not terminate running PTYs. |
+| Plan, goals, and usage | Optionally shows plan and goal bars and the current session's token usage above the composer; cross-session usage statistics remain on desktop. |
+| Platform integration and updates | System share extension / share text directly into the composer, home-screen shortcuts for new sessions, notifications, and haptic feedback; automatically checks GitHub Releases on launch and foreground resume (Android installs APKs in-app; iOS opens the Releases page for re-signing). |
 
-**Mobile has no Config Center**, so it cannot manage Agents, providers, MCP, or Skills. Its Settings contain only Connection, Session timeline, Appearance, Notifications, and About.
+**Mobile has no Config Center**, so it cannot manage Agents, providers, MCP, or Skills. Its **Settings** include: **Runtime**, **Appearance** (theme, text scale, reduce motion), **Language**, **Conversation** (token usage, plans and goals, generation status, reasoning display), **Notifications**, **This device** (haptics, keep screen awake), and **About Vibex** (check for updates, release notes).
 
-Every write is ultimately produced by the authoritative runtime; mobile shows its projection.
+<Note>
+  **Background keep-alive differences**: Android keeps background connections alive with a foreground service. iOS has no persistent foreground service; when backgrounded, the app maintains the connection for roughly 30 seconds via `beginBackgroundTask`, after which the system suspends the process until you open the app again to reconnect and catch up.
+</Note>
+
+Every write is ultimately produced by the authoritative runtime; mobile displays its projection and caches timeline windows, workspace file trees, and Git status locally, fetching only deltas when switching sessions or reconnecting.
 
 ### Runtime switching and recovery
 
-The mobile first screen combines pairing and runtime switching: it lists saved runtimes and their reachability, and connecting is one selection. Pairing opens as a sheet from the same screen.
+The mobile home screen combines pairing and runtime switching: it lists saved runtimes and their reachability, and tapping one connects. Each runtime's **Runtime actions** menu supports **Switch**, **Disconnect**, choosing a preferred **Connection method** (auto, LAN, direct / Tailscale, or relay—remembered per runtime), **Rename** (a local name independent of the machine name), **Details**, and **Remove**.
 
 - A failed reconnect returns to pairing instead of a blank connecting page.
 - A saved runtime survives a disconnect; the next foreground attempt retries.
-- Pairing no longer quits the client; you can switch between saved runtimes.
+- Pairing no longer quits the client; you can switch between saved runtimes, and removing the last saved runtime returns to the initial pairing screen.
 - Removing a runtime deletes only local credentials; it does not revoke the device on the server or desktop.
 
 ### When direct access fails: self-hosted Relay
 
-Phones and computers are often behind corporate networks or carrier NAT, so they cannot reach each other. Run the Relay on a server both sides can reach; it only forwards encrypted frames and cannot read them:
+Phones and computers are often behind corporate networks or carrier NAT, so they cannot reach each other—or the built-in official relay has reached its traffic quota. Run the Relay on a server both sides can reach; it only forwards end-to-end encrypted frames (with `plaintext_deflate_v1` compression support) and cannot read them:
 
 ```yaml
 services:
   relay-server:
-    image: ghcr.io/vibex-ai/vibex-relay:rc
+    image: ghcr.io/vibex-ai/vibex-relay:latest
     container_name: vibex-relay-server
     restart: unless-stopped
     # Publish the port on the host's loopback only; the public entry point is an HTTPS proxy
@@ -278,8 +285,8 @@ services:
     environment:
       # Listen on every interface inside the container, or the published port cannot reach it
       VIBEX_RELAY_BIND_ADDR: 0.0.0.0:9700
-      # Room, connection, and rate limits all have defaults; add the variables from the
-      # Relay section of the environment reference only when you need to change them
+      # Room, connection, rate limits, and optional cumulative traffic quotas are documented
+      # in the Relay section of the environment reference
 ```
 
 ```bash
@@ -289,7 +296,7 @@ curl -fsS http://127.0.0.1:9700/health
 
 To reach it over the public internet, give it an HTTPS/WSS entry point (for example Caddy reverse-proxying to `127.0.0.1:9700`), then publish remote access on the desktop with **Self-hosted Relay** and enter `https://your-relay-domain`.
 
-The Relay is pure forwarding: it does not store sessions, files, or provider profiles, and it does not decrypt content. Rooms and connections live in memory, so a restart clears them and devices rebuild them on reconnect.
+The Relay is pure forwarding: it does not store sessions, files, or provider profiles, and it does not decrypt content. Rooms and connections live in memory, so a restart clears them and devices rebuild them on reconnect. To control server bandwidth costs, configure a daily, weekly, monthly, or total cumulative traffic quota as described in [Self-hosted Relay](/en/relay#cumulative-traffic-quota).
 
 ### Disconnects and reconnects
 
@@ -331,6 +338,7 @@ Revocation closes the device's active connections immediately, and it has to pai
 | Symptom | Likely cause | What to do |
 | --- | --- | --- |
 | The phone reports an expired pairing | Pairing codes and QR codes are short-lived | Select **Regenerate** on the desktop and scan again |
+| The phone reports the official or self-hosted relay hit its quota | Relay has traffic quotas enabled and the current period is exhausted (`official_relay_traffic_limit_exceeded` / `relay_traffic_limit_exceeded`) | Switch to LAN or Tailscale under **Runtime actions → Connection method**, or use a self-hosted Relay; on a self-hosted Relay, inspect `trafficQuota` in `/api/info` |
 | The phone cannot reach the desktop | Different networks, or the router/NAT blocks the route | Use Tailnet, or deploy a self-hosted Relay |
 | The desktop cannot reach the server | Wrong address or port, or a closed firewall | Reach the address from the pairing string on the server itself, and check that `VIBEX_BIND_ADDR` is not loopback |
 | A client reports a rejected certificate or host | `VIBEX_PUBLIC_HOST`, `VIBEX_ALLOWED_HOSTS`, and the address clients use do not agree | Align them with the real domain or address and restart the container |

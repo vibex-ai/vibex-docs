@@ -21,7 +21,7 @@ Individual subcommands:
 | `pnpm check:frontend` | Typecheck plus ESLint for each package. |
 | `pnpm check:licenses` | Validate the dependency license policy. |
 | `pnpm check:release` | Validate release identity and version consistency. |
-| `pnpm check:mobile-native` | Validate the mobile crate and native project contract; part of release preflight only while mobile packaging is enabled. |
+| `pnpm check:mobile-native` | Validate Native Shell mobile Android / iOS native host ABI contracts, permission manifests, and in-place upgrade constraints (`apps/mobile/scripts/check-upgrade.mjs`). |
 | `pnpm check:native-content-package` | Check the packaging result of the native content runtime. |
 
 ## Build gates

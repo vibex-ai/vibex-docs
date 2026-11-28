@@ -7,12 +7,12 @@ description: "各平台的产物格式、构建方式和验证要求。"
 
 | 平台 | 产物 | 关键依赖 |
 | --- | --- | --- |
-| Linux x86_64 | `.deb`、`.rpm`、`.AppImage` | Vulkan 图形会话 |
-| Linux aarch64 | `.deb`、`.rpm` | Vulkan；不提供 AppImage（linuxdeploy 无法交叉构建） |
+| Linux x86_64 | `.deb`、`.rpm`、`.AppImage`、AUR `vibex-bin`、Nix flake | Vulkan 图形会话 |
+| Linux aarch64 | `.deb`、`.rpm`、Nix flake | Vulkan；不提供 AppImage（linuxdeploy 无法交叉构建） |
 | macOS aarch64 / x86_64 | `.dmg` | 较新的 macOS；**未签名、未公证** |
 | Windows x86_64 / aarch64 | NSIS `.exe` | **未签名**；按当前用户安装 |
-| Android arm64 | `.apk`、`.aab` | Android SDK/NDK、`cargo-ndk`；Stable 需要固定发布密钥 |
-| iOS | `ios-unsigned.ipa`、`ios-simulator.app.zip`、`xcframework.zip` | macOS、Xcode、XcodeGen；真机 IPA 由安装者重签名 |
+| Android arm64 | `.apk`、`.aab` | Android SDK/NDK、JDK 17–21、Gradle 8.9+；Stable 需要固定发布密钥 |
+| iOS | `ios-unsigned.ipa`、`ios-simulator.app.zip`、`ios-staticlib.zip` | macOS、Xcode、XcodeGen；iOS 17.0+；真机 IPA 由安装者重签名 |
 | TUI | 随桌面包发布的 `vibex`（Linux 另有 `vibex-tui` 启动器）/ `vibex.exe`；容器里 `vibex-server tui` | 无额外运行时；SSH/tmux 可用 |
 | SSH / WSL 远程运行时 | 由桌面端配置 `vibex-server` | OpenSSH；Linux glibc 2.35+ 或 macOS；WSL2 |
 | 自托管 Linux / 容器 | `ghcr.io/vibex-ai/vibex-server`、`ghcr.io/vibex-ai/vibex-relay` | Docker 或 Rust 二进制，多架构 amd64/arm64 |
@@ -50,7 +50,7 @@ description: "各平台的产物格式、构建方式和验证要求。"
 | Windows x86_64 | windows-2022 | `nsis` |
 | Windows aarch64 | windows-2022（交叉） | `nsis` |
 
-移动端在同一个 workflow 中构建：Android APK + AAB，iOS XCFramework + 未签名模拟器应用。不过移动端打包当前是**仓库级开关** `VIBEX_MOBILE_RELEASES_ENABLED`，默认关闭：手机客户端还在迁移到桌面端所用的后端，开关关闭时两个 mobile job 被跳过，桌面端、无头服务端和容器镜像照常发布。发布 job 要求实际运行过的前置 job 全部成功，因此不会出现部分矩阵的残缺发布。
+移动端在同一个 workflow 中构建并**默认开启**：Android APK + AAB，以及 iOS 未签名真机 IPA + 模拟器应用 + 按 SDK 拆分的静态库（`ios-staticlib.zip`）。只有在仓库变量 `VIBEX_MOBILE_RELEASES_ENABLED` 显式设为 `false` 时才跳过移动端打包。手动重跑（`workflow_dispatch`）还支持通过 `rebuild_targets` 只重编指定目标并复用历史运行产物。发布 job 要求实际运行过的前置 job 全部成功，因此不会出现部分矩阵的残缺发布。
 
 <Note>
   工作流目前**没有** macOS 公证和 Windows Authenticode 步骤。加入这两步之前，安装包会一直带有平台警告。
@@ -59,11 +59,11 @@ description: "各平台的产物格式、构建方式和验证要求。"
 ## Android 构建
 
 ```bash
-pnpm build:mobile:android      # Debug
+pnpm build:mobile:android      # 构建自定义 Kotlin 宿主（libnsh.so + APK/AAB）
 pnpm package:mobile:android    # Release（未签名）
 ```
 
-设置 `VIBEX_MOBILE_ANDROID_TARGETS`（空格分隔）可覆盖 Debug ABI（默认 `arm64-v8a x86_64`），Release 默认只构建 `arm64-v8a`。
+设置逗号分隔的 `VIBEX_MOBILE_ABIS` 可覆盖构建 ABI（默认 `arm64-v8a,armeabi-v7a,x86_64`）；正式发布 APK 只包含 `arm64-v8a`。打包脚本保留 `ai.vibex.mobile` 应用 ID 与历史 `versionCode` 派生规则，确保旧版 GPUI 客户端可以原地覆盖升级。
 
 发布工作流会调用 `apps/mobile/scripts/sign-android-release.sh`：APK 使用 `zipalign` + `apksigner`，AAB 使用 `jarsigner`。RC / 预览在没有仓库密钥时生成一次性的 `vibex-ci` 密钥；Stable 发布必须配置 `VIBEX_ANDROID_KEYSTORE_BASE64` 和 `VIBEX_ANDROID_KEYSTORE_PASSWORD`，可选 `VIBEX_ANDROID_KEY_PASSWORD` 和仓库变量 `VIBEX_ANDROID_KEY_ALIAS`（默认 `vibex`）。
 
@@ -75,10 +75,10 @@ pnpm package:mobile:android    # Release（未签名）
 
 ```bash
 pnpm build:mobile:ios
-pnpm package:mobile:ios   # 未签名真机 IPA + 模拟器包
+pnpm package:mobile:ios   # 未签名真机 IPA（vibex-<version>-ios-unsigned.ipa）
 ```
 
-构建 `VibexFFI.xcframework` 并生成 Xcode 工程。签名、Bundle identifier、真机 / 模拟器选择和分发凭据都由本机 Xcode 流程决定，不要把证书或 provisioning profile 提交到仓库。发布产物是未签名的真机 IPA，安装者用自己的 Apple ID 重签名；免费账号的签名有效期为 7 天。
+脚本按 `iphoneos` 与 `iphonesimulator` SDK 分别编译并链接 Rust 静态库（不再合并为 XCFramework），再用 XcodeGen 生成 `apps/mobile/ios/Vibex.xcodeproj`。签名、真机 / 模拟器选择和分发凭据都由本机 Xcode 流程决定，不要把证书或 provisioning profile 提交到仓库。发布产物是未签名的真机 IPA（Bundle ID 保持 `ai.vibex.mobile`，不声明受管 entitlement），安装者用自己的免费 Apple ID 即可重签名并原地升级；免费账号签名有效期为 7 天。
 
 ## 桌面打包
 
@@ -88,7 +88,7 @@ pnpm prepare:pdfium
 pnpm package:preview    # 或 package:rc / package:stable
 ```
 
-Linux 用 cargo-packager 打包，PDFium 运行时只在 **linux-x86_64** 上随包分发。Wayland 相关库**不**随包分发（宿主 ABI 边界），依赖宿主机提供。
+Linux 用 cargo-packager 打包，PDFium 运行时只在 **linux-x86_64** 上随包分发。Wayland 相关库**不**随包分发（宿主 ABI 边界），依赖宿主机提供。稳定版还会自动发布 AUR `vibex-bin` 与仓库根目录的 Nix `flake.nix`（打包正式 `.deb` 并用 `autoPatchelfHook` 修复动态链接）。
 
 ## 自动更新
 
@@ -97,14 +97,14 @@ Linux 用 cargo-packager 打包，PDFium 运行时只在 **linux-x86_64** 上随
 - 从 GitHub Releases Atom feed 发现候选版本，按通道过滤。
 - 校验 `vibex-update.json` 的 Ed25519 签名，并对产物做 SHA-256 校验，URL 白名单限定在 releases 下载路径。
 - 启动 30 秒后首次检查，之后 RC / 预览每 2 小时、Stable 每 6 小时检查一次，带抖动与退避。
-- AppImage 走原地自我替换（带 `.vibex-backup` 与 `pending-install.json` 崩溃恢复）；deb、macOS app 和 NSIS 拉起系统安装器并要求重启。
+- AppImage 走原地自我替换（带 `.vibex-backup` 与 `pending-install.json` 崩溃恢复）；deb、rpm、macOS app 和 NSIS 拉起系统安装器并要求重启。
 - 发布流水线会把标记提交里的 `docs/operations/release-notes-v<version>.md` 暂存为 `vibex-release-notes.md`，文件缺失或没有 `## English` 段落时直接让发布失败；桌面端在限定大小和更短超时下从已验证的标签获取它，并按界面语言选择段落，依次回退到通用中文和英文。
 
-只有编译进公钥的构建才会自动检查。
+只有编译进公钥的构建才会自动检查。移动端独立通过 GitHub Releases API 在启动和回前台时检查新版本（每 6 小时一次）：Android 可在应用内直接下载并移交系统安装器，iOS 则打开 Releases 页面供重签名安装。
 
 ## 移动端生命周期
 
-移动端需要处理后台、网络切换、断线和重连。恢复时先用 Remote v2 获取权威会话和时间线，再订阅实时事件；不要用过期投影覆盖权威状态。
+移动端需要处理后台、网络切换、断线和重连。恢复时先使用本地缓存的时间线与工作区投影立即渲染，再通过 Remote v2 增量补齐权威状态并订阅实时事件；不要用过期投影覆盖权威状态。Android 使用前台服务保持连接；iOS 没有常驻前台服务，仅通过 `beginBackgroundTask` 维持约 30 秒后台窗口，超时后系统会挂起进程，下次回到前台再自动恢复连接。
 
 ## TUI 与远程运行时
 

@@ -7,12 +7,12 @@ description: "Artifact formats, build methods, and verification requirements for
 
 | Platform | Artifacts | Key dependencies |
 | --- | --- | --- |
-| Linux x86_64 | `.deb`, `.rpm`, `.AppImage` | A Vulkan graphical session |
-| Linux aarch64 | `.deb`, `.rpm` | Vulkan; no AppImage (linuxdeploy cannot cross-build one) |
+| Linux x86_64 | `.deb`, `.rpm`, `.AppImage`, AUR `vibex-bin`, Nix flake | A Vulkan graphical session |
+| Linux aarch64 | `.deb`, `.rpm`, Nix flake | Vulkan; no AppImage (linuxdeploy cannot cross-build one) |
 | macOS aarch64 / x86_64 | `.dmg` | A recent macOS; **unsigned and not notarized** |
 | Windows x86_64 / aarch64 | NSIS `.exe` | **Unsigned**; installs for the current user |
-| Android arm64 | `.apk`, `.aab` | Android SDK/NDK, `cargo-ndk`; Stable needs a fixed release key |
-| iOS | `ios-unsigned.ipa`, `ios-simulator.app.zip`, `xcframework.zip` | macOS, Xcode, XcodeGen; the device IPA is re-signed by the installer |
+| Android arm64 | `.apk`, `.aab` | Android SDK/NDK, JDK 17–21, Gradle 8.9+; Stable needs a fixed release key |
+| iOS | `ios-unsigned.ipa`, `ios-simulator.app.zip`, `ios-staticlib.zip` | macOS, Xcode, XcodeGen; iOS 17.0+; the device IPA is re-signed by the installer |
 | TUI | `vibex` in the desktop package (plus the `vibex-tui` launcher on Linux), `vibex.exe` on Windows; `vibex-server tui` in containers | No extra runtime; works over SSH and tmux |
 | SSH / WSL remote runtime | Desktop provisions `vibex-server` | OpenSSH; Linux glibc 2.35+ or macOS; WSL2 |
 | Self-hosted Linux / container | `ghcr.io/vibex-ai/vibex-server`, `ghcr.io/vibex-ai/vibex-relay` | Docker or the Rust binary, multi-architecture amd64/arm64 |
@@ -50,7 +50,7 @@ The channel is derived from the tag (`*-preview.*` / `*-rc.*` / plain semver). T
 | Windows x86_64 | windows-2022 | `nsis` |
 | Windows aarch64 | windows-2022 (cross) | `nsis` |
 
-Mobile builds in the same workflow: an Android APK + AAB, and the iOS XCFramework + unsigned simulator app. Mobile packaging is currently behind the repository variable `VIBEX_MOBILE_RELEASES_ENABLED`, off by default: the phone client is still being ported to the backend the desktop runs on, so while the switch is unset both mobile jobs are skipped and the desktop, headless server, and container images still publish. The release job requires every prerequisite job that actually ran to succeed, so a partial matrix never produces a broken release.
+Mobile builds in the same workflow and is **enabled by default**: an Android APK + AAB, plus the unsigned iOS device IPA, simulator app, and SDK-split static libraries (`ios-staticlib.zip`). Mobile packaging is skipped only when the repository variable `VIBEX_MOBILE_RELEASES_ENABLED` is explicitly set to `false`. Manual reruns (`workflow_dispatch`) also support `rebuild_targets` to selectively rebuild specific targets while reusing artifacts from a prior run. The release job requires every prerequisite job that actually ran to succeed, so a partial matrix never produces a broken release.
 
 <Note>
   The workflow currently has **no** macOS notarization or Windows Authenticode step. Until those two steps are added, installers keep carrying the platform warnings.
@@ -59,11 +59,11 @@ Mobile builds in the same workflow: an Android APK + AAB, and the iOS XCFramewor
 ## Android builds
 
 ```bash
-pnpm build:mobile:android      # Debug
+pnpm build:mobile:android      # Build custom Kotlin host (libnsh.so + APK/AAB)
 pnpm package:mobile:android    # Release (unsigned)
 ```
 
-Set `VIBEX_MOBILE_ANDROID_TARGETS` (space-separated) to override the Debug ABIs (default `arm64-v8a x86_64`); Release builds `arm64-v8a` only by default.
+Set comma-separated `VIBEX_MOBILE_ABIS` to override the build ABIs (default `arm64-v8a,armeabi-v7a,x86_64`); release APKs include `arm64-v8a` only. Packaging scripts preserve the `ai.vibex.mobile` application ID and historical `versionCode` derivation so legacy GPUI mobile installs can upgrade in place.
 
 The release workflow calls `apps/mobile/scripts/sign-android-release.sh`: APKs use `zipalign` + `apksigner`, and AABs use `jarsigner`. RC / Preview generate a throwaway `vibex-ci` key when no repository key is configured; Stable releases must configure `VIBEX_ANDROID_KEYSTORE_BASE64` and `VIBEX_ANDROID_KEYSTORE_PASSWORD`, plus the optional `VIBEX_ANDROID_KEY_PASSWORD` and the repository variable `VIBEX_ANDROID_KEY_ALIAS` (default `vibex`).
 
@@ -75,10 +75,10 @@ The release workflow calls `apps/mobile/scripts/sign-android-release.sh`: APKs u
 
 ```bash
 pnpm build:mobile:ios
-pnpm package:mobile:ios   # unsigned device IPA + simulator bundle
+pnpm package:mobile:ios   # unsigned device IPA (vibex-<version>-ios-unsigned.ipa)
 ```
 
-Builds `VibexFFI.xcframework` and generates the Xcode project. Signing, the bundle identifier, device / simulator selection, and distribution credentials are all decided by your local Xcode process; do not commit certificates or provisioning profiles to the repository. The release artifact is an unsigned device IPA that the installer re-signs with their own Apple ID; a free-account signature lasts seven days.
+The script compiles and links Rust static libraries separately for the `iphoneos` and `iphonesimulator` SDKs (no longer merged into an XCFramework), then runs XcodeGen to generate `apps/mobile/ios/Vibex.xcodeproj`. Signing, device / simulator selection, and distribution credentials are all decided by your local Xcode process; do not commit certificates or provisioning profiles to the repository. The release artifact is an unsigned device IPA (keeping Bundle ID `ai.vibex.mobile` with no managed entitlements) that installers can re-sign with a free Apple ID and upgrade in place; a free-account signature lasts seven days.
 
 ## Desktop packaging
 
@@ -88,7 +88,7 @@ pnpm prepare:pdfium
 pnpm package:preview    # Or package:rc / package:stable
 ```
 
-Linux packages with cargo-packager, and the PDFium runtime ships with the package on **linux-x86_64** only. Wayland-related libraries are **not** bundled (the host ABI boundary); the host provides them.
+Linux packages with cargo-packager, and the PDFium runtime ships with the package on **linux-x86_64** only. Wayland-related libraries are **not** bundled (the host ABI boundary); the host provides them. Stable releases also automatically publish AUR `vibex-bin` and the repository-root Nix `flake.nix` (packaging the released `.deb` and patching dynamic linking with `autoPatchelfHook`).
 
 ## Automatic updates
 
@@ -97,14 +97,14 @@ Linux packages with cargo-packager, and the PDFium runtime ships with the packag
 - It discovers candidate releases from the GitHub Releases Atom feed and filters them by channel.
 - It verifies the Ed25519 signature of `vibex-update.json` and the SHA-256 of the artifact, with a URL allowlist limited to release download paths.
 - It checks 30 seconds after launch, then every 2 hours on RC / Preview and every 6 hours on Stable, with jitter and backoff.
-- AppImage replaces itself in place (with `.vibex-backup` and `pending-install.json` crash recovery); deb, the macOS app, and NSIS launch the system installer and require a restart.
+- AppImage replaces itself in place (with `.vibex-backup` and `pending-install.json` crash recovery); deb, rpm, the macOS app, and NSIS launch the system installer and require a restart.
 - The release pipeline stages `docs/operations/release-notes-v<version>.md` from the tagged commit as `vibex-release-notes.md`, and fails the release when the file is missing or carries no `## English` section. The desktop fetches it from the verified tag under a bounded size and a shorter timeout, and selects the section by interface language with a fallback to generic Chinese and then English.
 
-Only builds with the public key compiled in check for updates automatically.
+Only builds with the public key compiled in check for updates automatically. Mobile checks for new versions independently through the GitHub Releases API on launch and foreground resume (every 6 hours): Android downloads and hands the APK directly to the system installer in-app, while iOS opens the Releases page for re-signing.
 
 ## Mobile lifecycle
 
-Mobile must handle backgrounding, network switches, disconnects, and reconnects. On recovery, first fetch authoritative sessions and timelines through Remote v2, then subscribe to live events; do not overwrite authoritative state with a stale projection.
+Mobile must handle backgrounding, network switches, disconnects, and reconnects. On recovery, render immediately from locally cached timeline and workspace projections, then catch up authoritative state incrementally through Remote v2 and subscribe to live events; do not overwrite authoritative state with a stale projection. Android uses a foreground service to maintain connections; iOS has no persistent foreground service and keeps a roughly 30-second background window via `beginBackgroundTask`, after which the system suspends the process until the next foreground resume triggers an automatic reconnect.
 
 ## TUI and remote runtimes
 

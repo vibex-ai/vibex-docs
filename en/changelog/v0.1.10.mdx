@@ -1,0 +1,58 @@
+---
+title: "v0.1.10"
+description: "Mobile rebuilt natively on Native Shell (nsh) with Android and iOS releases re-enabled by default, cross-instance session cloning, Antigravity promoted to a first-class Agent, the two-hour turn timeout removed, and official Nix flake support."
+---
+
+## Highlights
+
+* **Mobile rebuilt from the ground up and back in releases** — mobile no longer stitches together GPUI desktop widgets. It now runs on Native Shell (`nsh`), with a shared Rust engine driving native platform views: UIKit on iOS and native Views on Android, removing the legacy GPUI mobile app completely. The `ai.vibex.mobile` identity and signing continuity are preserved, so existing users can upgrade in place and automatically migrate saved runtimes, credentials, settings, and drafts.
+* **Android and iOS packaged by default on every release** — tagged releases now build Android (`.apk` / `.aab`) and iOS (unsigned device `.ipa`, simulator bundle, and SDK-split static libraries `ios-staticlib.zip`) by default; disable them explicitly with `VIBEX_MOBILE_RELEASES_ENABLED=false`.
+* **Cross-instance session and organization cloning** — export and import projects, folders, session groups, or single/multi-selected sessions from one Vibex instance to another, automatically syncing missing provider and model configurations while preserving prompt caches when migrating native session artifacts (Claude, Codex, OpenCode).
+* **Antigravity becomes a first-class Agent, with mainstream runtimes updated** — Antigravity gains a dedicated dialect configuration and event enricher, supports `extra_high` thinking depth, and uses `gemini-api-key` authentication for direct providers; mainstream Agent runtimes are updated to the latest audited versions while keeping the previous version as the compatibility floor.
+* **Two-hour hard timeout removed, replaced by a 10-minute idle notice** — long-running tasks are no longer cut off at two hours by `process/acp_request_timeout`. If there is no new output for 10 consecutive minutes, a notice bar appears above the composer letting you stop and continue or dismiss the notice.
+* **Full-session turn index preview strip** — the turn preview strip on the right side of desktop now numbers turns from the full-session turn index (`fetch_turn_index`) instead of only the loaded window; clicking an unloaded turn pages history on demand and scrolls right to it.
+* **Official Nix flake support** — the repository root now includes `flake.nix`, packaging the released Linux `.deb` with `autoPatchelfHook` so NixOS users can run Vibex without setting `LD_LIBRARY_PATH`.
+
+## New features
+
+**Mobile (Native Shell)**
+
+* **Pairing and multi-runtime switching** — the home screen combines your saved runtimes list with three connection methods (native camera QR scan / zero-config LAN discovery / paste link or pairing code). You can set a local custom name per runtime and remember a preferred connection method (auto, LAN, direct / Tailscale, or relay).
+* **Session drawer and organization** — follows the authoritative runtime's project and workspace ordering, with nested folders, session groups, pins, unread badges, batch archive/delete/group actions, search, and jump to current session.
+* **Conversation and composer** — native streaming Markdown rendering (including unclosed syntax repair), turn grouping, upward history paging, in-session find, `/` commands, `@` mentions, `$` skills, camera capture and file/image attachment previews, permission approval cards, typed elicitation forms, queued and scheduled sends, message recall and replacing the last user message, resuming paused turns and per-session auto-continue toggle, plan/goal/token usage bars, and the delegated **Team** sheet.
+* **Right workbench** — dedicated **Files** (collapsible directory tree, search by name or content, read-only viewer with find and jump-to-line, Markdown and image previews, in-place code editor), **Changes** (Git status, diffs, stage/unstage/revert/commit/amend, fetch/pull/push, branch switching, searchable commit history, worktree create/merge/conflict resolution/discard), and **Terminal** (multi-tab PTY, modifier key bar, copy output).
+* **Platform integration and automatic update checks** — the Android host provides ZXing QR scanning, NSD LAN discovery, notifications, and a foreground service, checking GitHub Releases on launch and foreground resume for quick in-app APK installation. The iOS host provides AVFoundation QR scanning, Bonjour discovery, camera, a share extension (handing off via the `vibex://share` URL without App Groups entitlements so free Apple IDs can re-sign cleanly), home-screen quick actions, and background keep-alive assertions (`beginBackgroundTask`).
+
+**Desktop and runtime**
+
+* **Cross-instance cloning** — sidebar menus now offer **Clone to Another Instance**, letting you confirm target workspaces, sync missing provider/model profiles, and walk through repairing Agent readiness on the target instance.
+* **Turn preview index** — Remote v2 adds the `fetch_turn_index` read operation so the desktop preview strip numbers turns across the entire session and pages history on demand.
+* **Idle notice** — `session/prompt` drops its two-hour wall-clock deadline; after 10 minutes with no output, a controllable notice appears above the composer.
+* **Install local server in dev builds** — debug or preview builds can deploy a locally built `vibex-server` archive to an SSH target via `VIBEX_DEV_SERVER_ARTIFACT`.
+
+## Fixes
+
+* Fixed occasional loss of loaded timeline history when switching away from and back to a running session.
+* Fixed the next auto-continue not pausing when a turn is interrupted remotely.
+* Fixed the desktop composer not switching promptly to the full box on wrapped drafts, as well as standalone scrollbar track color and visibility issues.
+* Fixed sidebar state and title bar actions falling out of sync after cloning sessions.
+* Fixed iOS static library linking (split by `iphoneos` / `iphonesimulator` SDK instead of `lipo` merging) and iOS `NSNetService` Swift API compatibility.
+* Fixed mobile sub-screen and sheet keyboard lift, destructive action confirmations, asynchronous file tree loading, and thinking depth alignment when replacing messages.
+
+## Performance
+
+* **Mobile caching and incremental sync** — caches timeline windows in memory and on disk, along with per-workspace file trees, Git status, read-only previews, and immutable commit details. Returning to a session renders immediately and fetches only deltas, cutting reconnect and switching traffic significantly.
+* Optimized desktop right-panel Git selection state into a single-pass traversal, eliminating stutters in large repositories.
+
+## Internal, build and docs
+
+* Bumped version numbers to `0.1.10` and pinned `flake.nix` to `0.1.10`.
+* Removed the legacy GPUI mobile code tree and consolidated `apps/mobile`, `crates/vibex-mobile-ui`, and `crates/vibex-mobile-pairing` in the workspace; upgraded `nsh` to `0.7.0`, GPUI Kit to `0.11.0`, and `gpui-fast` to `0.1.19`.
+* Rewrote `pnpm check:mobile-native` to verify the new native shell hosts and in-place upgrade contract (`apps/mobile/scripts/check-upgrade.mjs`).
+* Release workflow now supports reusing artifacts from a prior run and selectively rebuilding specific targets (`rebuild_targets`).
+
+## Related links
+
+* [View the full diff on GitHub](https://github.com/vibex-ai/vibex/compare/v0.1.9...v0.1.10)
+* [Previous release: v0.1.9](/en/changelog/v0.1.9)
+* [Back to the changelog](/en/changelog)

@@ -3,7 +3,7 @@ title: "安装"
 description: "下载并安装 Vibex 桌面端、移动端和 TUI，或准备自托管运行时。"
 ---
 
-Vibex 为桌面端和自托管服务端提供现成的发布产物；Android / iOS 客户端在移动端打包开关打开时才会出现在 Release 里。**普通使用者不需要安装 Rust、Node.js 或 pnpm**：桌面端安装包是自包含的，TUI 也随桌面安装包一起发布。
+Vibex 为桌面端、Android / iOS 移动端和自托管服务端提供现成的发布产物。**普通使用者不需要安装 Rust、Node.js 或 pnpm**：桌面端安装包是自包含的，TUI 也随桌面安装包一起发布。
 
 所有产物都在同一个页面：
 
@@ -19,8 +19,8 @@ Vibex 为桌面端和自托管服务端提供现成的发布产物；Android / i
 
 | 平台 | 产物 | 说明 |
 | --- | --- | --- |
-| Linux x86_64 | `.deb` / `.rpm` / `.AppImage` / AUR `vibex-bin` | 需要可用的 Vulkan 驱动 |
-| Linux aarch64 | `.deb` / `.rpm` | 该架构不提供 AppImage |
+| Linux x86_64 | `.deb` / `.rpm` / `.AppImage` / AUR `vibex-bin` / Nix flake | 需要可用的 Vulkan 驱动 |
+| Linux aarch64 | `.deb` / `.rpm` / Nix flake | 该架构不提供 AppImage |
 | macOS（Apple 芯片 / Intel） | `.dmg` | 需要较新的 macOS 与原生图形会话 |
 | Windows x86_64 / ARM64 | `.exe`（NSIS） | 按当前用户安装，无需管理员权限 |
 
@@ -32,6 +32,8 @@ Vibex 为桌面端和自托管服务端提供现成的发布产物；Android / i
 Linux 的 `.deb` 依赖 `libvulkan1`、`libxcb1`、`libxcb-xkb1`、`libxkbcommon0`、`libxkbcommon-x11-0`、`libdbus-1-3`、`libfontconfig1`，以及 GTK 3 运行时（`libgtk-3-0`，Ubuntu 24.04 起为 `libgtk-3-0t64`）。托盘由进程内的 ksni 后端提供，不再需要 appindicator。发行版包管理器通常会自动解决这些依赖。`.rpm` 与 `.deb` 使用同一份已审核的载荷，安装的文件与权限一致。
 
 Arch 用户可以从 AUR 安装 `vibex-bin`（`paru -S vibex-bin` / `yay -S vibex-bin`）：它把审核过的 Linux `.deb` 重新打包，只在稳定版发布时更新，因此版本号与最新正式版一致，并用 `namcap` 校验。
+
+NixOS / Nix 用户可以直接使用仓库根目录的官方 `flake.nix`（例如 `nix run github:vibex-ai/vibex`）：它直接打包正式发布的 Linux `.deb` 并通过 `autoPatchelfHook` 处理动态库依赖，无需额外设置 `LD_LIBRARY_PATH`，随每个稳定版自动更新。
 
 <Warning>
   **macOS 与 Windows 的安装包没有经过公证或 Developer ID 签名。**
@@ -67,17 +69,18 @@ Arch 用户可以从 AUR 安装 `vibex-bin`（`paru -S vibex-bin` / `yay -S vibe
 
 ## Android
 
-Android 客户端只在移动端打包开着的那次发布里出现；最近一次稳定发布没有发布 Android 包。出现之后按下面的方式从 GitHub Releases 侧载安装：
+Android 客户端基于 Native Shell（`nsh`）构建原生 Android 界面，随每个打 tag 的发布默认打包（除非构建时显式设置 `VIBEX_MOBILE_RELEASES_ENABLED=false`）。从 GitHub Releases 侧载安装：
 
-1. 下载 `vibex-<版本>-android-arm64.apk`。
+1. 下载 `vibex-<版本>-android-arm64.apk`（同发布还附带 `.aab` 与 `.sha256` 校验文件）。
 2. 在系统设置中允许来自该来源的安装。
 3. 打开 APK 完成安装（应用 ID 为 `ai.vibex.mobile`）。
 
-Android 客户端没有应用商店，更新也走同一份发布清单：
+如果你之前安装过旧版 GPUI 移动端，直接覆盖安装即可原地升级：首次启动会自动导入已保存的运行时、设备身份、外观与语言设置、通知开关和未发送草稿，无需卸载重配。
 
-- 移动端只跟随 **Stable** 通道；预发布安装仍然会看到它之后对应的稳定版。
-- 应用会校验发布清单签名和 APK 的 SHA-256，然后把已暂存的文件交给系统安装器；Android 再校验签名密钥连续性。
-- 可以在应用内下载并安装，也可以打开浏览器里的签名下载链接。
+Android 客户端不经过应用商店，内置自动更新检查：
+
+- 启动时和回到前台时自动检查最新 GitHub Release（间隔 6 小时，检查失败后 15 分钟重试）。
+- 发现新版本后，配对页和抽屉的 **设置** 旁会出现绿色更新按钮，也可以在 **设置 → 关于 Vibex** 中点击 **检查更新** / **安装更新**，由系统安装器直接下载并覆盖安装。
 - 如果新 APK 的签名密钥与已安装版本不同，系统会拒绝覆盖安装。RC / 预览在未配置仓库密钥时使用一次性的 `vibex-ci` 密钥，因此 **不同 RC 之间可能需要先卸载再安装**；卸载会清除本地配对凭据。
 
 <Warning>
@@ -86,13 +89,13 @@ Android 客户端没有应用商店，更新也走同一份发布清单：
 
 ## iOS
 
-与 Android 一样，iOS 产物只在移动端打包开着的那次发布里出现；当前版本没有发布。发布时的产物包括：
+iOS 客户端同样基于 Native Shell（`nsh`）挂载原生 UIKit 视图，要求 **iOS 17.0 或更高版本**，随每个打 tag 的发布默认打包。发布产物包括：
 
 - `vibex-<版本>-ios-unsigned.ipa`：完整的 arm64 真机构建，**未签名**。
 - `vibex-<版本>-ios-simulator.app.zip`：未签名模拟器构建。
-- `vibex-<版本>-ios-xcframework.zip`：供集成使用。
+- `vibex-<版本>-ios-staticlib.zip`：按 `iphoneos` / `iphonesimulator` SDK 拆分的 Rust 静态库，供自定义宿主集成使用。
 
-iOS 拒绝运行未签名的代码，所以真机 IPA 需要安装者用自己的 Apple ID 重新签名。免费 Apple ID 的签名有效期为 7 天，到期后需要重新签名。
+iOS 拒绝运行未签名的代码，所以真机 IPA 需要安装者用自己的 Apple ID 重新签名。客户端刻意不声明任何受管 entitlement（分享扩展通过 `vibex://share` URL 交接，不使用 App Groups），因此免费个人 Apple ID 也能顺利签名；免费 Apple ID 的签名有效期为 7 天，到期后需要重新签名。
 
 常见安装方式：
 
@@ -100,10 +103,12 @@ iOS 拒绝运行未签名的代码，所以真机 IPA 需要安装者用自己�
 | --- | --- |
 | **Sideloadly** | Windows 或 macOS，拖入 IPA，用免费 Apple ID 签名并通过 USB 安装。 |
 | **AltStore / SideStore** | 用免费 Apple ID 签名并后台刷新；AltStore 需要一台常开的电脑，SideStore 可以设备内刷新。 |
-| **Xcode 个人团队** | 打开工程，选择自己的 Apple ID 和 **Automatically manage signing**，直接跑到真机。 |
+| **Xcode 个人团队** | 用 `pnpm build:mobile:ios` 生成工程后在 Xcode 中选择自己的 Apple ID 和 **Automatically manage signing**，直接安装到真机。 |
 | **TrollStore** | 仅适用于 iOS 14.0–16.6.1 和 17.0；客户端要求 iOS 17.0+，所以只覆盖恰好 17.0 的设备。 |
 
-从 [Unsigned iOS install guide](https://github.com/vibex-ai/vibex/blob/main/docs/operations/ios-unsigned-install.md) 可以看到完整的重签名步骤和校验方法。
+只要保持同一个 Apple ID 与相同的 Bundle ID（`ai.vibex.mobile`），新版本（包括从旧版 GPUI 客户端升级）会原地替换并自动迁移原有数据。应用同样内置自动更新检查；由于 iOS 无法在应用内直接安装未签名 IPA，点击更新或 **设置 → 关于 Vibex → 检查更新** 会打开 GitHub Releases 页面供下载重签名。
+
+完整重签名步骤和校验方法见 [Unsigned iOS install guide](https://github.com/vibex-ai/vibex/blob/main/docs/operations/ios-unsigned-install.md)。
 
 <Warning>
   重签名会替换整个签名，不能证明二进制是谁构建的。只安装来自可信来源的 IPA。

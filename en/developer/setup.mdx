@@ -43,8 +43,9 @@ The embedded browser needs a Chromium-family browser on the machine; computer us
 
 ## Optional: mobile environment
 
-- **Android** — Android SDK/NDK, `cargo-ndk`, and the Rust targets for the target ABI.
+- **Android** — Android SDK (platform / build-tools 35), NDK, JDK 17–21, Gradle 8.9+, and the Rust targets for your target ABIs (the custom host is built via `apps/mobile/scripts/build-android-host.sh`).
 - **iOS** — macOS, Xcode, XcodeGen, and the `aarch64-apple-ios` and `aarch64-apple-ios-sim` targets.
+- **Fast UI iteration** — optionally install the [Native Shell](https://nsh.dev/docs/installation) (`nsh`) CLI and run `nsh run --target ios|android|catalyst` inside `apps/mobile`.
 
 ## Optional: self-hosted environment
 

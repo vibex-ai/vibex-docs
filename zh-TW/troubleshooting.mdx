@@ -19,6 +19,8 @@ Vibex 的失敗以結構化錯誤碼返回，介面會顯示 `錯誤碼: 說明`
 | `device_revoked` | 該裝置已被撤銷。 | 重新配對。 |
 | `resync_required` | 客戶端檢測到序號或游標缺口。 | 等待權威端重新同步，不要重複傳送有副作用的命令。 |
 | `server_shutdown` | 權威執行階段正在關閉。 | 重啟執行階段後重連。 |
+| `official_relay_traffic_limit_exceeded` | 內建官方中繼已達目前週期流量限額。 | 在行動端 **執行環境操作 → 連線方式** 切到區域網路 / Tailscale，或改用自建 Relay。 |
+| `relay_traffic_limit_exceeded` | 自建 Relay 已達 `VIBEX_RELAY_MAX_TRAFFIC_BYTES` 流量限額。 | 檢查 `/api/info` 的 `trafficQuota`，調整上限或等待週期重置。 |
 
 ### 會話與工作區
 
@@ -56,6 +58,7 @@ Vibex 的失敗以結構化錯誤碼返回，介面會顯示 `錯誤碼: 說明`
 
 - 檢視時間線是否停在 permission request 或 elicitation，等待你處理。
 - 確認沒有另一個執行正在佔用同一個工作區。
+- 長任務不再在兩小時處強行逾時；如果超過 10 分鐘沒有任何新輸出，桌面端會在輸入框上方顯示靜默提示，可以直接點**停止並繼續**，或忽略後繼續等待。
 - 應用剛重啟時，等待持久化狀態載入完成。
 - 會話顯示 `running` 但實際沒有程序時，重啟一次權威執行階段讓它重新探測狀態。
 
@@ -97,10 +100,11 @@ Vibex 的終端機滾動緩衝區固定為 10000 行，更早的輸出已經丟�
 ## 手機無法連線
 
 1. 確認權威執行階段正在執行，並且已經啟用了一種連線方式（**官方中繼服務** / **區域網路配對** / **Tailscale Serve** / **Direct HTTPS** / **自建 Relay**）。
-2. 檢查手機和權威端的網路；Direct 失敗時改試 Tailnet 或 Relay。
+2. 檢查手機和權威端的網路；在行動端首屏的 **執行環境操作 → 連線方式** 裡可以在自動、區域網路、直連 / Tailscale 和中繼之間切換。
 3. 重新生成二維碼或連線串，不要複用舊的配對憑據。
 4. 顯示 `revoked` 時必須重新配對；顯示 `resync_required` 時等待權威端同步完成。
-5. 使用 Relay 時檢查 `/health` 和 `/api/info`——注意 Relay 上**沒有** `/api/v2/info`。
+5. 使用 Relay 時檢查 `/health` 和 `/api/info`（注意 Relay 上**沒有** `/api/v2/info`）：如果 `trafficQuota.exceeded` 為 `true`（報錯 `official_relay_traffic_limit_exceeded` 或 `relay_traffic_limit_exceeded`），說明中繼達到週期流量限額，請改用區域網路、Tailscale 或自建 Relay；遇到 `relay_rate_limit` 時檢查反向代理轉發標頭與單 IP 限流設定。
+6. iOS 應用切入背景約 30 秒後會被系統掛起並中斷連線，屬 iOS 平台限制，重新開啟應用即可自動重連並同步增量。
 
 ## IM 頻道沒有反應
 

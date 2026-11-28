@@ -1,0 +1,58 @@
+---
+title: "v0.1.10"
+description: "移动端基于 Native Shell（nsh）全面重写并恢复 Android / iOS 默认发布、支持跨实例会话克隆迁移、Antigravity 成为一等 Agent、解除两小时超时限制并新增官方 Nix flake 支持。"
+---
+
+## 亮点
+
+* **移动端全面重做并回归发布** — 手机端不再用 GPUI 桌面控件拼凑，改为基于 Native Shell（`nsh`）由 Rust 共享引擎驱动原生平台视图：iOS 挂载 UIKit，Android 挂载原生 View，彻底移除旧版 GPUI 移动端。保留 `ai.vibex.mobile` 身份与签名延续性，旧版用户可直接原地覆盖升级并自动迁移已保存的运行时、凭据、设置与草稿。
+* **Android 与 iOS 默认随发布打包** — 打 tag 的发布流程默认开启 Android（`.apk` / `.aab`）和 iOS（未签名真机 `.ipa`、模拟器包与按 SDK 拆分的静态库 `ios-staticlib.zip`）构建，可通过 `VIBEX_MOBILE_RELEASES_ENABLED=false` 关闭。
+* **跨实例会话与组织克隆** — 支持把项目、文件夹、会话组或单选/批量选中的会话从一个 Vibex 实例导出并导入到另一个实例，自动同步缺失的供应商与模型配置，并在迁移原生会话产物（Claude、Codex、OpenCode）时保留提示缓存。
+* **Antigravity 成为一等 Agent，主流运行时全面跟进** — 为 Antigravity 提供专属方言配置与事件富化器，支持 `extra_high` 思考深度，直连供应商改用 `gemini-api-key` 认证；各主流 Agent 运行时同步更新到最新已审核版本，并保留上一版作为兼容下限。
+* **解除两小时硬性超时，改为十分钟静默提示** — 长任务不再在两小时处被 `process/acp_request_timeout` 强制切断；若连续十分钟无新输出，输入框上方会出现提示条，可选择停止并继续，或忽略本次静默。
+* **全会话轮次索引预览条** — 桌面端右侧的轮次预览条改由全会话轮次索引（`fetch_turn_index`）编号，不再局限于当前已加载窗口；点击未加载的轮次时按需分页拉取并滚动定位。
+* **官方 Nix flake 支持** — 仓库根目录提供 `flake.nix`，直接打包正式发布的 Linux `.deb` 并通过 `autoPatchelfHook` 处理依赖，NixOS 无需额外设置 `LD_LIBRARY_PATH` 即可运行。
+
+## 新功能
+
+**移动端（Native Shell）**
+
+* **配对与多运行时切换** — 首屏集成已保存运行时列表与三种接入方式（原生相机扫码 / 局域网零配置查找 / 粘贴链接或配对码）；支持为每个运行时设置本地自定义名称，并记住偏好的连接方式（自动、局域网、直连 / Tailscale 或中继）。
+* **会话抽屉与组织** — 遵循权威运行时的项目与工作区顺序，支持嵌套文件夹、会话组、置顶、未读标记、批量归档/删除/建组、搜索与定位当前会话。
+* **对话与输入框** — 原生流式 Markdown 渲染（含未闭合语法修复）、按回合分组、向上加载历史、会话内查找、`/` 命令、`@` 引用、`$` 技能、相机拍照与文件/图片附件预览、权限审批卡、类型化询问表单、排队与定时发送、消息召回与替换最后一条用户消息、暂停回合继续与自动继续开关、计划/目标/Token 用量栏以及委派 **团队** 面板。
+* **右侧工作台** — 独立的 **文件**（可折叠目录树、按名称或内容搜索、带查找与跳行的只读查看器、Markdown 与图片预览、就地代码编辑器）、**变更**（Git 状态、差异、stage/unstage/revert/commit/amend、fetch/pull/push、分支切换、可搜索提交历史、worktree 创建/合并/冲突解决/丢弃）与 **终端**（多标签 PTY、修饰键栏、复制输出）。
+* **平台集成与自动更新检查** — Android 宿主提供 ZXing 相机扫码、NSD 局域网发现、通知与前台服务，启动与回前台时自动检查 GitHub Releases 并在应用内快捷安装新 APK；iOS 宿主提供 AVFoundation 扫码、Bonjour 发现、相机、分享扩展（经 `vibex://share` URL 交接，无需 App Groups 权限以便免费 Apple ID 重签名）、主屏快捷操作与后台保活断言（`beginBackgroundTask`）。
+
+**桌面端与运行时**
+
+* **跨实例克隆** — 侧栏菜单支持 **克隆到其他实例**，可确认目标工作区、同步缺失的 Provider/模型，并引导修复目标端 Agent 就绪状态。
+* **轮次预览索引** — Remote v2 新增 `fetch_turn_index` 读取接口，桌面端预览条在整个会话维度编号并按需回拉历史。
+* **静默提示** — `session/prompt` 取消两小时墙钟截止；连续 10 分钟无输出时输入框上方弹出可控提示。
+* **开发版安装本地服务端** — 调试或预览构建可通过 `VIBEX_DEV_SERVER_ARTIFACT` 将本地构建的 `vibex-server` 压缩包部署到 SSH 目标。
+
+## 修复
+
+* 修复切换正在运行的会话时偶发丢失已加载时间线历史的问题。
+* 修复远程打断回合时下一次自动继续未被暂停的问题。
+* 修复草稿换行时桌面输入框未及时切到完整框的问题，以及独立滚动条轨道颜色和滚动条显示问题。
+* 修复克隆会话后侧栏状态与标题栏动作未同步的问题。
+* 修复 iOS 侧静态库链接方式（按 `iphoneos` / `iphonesimulator` SDK 拆分而非 `lipo` 合并）以及 iOS `NSNetService` Swift API 兼容性。
+* 修复移动端子界面与弹窗的键盘抬升、破坏性操作确认、文件树异步加载和替换消息时的思考深度对齐问题。
+
+## 性能
+
+* **移动端缓存与增量同步** — 内存与磁盘缓存时间线窗口、按工作区缓存文件树与 Git 状态、只读预览和不可变提交详情；切回会话立即绘制并只拉取增量，大幅减少重连与切换流量。
+* 优化桌面端右栏 Git 选择状态的单遍遍历，消除大仓库下的卡顿。
+
+## 内部、构建与文档
+
+* 版本号升至 `0.1.10`，`flake.nix` 同步锁定至 `0.1.10`。
+* 移除旧版 GPUI 移动端代码树，工作区整合 `apps/mobile`、`crates/vibex-mobile-ui` 和 `crates/vibex-mobile-pairing`；`nsh` 升级至 `0.7.0`，GPUI Kit 升级至 `0.11.0`，`gpui-fast` 升级至 `0.1.19`。
+* `pnpm check:mobile-native` 改写为校验新原生壳宿主与原地升级契约（`apps/mobile/scripts/check-upgrade.mjs`）。
+* 发布工作流支持复用历史运行产物并按目标选择性重编（`rebuild_targets`）。
+
+## 相关链接
+
+* [在 GitHub 上查看完整差异](https://github.com/vibex-ai/vibex/compare/v0.1.9...v0.1.10)
+* [上一版本：v0.1.9](/changelog/v0.1.9)
+* [返回更新日志](/changelog)

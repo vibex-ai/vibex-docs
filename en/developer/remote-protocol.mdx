@@ -76,6 +76,9 @@ Unknown client, control, JSON message, attachment, binary frame, timeout, close,
 
 Every business operation passes device authentication, permission, and workspace authorization. Mutations use bounded idempotency keys; file operations additionally use content revisions / CAS.
 
+- Timeline paging is constrained by a per-page byte budget (`REMOTE_TIMELINE_PAGE_MAX_BYTES = 256 KiB`), and the post-turn-alignment truncation cap stays strictly below the Relay frame limit so oversized tool turns never trigger `relay_queue_limit`.
+- `fetch_turn_index` provides the full-session turn index under the `ReadAgentSession` permission; `RestartTerminalSession` restarts an exited native terminal session; `ExportSessionCloneBundle` and `ImportSessionCloneBundle` carry cross-instance session cloning.
+
 When a client detects a sequence-number or cursor gap, it returns `resync_required` and points at an authoritative operation to re-fetch. Attachment streams re-authenticate and re-authorize their domain before they start. A terminal attachment carries workspace scope, and terminal input requires generation checks, authorization, and auditing, and **keeps no raw bytes**.
 
 After a device grant is revoked, every active connection for that device immediately receives `device_revoked`. When the runtime shuts down, it sends `server_shutdown`, drains listeners, and releases sockets.
@@ -111,6 +114,13 @@ Relay is a **zero-knowledge room router**: it only forwards opaque encrypted fra
 
 The endpoints on Relay are `/health`, `/api/info`, `/ws`, `/api/rooms/{room_id}/pair|command`, and two `/api/push/*` routes. **There is no `/api/v2/info` on Relay** — that is an endpoint of the authoritative runtime.
 
+Implementation and compatibility boundaries:
+
+- **E2EE frame compression (`plaintext_deflate_v1`)**: once both peers advertise `plaintext_deflate_v1` in the Relay handshake capability list, plaintext envelopes of at least `512` bytes are raw-deflate compressed before encryption with a `0x01` magic prefix (decompression cap `16 MiB` to guard against zip bombs), shrinking timeline and list payloads by 5–8× while remaining fully backward-compatible with older Relays and peers that do not advertise the capability.
+- **Pairing transcript binding**: when claiming a pairing over Relay, the transcript hash and ephemeral proof must bind the permission context carried in the `Ready` frame so known devices re-pairing pass transcript verification.
+- **Session event pump lifecycle**: whenever the desktop replaces or disconnects a device's Relay session, it must explicitly abort that session's `GatewayEventTasks` pump so lingering tasks do not keep framing events and causing phantom traffic or heartbeat timeouts.
+- **Traffic quotas and per-IP admission**: Relay supports an optional global cumulative traffic quota (`daily` / `weekly` / `monthly` / `total`). When exceeded, active connections receive `relay_traffic_limit_exceeded` and close, and new requests return HTTP 503, while `/health` and `/api/info` continue returning `200 OK` with `trafficQuota.exceeded: true`. Clients distinguish the official relay (`official_relay_traffic_limit_exceeded`) from self-hosted Relays (`relay_traffic_limit_exceeded`).
+
 Local checks:
 
 ```bash
@@ -120,7 +130,7 @@ cargo test -p vibex-remote-client --test relay_smoke --locked -- --nocapture
 
 ## Connection strategy
 
-The client can probe and fall back between Direct, Tailnet, Relay, and LAN. After a route recovers, probe again and switch, **without pairing again**; if the device has been revoked, every route must fail.
+The client can probe and fall back between Direct, Tailnet, Relay, and LAN, and remembers a user's preferred connection method per saved runtime. After a route recovers, probe again and switch, **without pairing again**; if the device has been revoked, every route must fail.
 
 ## Deployment
 

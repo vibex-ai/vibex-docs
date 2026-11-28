@@ -49,24 +49,27 @@ The three channel commands map to the Preview / RC / Stable product identities. 
 
 ## Build for Android
 
-You need the Android SDK/NDK, `cargo-ndk`, and the Rust target for each target ABI. Debug builds `arm64-v8a` and `x86_64` by default; Release builds only `arm64-v8a`.
+Mobile runs on Native Shell (`nsh`), with its release host as a Kotlin project under `apps/mobile/android` packaging the Rust engine as `libnsh.so`. You need the Android SDK (platform / build-tools 35), NDK, JDK 17–21, Gradle 8.9+, and the Rust targets for your target ABIs:
 
 ```bash
 pnpm build:mobile:android
 pnpm package:mobile:android
 ```
 
-Use `VIBEX_MOBILE_ANDROID_TARGETS` (space-separated) to override the Debug ABI list. A local `pnpm package:mobile:android` produces an **unsigned** Release APK, which you must align and sign yourself before distributing. A tagged GitHub Release is signed automatically by the release pipeline.
+Local scripts build `arm64-v8a,armeabi-v7a,x86_64` by default, overridable with comma-separated `VIBEX_MOBILE_ABIS`; released APKs include only `arm64-v8a`. A local `pnpm package:mobile:android` produces **unsigned** Release APK and AAB files, which you must align and sign yourself before distributing. A tagged GitHub Release is signed automatically by the release pipeline.
+
+To iterate on a single screen, you can also launch the runner directly with the `nsh` CLI: `cd apps/mobile && nsh run --target android`.
 
 ## Build for iOS
 
-You need macOS, Xcode, XcodeGen, and the `aarch64-apple-ios` and `aarch64-apple-ios-sim` Rust targets.
+The release host is the Swift project under `apps/mobile/ios` (XcodeGen generates `Vibex.xcodeproj` from `project.yml`). You need macOS, Xcode, XcodeGen, and the `aarch64-apple-ios` and `aarch64-apple-ios-sim` Rust targets:
 
 ```bash
 pnpm build:mobile:ios
+pnpm package:mobile:ios   # outputs unsigned device IPA and checksum files
 ```
 
-The script builds `VibexFFI.xcframework` and generates an Xcode project. Code signing, device or simulator selection, and distribution credentials are all managed by your local environment. Never commit certificates or provisioning profiles.
+The script builds and links Rust static libraries separately for the `iphoneos` and `iphonesimulator` SDKs, then generates the Xcode project. Code signing, device or simulator selection, and distribution credentials are all managed by your local environment. Never commit certificates or provisioning profiles. To iterate on a single screen, you can also run `cd apps/mobile && nsh run --target ios` or `catalyst`.
 
 ## Run Relay and the server locally
 
@@ -82,7 +85,7 @@ For detailed configuration, see [Self-hosted Relay](/en/relay) and [Self-hosted 
 ```bash
 pnpm check
 pnpm release:build-smoke
-pnpm check:mobile-native   # only needed while mobile packaging is enabled
+pnpm check:mobile-native
 ```
 
-`pnpm check` bundles the Rust quality gate (formatting, clippy, workspace tests, the future-incompat allowlist, and the TUI PTY layer), frontend type and lint checks, and license checks. `pnpm release:build-smoke` validates the build graph for the desktop, mobile, and Relay. For the complete command list, see [Build and test](/en/developer/build-and-test).
+`pnpm check` bundles the Rust quality gate (formatting, clippy, workspace tests, the future-incompat allowlist, and the TUI PTY layer), frontend type and lint checks, and license checks. `pnpm release:build-smoke` validates the build graph for the desktop, mobile, and Relay. `pnpm check:mobile-native` verifies Android / iOS native host ABI contracts and in-place upgrade invariants. For the complete command list, see [Build and test](/en/developer/build-and-test).

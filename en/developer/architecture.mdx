@@ -47,17 +47,19 @@ The key point is that **one `DesktopRuntime` core has two frontends**: `apps/des
 | `crates/agent-claude` / `crates/agent-codex` | Dedicated adaptation for the two built-in Agents. |
 | `crates/fs` / `crates/git` / `crates/terminal` / `crates/content` | File, Git, PTY, and content preview services. |
 | `crates/browser` / `crates/computer` | Embedded browser and computer use: the runtime owns processes, permissions, audit, and the tool surface. |
+| `crates/im-channel` | IM channel bridges (Telegram, etc.): connects external chat messages, approvals, and streamed replies to the same authoritative runtime. |
 | `crates/model-gateway` / `crates/model-catalog` | Local model gateway, routing policy, protocol translation, and model catalog. |
-| `crates/remote` / `crates/relay` | The Remote v2 gateway and Relay contracts. |
+| `crates/remote` / `crates/relay` | The Remote v2 gateway and Relay contracts (including E2EE frame compression and traffic quota types). |
 | `crates/config-switch` | Configuration import and export, native config rewriting, and secret storage. |
 | `crates/backup` / `crates/diagnostics` | Backup and restore, plus redacted diagnostics. |
 | `crates/app-update` | Signed automatic updates. |
+| `crates/vibex-mobile-ui` / `crates/vibex-mobile-pairing` | Native Shell (`nsh`)-based shared mobile UI layer (no GPUI dependency) plus platform-independent pairing and credential storage. |
 | `crates/vibex-terminal-ui` / `crates/vibex-tui` | PTY and terminal emulation, plus the TUI's interface state machine (no seat resolution). |
-| `apps/desktop` | The native workbench; embeds the runtime. |
+| `apps/desktop` | The native desktop workbench (GPUI); embeds the runtime. |
 | `apps/server` | The headless authoritative runtime `vibex-server`. |
-| `apps/mobile` | Composes shared remote projections into native Android / iOS interfaces. |
+| `apps/mobile` | Native Shell (`nsh`)-based mobile app and native Android (Kotlin) / iOS (Swift) host shells: UIKit on iOS, native Views on Android (legacy GPUI mobile removed). |
 | `apps/tui` (crate `vibex-client`, output binary `vibex`) | The character-grid client: home and channel resolution, `connect`, `status`, and `computer`, rendering the same runtime projections. |
-| `apps/relay-server` | Forwards opaque encrypted WebSocket frames. |
+| `apps/relay-server` | Zero-knowledge relay service forwarding opaque encrypted WebSocket frames, with per-IP admission control and optional cumulative traffic quotas. |
 
 SSH and WSL remote runtimes are provisioned and managed by `apps/desktop/src/ssh_connection`: the desktop installs `vibex-server` over SSH, opens a loopback tunnel, pairs, and then uses it as a Remote v2 runtime. See [SSH Remote Runtime](https://github.com/vibex-ai/vibex/blob/main/docs/remote/ssh-runtime.md).
 

@@ -3,11 +3,11 @@ title: "自托管 Relay"
 description: "部署只转发端到端加密帧的中继服务。"
 ---
 
-Relay 是一个**零知识房间路由器**。当 PC 和配对设备无法直连时，它们各自与 Relay 建立全双工 WebSocket（`/ws`），Remote v2 的控制、RPC、事件和二进制帧在设备与 PC 之间端到端加密传输。
+Relay 是一个**零知识房间路由器**。当 PC 和配对设备无法直连时，它们各自与 Relay 建立全双工 WebSocket（`/ws`），Remote v2 的控制、RPC、事件和二进制帧在设备与 PC 之间端到端加密传输（对端还可在握手时协商 `plaintext_deflate_v1` 对加密前的明文信封做 raw-deflate 压缩，Relay 始终只转发不透明密文）。
 
-Relay **不**解密、授权、存储或记录任何业务负载，也不提供移动端 Web UI 或业务 API。
+Relay **不**解密、解压、授权、存储或记录任何业务负载，也不提供移动端 Web UI 或业务 API。
 
-桌面端配对默认使用**内置 Relay**：官方源固定在 `vibex-core` 中，不需要填写地址，也不会被误认为可配置端点。只有你想自己掌控中继、或内置源在你的网络不可达时，才需要部署这里的自托管 Relay。
+桌面端配对默认使用**内置 Relay**：官方源固定在 `vibex-core` 中，不需要填写地址，也不会被误认为可配置端点。只有你想自己掌控中继、官方中继达到流量限额，或内置源在你的网络不可达时，才需要部署这里的自托管 Relay。
 
 <Note>
   Relay 只负责转发。想在一台服务器上真正托管会话和 Agent，请用[自托管无头运行时](/self-hosted-server)。
@@ -18,7 +18,7 @@ Relay **不**解密、授权、存储或记录任何业务负载，也不提供�
 容器镜像是多架构的（`linux/amd64`、`linux/arm64`），每个发布都会更新：
 
 ```bash
-export VIBEX_RELAY_IMAGE=ghcr.io/vibex-ai/vibex-relay:rc
+export VIBEX_RELAY_IMAGE=ghcr.io/vibex-ai/vibex-relay:latest
 docker compose -f deploy/relay/docker-compose.yml pull relay-server
 docker compose -f deploy/relay/docker-compose.yml up -d --no-build relay-server
 curl -fsS http://127.0.0.1:9700/health
@@ -33,13 +33,13 @@ Compose 默认只发布 `127.0.0.1:9700`。保持这个默认值，让 Caddy 或
 
 | 端点 | 用途 |
 | --- | --- |
-| `GET /health` | 状态、运行时长、活动房间数、活动连接数。 |
-| `GET /api/info` | 能力标志与各项限制。 |
-| `GET /ws` | PC 与设备的全双工 WebSocket。 |
+| `GET /health` | 状态、运行时长、活动房间数、活动连接数与 `trafficQuota` 快照；流量配额用尽时仍返回 `200 OK`（`trafficQuota.exceeded: true`），保持容器健康检查通过。 |
+| `GET /api/info` | 能力标志（`pcWebsocket`、`deviceWebsocket`、`websocketFrames`、`pushProviderConfigured`）、当前生效的各项限制以及 `trafficQuota` 状态。 |
+| `GET /ws` | PC 与设备的全双工 WebSocket。配额用尽时返回 HTTP 503（`relay_traffic_limit_exceeded`）。 |
 | `POST /api/rooms/{room_id}/pair` | 兼容性桥接。 |
 | `POST /api/rooms/{room_id}/command` | 兼容性桥接。 |
-| `POST /api/push/registrations` | 可选推送适配器；需要 `VIBEX_RELAY_PUSH_AUTH_TOKEN` 的 Bearer 头，未配置时返回 503，令牌错误返回 401。 |
-| `POST /api/push/dispatch` | 可选推送适配器；同样要求 Bearer 令牌，未配置时返回 503，适配器超时、不可达或拒绝时返回 502 `relay_push_provider_unavailable`。 |
+| `POST /api/push/registrations` | 可选推送适配器；需要 `VIBEX_RELAY_PUSH_AUTH_TOKEN` 的 Bearer 头，未配置时返回 503，令牌错误返回 401（`relay_push_authentication_required`）。 |
+| `POST /api/push/dispatch` | 可选推送适配器；同样要求 Bearer 令牌，未配置时返回 503，适配器超时、不可达或拒绝时返回 502（`relay_push_provider_unavailable`）。 |
 
 `/api/rooms/*` 是**保留的兼容桥接**，不是原生移动端的主要传输通道。除此之外的任何路径（包括根路径、`/api/v2/*` 和静态资源）都返回 404。
 
@@ -66,27 +66,54 @@ tailscale serve --bg http://127.0.0.1:9700
 tailscale serve status
 ```
 
-用 `tailscale serve status` 显示的 HTTPS 地址作为 Relay origin。Serve 会终止 tailnet HTTPS 并代理 WebSocket 升级，两端仍然走 `/ws`。
+用 `tailscale serve status` 显示的 HTTPS 地址作为 Relay origin。Serve 会终止 tailnet HTTPS 并代理 WebSocket 升级，两端仍然走 `/ws`。撤销映射用 `tailscale serve --https=443 off`。
 
 ## 主要限制
 
-Relay 的所有上限都是有界的，默认值如下：
+Relay 的所有上限都是有界的，当前生效值会在 `/api/info` 中报告，完整环境变量见[环境变量参考](/reference/environment-variables#relay)：
 
 | 配置 | 默认值 |
 | --- | --- |
-| 监听地址 | `127.0.0.1:9700` |
-| 房间 TTL | 3600000 ms |
-| 最大房间数 | 1024 |
-| 最大总连接数 | 4096 |
-| 每房间连接数 | 1（不可调高） |
-| 每房间设备数 | 8 |
-| 请求体上限 | 1 MiB |
-| 每房间每窗口请求数 | 120（窗口 1000 ms） |
-| 每连接队列 | 4 MiB |
-| 每窗口带宽 | 16 MiB |
-| WebSocket 帧上限 | 2 MiB |
+| 监听地址 | `127.0.0.1:9700`（容器内默认 `0.0.0.0:9700`） |
+| 房间 TTL | `3600000` ms |
+| 桥接超时 / 心跳超时 | `30000` ms / `45000` ms |
+| 最大房间数 / 最大总连接数 | `1024` / `4096` |
+| 每房间 PC 连接数 / 每房间设备数 | `1`（不可调高）/ `8` |
+| 每房间待处理请求上限 | `64` |
+| 请求体上限 / WebSocket 帧上限 | `1 MiB` / `2 MiB` |
+| 每房间每窗口请求数 | `120`（窗口 `1000` ms） |
+| 每连接队列 / 每窗口带宽 | `4 MiB` / `16 MiB` |
+| 单 IP 最大并发连接数 | `32` |
+| 单 IP 每窗口连接尝试 / 建房次数 | `120` / `20`（IP 窗口 `60000` ms） |
+| 最大跟踪客户端 IP 数 | `65536` |
+| 推送注册上限 / 去重缓存 / 适配器超时 | `256` / `4096` / `10000` ms（上限 60 秒） |
 
-限流按客户端地址计算：经过回环反向代理时取最右侧的 `X-Forwarded-For`，否则取对端地址。`/api/info` 会报告当前生效的上限。
+每 IP 准入控制会按客户端地址计费：经过回环反向代理时取最右侧的 `X-Forwarded-For`；非回环直连对端忽略转发头，避免伪造；无转发头的回环本地调用免于单 IP 计数。当跟踪 IP 表满时，新地址会被 `relay_rate_limit` 拒绝，已有地址不受影响。
+
+## 累计流量配额
+
+Relay 支持可选的**全局累计流量配额**，**默认关闭**（`VIBEX_RELAY_MAX_TRAFFIC_BYTES` 未设置或为空）。官方中继和自托管 Relay 都可以启用它来限制所有房间与连接的中继总字节数：
+
+```bash
+VIBEX_RELAY_MAX_TRAFFIC_BYTES=100GiB       # 纯字节数或 B/KB/MB/GB/TB/KiB/MiB/GiB/TiB
+VIBEX_RELAY_TRAFFIC_LIMIT_MODE=monthly     # daily、weekly、monthly（默认）或 total
+VIBEX_RELAY_TRAFFIC_STATE_PATH=/var/lib/vibex-relay/traffic-quota.json
+```
+
+四种周期模式：
+
+| 模式 | 重置方式 | `trafficQuota.period` 示例 |
+| --- | --- | --- |
+| `daily` | 每个 UTC 自然日 `00:00:00Z` 自动清零 | `2026-11-29` |
+| `weekly` | 每个 ISO-8601 UTC 周（周一 `00:00:00Z`）自动清零 | `2026-W48` |
+| `monthly` | 默认；每个 UTC 自然月自动清零 | `2026-11` |
+| `total` | 跨生命周期累计，直到调高上限或重置状态文件 | *(无)* |
+
+- `VIBEX_RELAY_TRAFFIC_STATE_PATH` 可选。配置后，用量会以原子写入的方式持久化为 JSON，容器重启不丢失计数（记得挂载持久卷）。
+- 当 `usedBytes >= limitBytes` 时，Relay 停止为所有房间转发：
+  - 活动 WebSocket 连接会收到 `relay_traffic_limit_exceeded` 错误帧并断开。
+  - 新的 `/ws`、HTTP 桥接（`/api/rooms/{room_id}/*`）和推送请求返回 HTTP `503` 与 `code: "relay_traffic_limit_exceeded"`。
+  - `/health` 与 `/api/info` 保持 `200 OK` 并报告 `trafficQuota.exceeded: true`，容器健康检查不会变红，桌面端与移动端也能立刻向用户提示限额已满（官方中继映射为 `official_relay_traffic_limit_exceeded`，自托管中继保持 `relay_traffic_limit_exceeded`）。
 
 ## 零知识验证
 

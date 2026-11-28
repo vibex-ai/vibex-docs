@@ -3,7 +3,7 @@ title: "Install"
 description: "Download and install the Vibex desktop, mobile apps, and TUI, or prepare a self-hosted runtime."
 ---
 
-Vibex ships ready-made artifacts for the desktop and the self-hosted services; Android and iOS clients appear in a release only while mobile packaging is switched on. **End users do not need Rust, Node.js, or pnpm**: the desktop installers are self-contained, and the TUI ships with them.
+Vibex ships ready-made artifacts for the desktop, Android / iOS mobile apps, and self-hosted services. **End users do not need Rust, Node.js, or pnpm**: the desktop installers are self-contained, and the TUI ships with them.
 
 Every artifact lives on the same page:
 
@@ -19,8 +19,8 @@ Every artifact lives on the same page:
 
 | Platform | Artifact | Notes |
 | --- | --- | --- |
-| Linux x86_64 | `.deb` / `.rpm` / `.AppImage` / AUR `vibex-bin` | Needs a working Vulkan driver |
-| Linux aarch64 | `.deb` / `.rpm` | No AppImage for this architecture |
+| Linux x86_64 | `.deb` / `.rpm` / `.AppImage` / AUR `vibex-bin` / Nix flake | Needs a working Vulkan driver |
+| Linux aarch64 | `.deb` / `.rpm` / Nix flake | No AppImage for this architecture |
 | macOS (Apple silicon / Intel) | `.dmg` | Needs a recent macOS and a native graphical session |
 | Windows x86_64 / ARM64 | `.exe` (NSIS) | Per-user install, no administrator rights |
 
@@ -32,6 +32,8 @@ Every artifact lives on the same page:
 The Linux `.deb` depends on `libvulkan1`, `libxcb1`, `libxcb-xkb1`, `libxkbcommon0`, `libxkbcommon-x11-0`, `libdbus-1-3`, `libfontconfig1`, and the GTK 3 runtime (`libgtk-3-0`, or `libgtk-3-0t64` from Ubuntu 24.04). The tray is drawn by the in-process ksni backend, so no appindicator library is needed. The distribution's package manager usually resolves these. The `.rpm` is repacked from the same reviewed payload, so the installed files and modes match the `.deb`.
 
 On Arch, install `vibex-bin` from the AUR with `paru -S vibex-bin` or `yay -S vibex-bin`. It repacks the reviewed Linux `.deb`, updates only for stable releases, so its version always matches the newest stable build, and is checked with `namcap`.
+
+On NixOS / Nix, use the official `flake.nix` at the repository root (for example, `nix run github:vibex-ai/vibex`). It packages the released Linux `.deb` and patches dynamic library dependencies with `autoPatchelfHook`, so you do not need to set `LD_LIBRARY_PATH`; it updates automatically with each stable release.
 
 <Warning>
   **macOS and Windows packages are not notarized and carry no Developer ID signature.**
@@ -67,17 +69,18 @@ Only same-channel versions are accepted: an RC build sees only `-rc.*`. If autom
 
 ## Android
 
-An Android package appears in a release only while mobile packaging is enabled; the newest stable release ships none. When one is published, sideload it from GitHub Releases:
+The Android client renders native Android views on Native Shell (`nsh`) and is packaged by default with every tagged release (unless the build explicitly sets `VIBEX_MOBILE_RELEASES_ENABLED=false`). Sideload it from GitHub Releases:
 
-1. Download `vibex-<version>-android-arm64.apk`.
+1. Download `vibex-<version>-android-arm64.apk` (each release also ships `.aab` and `.sha256` checksum files).
 2. Allow installs from that source in system settings.
-3. Open the APK to install (application id `ai.vibex.mobile`).
+3. Open the APK to install (application ID `ai.vibex.mobile`).
 
-Android has no app store, so updates use the same release manifest:
+If you previously installed the legacy GPUI mobile app, install the new APK directly over it to upgrade in place: first launch automatically migrates your saved runtimes, device identity, appearance and language settings, notification toggles, and unsent drafts without uninstalling or re-pairing.
 
-- The client follows the **Stable** channel only; a prerelease install still learns about the stable release it leads to.
-- The app verifies the manifest signature and the APK's SHA-256, then hands the staged file to the system installer; Android enforces signing-key continuity.
-- You can download and install in the app, or open the signed download in a browser.
+Android has no app store and includes built-in automatic update checks:
+
+- Checks the latest GitHub Release on launch and when returning to the foreground (every 6 hours, retrying after 15 minutes on failure).
+- When a new version is available, a green update button appears beside **Settings** on the pairing screen and drawer, or you can open **Settings → About Vibex** and tap **Check for updates** / **Install update** to download and hand off to the system installer directly.
 - If the new APK has a different signing key, Android refuses the update. RC / Preview releases use the ephemeral `vibex-ci` key when no repository key is configured, so **different RCs may require uninstalling first**; uninstalling clears local pairing credentials.
 
 <Warning>
@@ -86,13 +89,13 @@ Android has no app store, so updates use the same release manifest:
 
 ## iOS
 
-Like Android, iOS artifacts appear only in a release that packaged the mobile client; the current release ships none. When they are published, they include:
+The iOS client also runs on Native Shell (`nsh`) mounting native UIKit views, requires **iOS 17.0 or later**, and is packaged by default with every tagged release. Release artifacts include:
 
 - `vibex-<version>-ios-unsigned.ipa`: a complete arm64 device build, **unsigned**.
 - `vibex-<version>-ios-simulator.app.zip`: an unsigned simulator build.
-- `vibex-<version>-ios-xcframework.zip`: for integration.
+- `vibex-<version>-ios-staticlib.zip`: Rust static libraries split by `iphoneos` / `iphonesimulator` SDK for custom host integration.
 
-iOS refuses to run unsigned code, so the device IPA must be re-signed with the installer's own Apple ID. A free Apple ID signature lasts seven days; re-sign when it expires.
+iOS refuses to run unsigned code, so the device IPA must be re-signed with your own Apple ID. The app deliberately declares no managed entitlements (the share extension hands off via the `vibex://share` URL without App Groups), so a free personal Apple ID can sign it cleanly; a free Apple ID signature lasts seven days and must be re-signed when it expires.
 
 Common install paths:
 
@@ -100,8 +103,10 @@ Common install paths:
 | --- | --- |
 | **Sideloadly** | Windows or macOS; drag in the IPA, sign with a free Apple ID, install over USB. |
 | **AltStore / SideStore** | Sign with a free Apple ID and refresh in the background; AltStore needs a computer, SideStore refreshes on-device. |
-| **Xcode personal team** | Open the project, select your Apple ID and **Automatically manage signing**, and run on the device. |
+| **Xcode personal team** | Generate the project with `pnpm build:mobile:ios`, open it in Xcode, select your Apple ID and **Automatically manage signing**, and install to your device. |
 | **TrollStore** | iOS 14.0–16.6.1 and 17.0 only; the client requires iOS 17.0+, so this covers only 17.0. |
+
+As long as you keep the same Apple ID and Bundle ID (`ai.vibex.mobile`), newer versions (including upgrades from the legacy GPUI client) replace the app in place and automatically migrate existing data. The app also checks for updates automatically; because iOS cannot install an unsigned IPA in-app, tapping update or **Settings → About Vibex → Check for updates** opens the GitHub Releases page so you can download and re-sign it.
 
 See the [Unsigned iOS install guide](https://github.com/vibex-ai/vibex/blob/main/docs/operations/ios-unsigned-install.md) for the full re-signing and verification steps.
 
