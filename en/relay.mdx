@@ -97,6 +97,7 @@ Relay supports an optional **global cumulative traffic quota**, **disabled by de
 ```bash
 VIBEX_RELAY_MAX_TRAFFIC_BYTES=100GiB       # raw bytes or B/KB/MB/GB/TB/KiB/MiB/GiB/TiB
 VIBEX_RELAY_TRAFFIC_LIMIT_MODE=monthly     # daily, weekly, monthly (default), or total
+VIBEX_RELAY_TRAFFIC_RESET_DAY=1            # optional: 1–31 (UTC), monthly mode only, default 1
 VIBEX_RELAY_TRAFFIC_STATE_PATH=/var/lib/vibex-relay/traffic-quota.json
 ```
 
@@ -106,14 +107,24 @@ Four period modes are available:
 | --- | --- | --- |
 | `daily` | Resets automatically at `00:00:00Z` each UTC calendar day | `2026-11-29` |
 | `weekly` | Resets automatically each ISO-8601 UTC week (Monday `00:00:00Z`) | `2026-W48` |
-| `monthly` | Default; resets automatically each UTC calendar month | `2026-11` |
+| `monthly` | Default; resets each month on `VIBEX_RELAY_TRAFFIC_RESET_DAY` (`1`–`31` UTC, default `1`; clamps to month end in shorter months) | `2026-11` |
 | `total` | Accumulates across restarts until you raise the cap or reset the state file | *(none)* |
 
 - `VIBEX_RELAY_TRAFFIC_STATE_PATH` is optional. When set, usage is persisted atomically to JSON so container restarts do not lose counts (remember to mount a persistent volume).
+- `VIBEX_RELAY_TRAFFIC_RESET_DAY` is exposed in `/api/info` as `limits.trafficResetDay`, useful for aligning monthly quotas with a cloud provider's billing cycle.
 - When `usedBytes >= limitBytes`, Relay stops forwarding for all rooms:
   - Active WebSocket connections receive a `relay_traffic_limit_exceeded` error frame and disconnect.
   - New `/ws`, HTTP bridge (`/api/rooms/{room_id}/*`), and push requests return HTTP `503` with `code: "relay_traffic_limit_exceeded"`.
   - `/health` and `/api/info` continue returning `200 OK` with `trafficQuota.exceeded: true`, keeping container health checks green while letting desktop and mobile notify you immediately (mapped to `official_relay_traffic_limit_exceeded` for the official relay, and kept as `relay_traffic_limit_exceeded` for self-hosted Relays).
+
+## Anti-abuse quotas, token buckets, and connection liveness
+
+Public-facing Relays can opt into layered anti-abuse protection (all disabled by default; see the full variable list in [Environment variables](/en/reference/environment-variables#relay)):
+
+- **Dual-layer daily and per-entity caps**: Pair a global daily cap (`VIBEX_RELAY_MAX_DAILY_TRAFFIC_BYTES`) with a monthly quota to prevent one-day exhaustion, and optionally cap daily traffic per client IP (`VIBEX_RELAY_MAX_TRAFFIC_BYTES_PER_IP_PER_DAY`) or per room (`VIBEX_RELAY_MAX_TRAFFIC_BYTES_PER_ROOM_PER_DAY`).
+- **Sustained + burst token buckets**: Use `VIBEX_RELAY_SUSTAINED_BYTES_PER_SEC_PER_ROOM` / `VIBEX_RELAY_BURST_BYTES_PER_ROOM` and `VIBEX_RELAY_SUSTAINED_BYTES_PER_SEC_PER_IP` / `VIBEX_RELAY_BURST_BYTES_PER_IP` to bound sustained relay throughput per room or IP while allowing short bursts.
+- **Escalating IP penalty box**: When a client IP reaches `VIBEX_RELAY_IP_PENALTY_THRESHOLD` rate-limit or abuse violations within `VIBEX_RELAY_IP_PENALTY_WINDOW_MS` (default `300000` ms), Relay temporarily bans it starting at `VIBEX_RELAY_IP_BAN_BASE_MS` (default `600000` ms) with exponential backoff up to `VIBEX_RELAY_IP_BAN_MAX_MS` (default `86400000` ms).
+- **Liveness probes and reconnect takeover**: Relay sends server-initiated WebSocket Ping probes to clients advertising `ws_ping_v1` to evict idle half-open sockets, and supports seamless same-peer slot takeover when a peer reconnects immediately after a network handoff.
 
 ## Zero-knowledge verification
 

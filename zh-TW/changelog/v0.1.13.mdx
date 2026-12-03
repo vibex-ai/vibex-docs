@@ -1,0 +1,42 @@
+---
+title: "v0.1.13"
+description: "推出外部控制（原生 Operator Access，151 個統一工具、27 項細粒度權限與 HTTP/MCP/CLI 三傳輸面）、支援在遠端執行個體建立原生終端機會話與查詢 Agent 訂閱額度、全面加固行動端與 Relay 在網路與代理切換後的斷線重連，並完善 Linux 外部套件管理器（AUR / Nix / Flatpak）更新辨識。"
+---
+
+## 亮點
+
+* **外部控制（原生 Operator Access）** — 在 `DesktopRuntime`、`vibex-server operator` CLI、HTTP JSON API、Streamable HTTP MCP、MCP stdio 與全新設計的 **設定 → 外部控制** 介面中提供原生外部控制能力，讓外部 Agent、編排器、CI 流水線與 MCP 用戶端以安全、可稽核的方式驅動執行中的 Vibex 執行環境。預設關閉（監聽 `127.0.0.1:8766`），涵蓋 **151 個統一工具** 與 **27 項細粒度權限**（4 套角色預設：`observer` / `operator` / `approver` / `admin`），支援 SHA-256 雜湊權杖與按需檢視密鑰、輪換寬限期、即時撤銷、工作區／Agent 白名單、非回環 `publicMode` + `allowedHosts` 護欄、Webhook 簽章推送與持久化稽核日誌。
+* **遠端執行個體原生終端機與 Agent 訂閱額度** — 桌面端現支援在已連線的遠端執行個體上直接建立原生終端機會話（`CreateTerminalSession`），並查詢遠端執行個體上的 Agent 訂閱帳戶與額度（`GetSubscriptionQuota` / `ListSubscriptionQuotas`），切換權威執行環境時自動清理舊配額狀態；託管 CLI 與使用者目錄二進位路徑解析同步接入遠端終端機與額度採集。
+* **行動端與 Relay 網路／代理切換重連加固** — 徹底治理 Wi-Fi／行動網路切換和代理切換後的半開連線與幽靈會話：每次重連產生新的臨時 `RelayPeerId`、`vibex-relay-server` 支援同端接管並驅逐閒置半開 Socket、基於 `ws_ping_v1` 能力按需啟用服務端 WebSocket Ping（相容舊版行動端）、為 Socket 寫入增加逾時邊界，並在行動端恢復前景或點擊重試時立即喚醒連線迴圈。
+* **Linux 外部套件管理器與更新狀態同步** — `vibex-app-update` 現自動辨識 Arch/AUR（`pacman`）、Nix 與 Flatpak 等外部套件管理器安裝方式，不再回退為 RPM 或下載不匹配的獨立安裝包；當執行中的二進位檔被外部套件管理器替換升級時，自動轉為待重啟狀態並在啟動時清理過期下載快取。
+
+## 新功能
+
+**外部控制（Operator Access）**
+
+* **統一工具面與權限體系（151 工具 / 27 權限）** — 涵蓋會話與時間線附件讀取、傳送佇列與明確 `queue`/`steer` 投遞模式及回執、會話定時訊息管理、側欄資料夾與置頂、工作區檔案與目錄操作、Git 讀寫（status/diff/log/blame/stage/unstage/discard/commit/branch/merge/rebase/stash）、Worktree 與專案管理、供應商設定與模型路由 CRUD、Agent 生命週期／自訂 ACP／認證／訂閱額度查詢、MCP／Skills／Prompts 管理、終端機會話觀測與控制、IM 頻道與行動端配對裝置管理、遠端執行個體管理與跨執行個體會話複製、自動化與定時任務、審批與詢問決策、應用更新／偏好／診斷匯出，以及 `operator.admin` 自管理。
+* **三種傳輸面** — HTTP JSON API（`/operator/v1/health`、`/operator/v1/tools`、`/operator/v1/tools/{tool}`、附件二進位下載，支援帶負載指紋的 `idempotencyKey`）、Streamable HTTP MCP（`/operator/mcp` / `/mcp`，含 SSE 即時事件推送）和 MCP stdio（`vibex-server operator mcp-stdio`，執行中守護程序存在時透明橋接，否則啟動嵌入式無頭執行環境）。
+* **桌面端介面與 CLI** — 新增 **設定 → 外部控制**（快速上手 3 步引導、一鍵複製 Streamable HTTP MCP / curl / stdio 設定、按需檢視／輪換／撤銷權杖、權限明細矩陣、審批策略、Webhook 與稽核日誌）；`vibex-server operator` 提供 `enable`、`disable`、`status`、`endpoint`、`token`、`policy`、`audit`、`call`、`mcp-stdio` 子命令。
+
+**遠端執行環境與終端機**
+
+* 桌面端支援在已連線的遠端 Vibex 執行個體上直接建立原生終端機會話，並查詢遠端 Agent 訂閱額度。
+* 託管 Claude / Codex ACP 配接器解析同級原生 CLI 二進位檔，並為非登入 SSH 服務端 `PATH` 增加使用者目錄回退；額度採集器在缺少外部 `agy` CLI 時回退到託管 Antigravity ACP 服務端的 `/usage`。
+
+## 修正
+
+* **行動端與 Relay 重連** — 修正切換 Wi-Fi／行動網路與代理後連線卡死和幽靈會話問題；修正重新配對輪換憑證後行動端未重建 `SessionService` 的問題；舊版行動端未宣告 `ws_ping_v1` 時不傳送主動 WS Ping，避免誤斷舊用戶端。
+* **遠端終端機啟動恢復與錯誤診斷** — 初始 PTY 啟動失敗時保留終端機啟動中繼資料、重啟時恢復缺少記錄的舊終端機會話、略過從未成功啟動的 Error 會話恢復參數，並在 `pty_spawn_failed` 中附帶具體命令名與作業系統錯誤原因。
+* **額度與外部控制健壯性** — 桌面端 **用量統計** 與輸入框懸停卡在額度拉取失敗時明確展示錯誤與重試入口，不再將失敗快取為空結果；`vibex_send_message` 在目標執行環境處於失敗狀態時快速回傳 `409`；完善 MCP、Skills、Prompts、Worktree、供應商設定、自訂 Agent 與審批決策的完整 JSON Schema 發佈。
+* **Agent、桌面端與安全修正** — 在 `agent-acp` 中停用 Antigravity 的 `run_workflow` 工具以避免意外在工作區建立 Skill；將 `TimelineScrollTrace` 限制在 `debug_assertions` 除錯建置中；對齊外部控制快速上手卡片高度；修正多項 Dependabot 與 CodeQL 安全告警（包含將傳遞相依 `cross-spawn` 固定至 `7.1.2`）。
+
+## 內部、建置與文件
+
+* 版本號升至 `0.1.13`，同步更新 `flake.nix`（先前鎖定至 `0.1.12`）、第三方授權清單與 `docs/operator.md`。
+* `deploy/server/docker-compose.yml` 與 `Caddyfile` 新增可選的 `VIBEX_OPERATOR_*` 反向代理設定範本（預設關閉）。
+
+## 相關連結
+
+* [在 GitHub 上檢視完整差異](https://github.com/vibex-ai/vibex/compare/v0.1.12...v0.1.13)
+* [上一版本：v0.1.12](/zh-TW/changelog/v0.1.12)
+* [返回更新日誌](/zh-TW/changelog)

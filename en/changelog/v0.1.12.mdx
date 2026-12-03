@@ -1,0 +1,34 @@
+---
+title: "v0.1.12"
+description: "Fixes macOS 14+ QuartzCore window-resize crashes via GPUI Kit 0.12.0 and gpui-fast 0.1.20, adds Apple Silicon Rosetta 2 host detection and macOS .app GUI PATH resolution, hardens ACP probe cleanup and timeouts, guards Linux retained prepaint, and adds a configurable monthly traffic reset day to Relay."
+---
+
+## Highlights
+
+* **macOS 14+ window resize crash fixed** — upgraded GPUI Kit to `0.12.0` and `gpui-fast` to `0.1.20` (with Rust `1.100.0`), replacing `CAMetalDisplayLink` with `CADisplayLink` on macOS 14+ to eliminate `EXC_BAD_ACCESS` crashes in `CA::Display::DisplayLink::align_phase_locked()` when resizing the desktop window.
+* **Apple Silicon Rosetta 2 host-architecture detection** — both in-app auto-update (`vibex-app-update`) and managed Agent / Node.js / `uv` / Kiro installers now detect `sysctl.proc_translated` when running an `x86_64` macOS build under Rosetta 2, targeting native `macos-arm64` updates and downloading `darwin-aarch64` binaries instead of `x86_64` packages.
+* **macOS `.app` GUI `PATH` & hardened ACP probes** — launching ACP Agents from the macOS `.app` bundle now resolves bare commands (such as `npx`) through the Config Center discovery path, adds `~/.bun/bin`, and augments child `PATH` with standard macOS tool directories (`/opt/homebrew/bin`, `/usr/local/bin`, `~/.local/bin`, `~/.bun/bin`). Short-lived auth and capability probes are guarded by cancellation-safe `AcpProcessShutdownGuard` process-group reaping, and production `ACP_PROBE_TIMEOUT` is raised from 20 s to 45 s.
+* **Relay Server monthly traffic reset day** — `vibex-relay-server` adds `VIBEX_RELAY_TRAFFIC_RESET_DAY` (`1`–`31` UTC, default `1`) so monthly traffic quotas can reset on a custom billing day.
+
+## New features
+
+* **Configurable monthly Relay quota reset day** — setting `VIBEX_RELAY_TRAFFIC_RESET_DAY` rolls monthly traffic periods on that UTC day of month (clamped cleanly for shorter months) and reports `limits.trafficResetDay` via `/api/info`.
+
+## Fixes
+
+* **macOS window-resize stability** — upgrading `gpui-fast` to `0.1.20` eliminates QuartzCore `SIGSEGV` / `EXC_BAD_ACCESS` crashes during desktop window resizing on macOS 14+.
+* **macOS Agent credential scans and probe timeouts** — resolved the compounding Rosetta 2 architecture mismatch, minimal `.app` `PATH`, and leaked cancelled probe process groups behind `acp_spawn_failed` and `acp_request_timeout`.
+* **Linux retained prepaint invalidation** — wrapped Linux `PlatformWindow` instances in `GuardedPlatformWindow` so `prepare_frame()` synchronously refreshes on AT-SPI deactivation and dynamic font additions, preventing `gpui-fast` retained prepaint panics in debug builds.
+* **Desktop title bar** — hid the session-group title bar heading when navigating to non-session pages.
+
+## Internal, build and docs
+
+* Bumped version numbers to `0.1.12`, pinned `flake.nix`, moved the workspace Rust toolchain from `1.99.1` to `1.100.0`, and refreshed desktop third-party license notices.
+* Added a macOS Gatekeeper first-launch note (`xattr -dr com.apple.quarantine /Applications/Vibex.app`) under Downloads in release bodies.
+* Fixed comma/whitespace splitting for `rebuild_targets` in `.github/workflows/release.yml`.
+
+## Related links
+
+* [View the full diff on GitHub](https://github.com/vibex-ai/vibex/compare/v0.1.11...v0.1.12)
+* [Previous release: v0.1.11](/en/changelog/v0.1.11)
+* [Back to the changelog](/en/changelog)

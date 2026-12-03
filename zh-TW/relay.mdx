@@ -97,6 +97,7 @@ Relay 支援選用的**全域累計流量配額**，**預設關閉**（`VIBEX_RE
 ```bash
 VIBEX_RELAY_MAX_TRAFFIC_BYTES=100GiB       # 純位元組數或 B/KB/MB/GB/TB/KiB/MiB/GiB/TiB
 VIBEX_RELAY_TRAFFIC_LIMIT_MODE=monthly     # daily、weekly、monthly（預設）或 total
+VIBEX_RELAY_TRAFFIC_RESET_DAY=1            # 選用：1–31（UTC），僅 monthly 生效，預設 1
 VIBEX_RELAY_TRAFFIC_STATE_PATH=/var/lib/vibex-relay/traffic-quota.json
 ```
 
@@ -106,14 +107,24 @@ VIBEX_RELAY_TRAFFIC_STATE_PATH=/var/lib/vibex-relay/traffic-quota.json
 | --- | --- | --- |
 | `daily` | 每個 UTC 自然日 `00:00:00Z` 自動清零 | `2026-11-29` |
 | `weekly` | 每個 ISO-8601 UTC 週（週一 `00:00:00Z`）自動清零 | `2026-W48` |
-| `monthly` | 預設；每個 UTC 自然月自動清零 | `2026-11` |
+| `monthly` | 預設；按 `VIBEX_RELAY_TRAFFIC_RESET_DAY`（`1`–`31` UTC，預設 `1`；短月自動取月末）每月清零 | `2026-11` |
 | `total` | 跨生命週期累計，直到調高上限或重置狀態檔案 | *(無)* |
 
 - `VIBEX_RELAY_TRAFFIC_STATE_PATH` 選用。設定後，用量會以原子寫入的方式持久化為 JSON，容器重啟不遺失計數（記得掛載持久卷）。
+- `VIBEX_RELAY_TRAFFIC_RESET_DAY` 會在 `/api/info` 中暴露為 `limits.trafficResetDay`，適合按雲端服務商帳單日重置月度配額。
 - 當 `usedBytes >= limitBytes` 時，Relay 停止為所有房間轉送：
   - 活動 WebSocket 連線會收到 `relay_traffic_limit_exceeded` 錯誤訊框並中斷連線。
   - 新的 `/ws`、HTTP 橋接（`/api/rooms/{room_id}/*`）和推播請求回傳 HTTP `503` 與 `code: "relay_traffic_limit_exceeded"`。
   - `/health` 與 `/api/info` 保持 `200 OK` 並報告 `trafficQuota.exceeded: true`，容器健康檢查不會變紅，桌面端與行動端也能立刻向使用者提示限額已滿（官方中繼對應為 `official_relay_traffic_limit_exceeded`，自託管中繼保持 `relay_traffic_limit_exceeded`）。
+
+## 反濫用限流、權杖桶與連線活性
+
+面向公用網路部署的 Relay 還可以按需開啟多層反濫用保護（全部預設關閉，完整變數清單見[環境變數參考](/zh-TW/reference/environment-variables#relay)）：
+
+- **雙層日上限與隔離配額**：可同時設定全域每日上限 `VIBEX_RELAY_MAX_DAILY_TRAFFIC_BYTES`（防止單日刷爆月度配額），以及按單 IP（`VIBEX_RELAY_MAX_TRAFFIC_BYTES_PER_IP_PER_DAY`）和按單房間（`VIBEX_RELAY_MAX_TRAFFIC_BYTES_PER_ROOM_PER_DAY`）的每日流量上限。
+- **持續速率 + 突發權杖桶**：透過 `VIBEX_RELAY_SUSTAINED_BYTES_PER_SEC_PER_ROOM` / `VIBEX_RELAY_BURST_BYTES_PER_ROOM` 與 `VIBEX_RELAY_SUSTAINED_BYTES_PER_SEC_PER_IP` / `VIBEX_RELAY_BURST_BYTES_PER_IP` 限制單一房間或單一 IP 的持續中繼頻寬，同時放行合理的短時突發傳輸。
+- **遞進式 IP 懲罰（Penalty Box）**：當某個 IP 在 `VIBEX_RELAY_IP_PENALTY_WINDOW_MS`（預設 `300000` ms）內觸發的限流或違規次數達到 `VIBEX_RELAY_IP_PENALTY_THRESHOLD` 時，會以 `VIBEX_RELAY_IP_BAN_BASE_MS`（預設 `600000` ms）起步並指數退避封鎖，最高至 `VIBEX_RELAY_IP_BAN_MAX_MS`（預設 `86400000` ms）。
+- **連線活性與重連接管**：Relay 會向宣告 `ws_ping_v1` 能力的用戶端傳送服務端 WebSocket Ping 探測，及時驅逐靜默半開連線；同一對端斷網後迅速重連時支援無縫接管舊槽位，減少網路切換後的重連抖動。
 
 ## 零知識驗證
 

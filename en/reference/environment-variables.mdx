@@ -15,7 +15,9 @@ description: "Reference for self-hosted runtime, Relay, and desktop configuratio
 | `VIBEX_NETWORK_PROXY_URL` | The proxy address in `custom` mode; `http`, `https`, `socks5`, and `socks5h` are accepted. |
 | `VIBEX_NETWORK_PROXY_BYPASS` | Hosts that bypass the proxy, passed through to child processes. |
 | `VIBEX_COMPUTER_USE` | Tells the runtime to assemble the computer-use engine; off by default. A headless deployment must set it to `1` explicitly to drive the host machine's desktop. |
-| `VIBEX_DEV_SERVER_ARTIFACT` | Points a debug desktop at a locally built server artifact instead of the signed manifest. |
+| `VIBEX_DEV_SERVER_ARTIFACT` | Points a debug or unsigned preview desktop build at a locally built server artifact instead of the signed manifest; accepts either a single `.tar.gz` tarball or a per-target artifact directory (validated against target OS and architecture). |
+| `VIBEX_DEV_SERVER_VERSION` | Optional server version override used alongside `VIBEX_DEV_SERVER_ARTIFACT`. |
+| `VIBEX_AUTH_DISABLE_MACOS_SANDBOX` | When set to `1` on a remote macOS host, disables the Seatbelt sandbox interception layer of the remote Agent OAuth browser bridge as a compatibility escape hatch. |
 
 ## Vibex TUI
 
@@ -87,6 +89,21 @@ description: "Reference for self-hosted runtime, Relay, and desktop configuratio
 | `VIBEX_RATE_LIMIT_WINDOW_MS` | Length of the rate limit window. |
 | `VIBEX_MAX_TRACKED_PEERS` | Capacity cap for the peer tracking table. |
 
+## External control (Operator Access)
+
+These variables override the runtime's built-in External control listener or supply defaults for `vibex-server operator` CLI subcommands (see [External control (Operator Access)](/en/external-control)):
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `VIBEX_OPERATOR_ENABLED` | `false` | Enables the External control HTTP / SSE / Streamable HTTP MCP listener. |
+| `VIBEX_OPERATOR_HOST` | `127.0.0.1` | Listener bind host; non-loopback binds require `VIBEX_OPERATOR_PUBLIC_MODE=true` and `VIBEX_OPERATOR_ALLOWED_HOSTS`. |
+| `VIBEX_OPERATOR_PORT` | `8766` | Listener TCP port. |
+| `VIBEX_OPERATOR_PUBLIC_MODE` | `false` | Must be `true` when exposing the listener on a non-loopback address or behind a public reverse proxy. |
+| `VIBEX_OPERATOR_ALLOWED_HOSTS` | unset | Comma-separated exact allowed `Host` values; required in public mode. |
+| `VIBEX_OPERATOR_ALLOWED_ORIGINS` | unset | Comma-separated exact allowed browser `Origin` values. |
+| `VIBEX_OPERATOR_TOKEN` | unset | Default Bearer token used by `vibex-server operator call` and `mcp-stdio` (can also be passed via `--token`). |
+| `VIBEX_OPERATOR_ENDPOINT` | `http://127.0.0.1:8766` | Default target endpoint URL for `vibex-server operator` client commands (can also be passed via `--endpoint`). |
+
 ## Relay
 
 | Variable | Default | Description |
@@ -110,8 +127,20 @@ description: "Reference for self-hosted runtime, Relay, and desktop configuratio
 | `VIBEX_RELAY_MAX_QUEUE_BYTES_PER_CONNECTION` | `4194304` | Queue limit per connection (4 MiB). |
 | `VIBEX_RELAY_MAX_BANDWIDTH_BYTES_PER_WINDOW` | `16777216` | Bandwidth limit per window (16 MiB). |
 | `VIBEX_RELAY_MAX_TRAFFIC_BYTES` | unset (off) | Optional global cumulative traffic cap; accepts raw bytes or `B`/`KB`/`MB`/`GB`/`TB`/`KiB`/`MiB`/`GiB`/`TiB` (for example `100GiB`). |
-| `VIBEX_RELAY_TRAFFIC_LIMIT_MODE` | `monthly` | Traffic quota period: `daily` (UTC calendar day), `weekly` (ISO-8601 UTC week), `monthly` (UTC calendar month), or `total` (cumulative lifetime total). |
+| `VIBEX_RELAY_TRAFFIC_LIMIT_MODE` | `monthly` | Traffic quota period: `daily` (UTC calendar day), `weekly` (ISO-8601 UTC week), `monthly` (resets monthly on `VIBEX_RELAY_TRAFFIC_RESET_DAY`), or `total` (cumulative lifetime total). |
+| `VIBEX_RELAY_TRAFFIC_RESET_DAY` | `1` | Optional monthly quota reset day (`1`–`31` UTC, clamped to month end in shorter months), used only in `monthly` mode; exposed in `/api/info` as `limits.trafficResetDay`. |
 | `VIBEX_RELAY_TRAFFIC_STATE_PATH` | unset (in-memory only) | Path to the traffic quota JSON state file; persists counters with atomic writes so restarts do not lose usage. |
+| `VIBEX_RELAY_MAX_DAILY_TRAFFIC_BYTES` | unset (off) | Optional global daily traffic cap; can be paired with a monthly cap for dual-layer protection. |
+| `VIBEX_RELAY_MAX_TRAFFIC_BYTES_PER_IP_PER_DAY` | unset (off) | Optional daily relayed traffic cap per client IP. |
+| `VIBEX_RELAY_MAX_TRAFFIC_BYTES_PER_ROOM_PER_DAY` | unset (off) | Optional daily relayed traffic cap per room. |
+| `VIBEX_RELAY_SUSTAINED_BYTES_PER_SEC_PER_ROOM` | unset (off) | Optional sustained bandwidth token-bucket rate per room (bytes/sec). |
+| `VIBEX_RELAY_BURST_BYTES_PER_ROOM` | unset (off) | Burst capacity for the per-room token bucket (used with `VIBEX_RELAY_SUSTAINED_BYTES_PER_SEC_PER_ROOM`). |
+| `VIBEX_RELAY_SUSTAINED_BYTES_PER_SEC_PER_IP` | unset (off) | Optional sustained bandwidth token-bucket rate per client IP (bytes/sec). |
+| `VIBEX_RELAY_BURST_BYTES_PER_IP` | unset (off) | Burst capacity for the per-IP token bucket (used with `VIBEX_RELAY_SUSTAINED_BYTES_PER_SEC_PER_IP`). |
+| `VIBEX_RELAY_IP_PENALTY_THRESHOLD` | unset (off) | Number of rate-limit or abuse violations within the penalty window that triggers an escalating temporary IP ban. |
+| `VIBEX_RELAY_IP_PENALTY_WINDOW_MS` | `300000` | Sliding violation window for the IP penalty box (milliseconds). |
+| `VIBEX_RELAY_IP_BAN_BASE_MS` | `600000` | Initial IP penalty ban duration (milliseconds), backing off exponentially on repeat offenses. |
+| `VIBEX_RELAY_IP_BAN_MAX_MS` | `86400000` | Maximum IP penalty ban duration (milliseconds). |
 | `VIBEX_RELAY_MAX_CONNECTIONS_PER_IP` | `32` | Maximum concurrent connections from a single client IP. |
 | `VIBEX_RELAY_MAX_CONNECTION_ATTEMPTS_PER_IP_PER_WINDOW` | `120` | Maximum connection attempts from a single client IP within the IP rate-limit window. |
 | `VIBEX_RELAY_MAX_ROOM_CREATES_PER_IP_PER_WINDOW` | `20` | Maximum room creations from a single client IP within the IP rate-limit window. |

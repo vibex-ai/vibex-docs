@@ -40,6 +40,7 @@ Vibex 的失败以**结构化错误码**返回，界面会显示为 `错误码: 
 | --- | --- | --- |
 | `remote_agent_workspace_root_missing` | 会话请求的工作区目录在权威端不存在。 | 确认目录已挂载且位于 `VIBEX_WORKSPACE_ROOTS` 内。 |
 | `remote_agent_workspace_mode_mismatch` | 请求的工作区模式与权威端记录不一致。 | 在权威端重新选择工作区。 |
+| `pty_spawn_failed` | 无法启动原生终端或 Agent CLI 进程（错误消息包含命令名与操作系统原因）。 | 检查对应 CLI 或 shell 是否已安装并在 `PATH` 中，以及工作目录与可执行权限。 |
 
 ## 文件与内容
 
@@ -118,6 +119,23 @@ Vibex 的失败以**结构化错误码**返回，界面会显示为 `错误码: 
 | `model_gateway_cooldown_invalid` | 冷却时间不在 1 毫秒到 1 天之间。 | 调整冷却设置。 |
 | `model_gateway_token_limit_invalid` | Token 上限无效。 | 输入正整数或留空。 |
 | `reasoning_effort_unavailable` | 所选思考档位不被模型支持。 | 换档位或留空。 |
+
+## 外部控制（Operator Access）
+
+| 错误码 | 含义 | 处理 |
+| --- | --- | --- |
+| `operator_token_missing` / `operator_token_invalid` | 请求缺少 Bearer 令牌或令牌无效。 | 确认在 `Authorization: Bearer <token>` 头中携带了有效令牌。 |
+| `operator_token_expired` / `operator_token_revoked` | 令牌已过期或已被吊销。 | 在 **设置 → 外部控制** 或 `vibex-server operator token` 重新签发令牌。 |
+| `operator_scope_denied` | 令牌缺少该工具所需的细粒度 scope。 | 为主体补充对应 scope 或换用合适权限的令牌。 |
+| `operator_workspace_denied` / `operator_agent_denied` | 目标工作区或 Agent 不在令牌允许的白名单内。 | 在令牌策略中调整工作区或 Agent 白名单。 |
+| `operator_approval_escalated` / `operator_approval_policy_denied` | 审批操作被策略升级为人工处理或直接拒绝。 | 由本机用户在 Vibex UI 中确认，或调整外部控制审批策略。 |
+| `operator_elicitation_escalated` / `operator_elicitation_policy_denied` | 询问表单操作被策略升级为人工处理或直接拒绝。 | 由本机用户在 Vibex UI 中填写，或调整外部控制询问策略。 |
+| `operator_rate_limited` | 超过了该主体或监听器的请求速率限制。 | 降低调用频率或按需调高限流配置。 |
+| `operator_public_mode_required` / `operator_allowed_hosts_required` | 绑定非回环地址时未启用公网模式或未填写 `allowed_hosts`。 | 保持 `127.0.0.1` 回环绑定，或同时启用 `public_mode` 并配置精确域名。 |
+| `operator_host_forbidden` / `operator_origin_forbidden` | 请求的 `Host` 或浏览器 `Origin` 不在允许列表中。 | 对齐 `allowed_hosts` / `allowed_origins` 与实际访问域名。 |
+| `operator_query_token_forbidden` | 尝试通过 URL 查询参数传递令牌（被禁止）。 | 改用 `Authorization: Bearer` 请求头传递令牌。 |
+| `operator_idempotency_payload_conflict` | 复用了已有的 `idempotency_key` 但请求参数不一致。 | 重试同一操作时保持参数一致，或为新操作生成新的幂等键。 |
+| `operator_tool_unknown` | 调用了不存在的工具名。 | 通过 `tools/list` 或 `vibex-server operator` 检查可用工具列表。 |
 
 ## 状态值
 

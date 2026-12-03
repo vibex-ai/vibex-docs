@@ -15,7 +15,9 @@ description: "自托管运行时、Relay 和桌面端的配置项参考。"
 | `VIBEX_NETWORK_PROXY_URL` | `custom` 模式下的代理地址，支持 `http`、`https`、`socks5`、`socks5h`。 |
 | `VIBEX_NETWORK_PROXY_BYPASS` | 不走代理的主机列表，原样传给子进程。 |
 | `VIBEX_COMPUTER_USE` | 运行时构造电脑操作引擎时的开关，缺省为关闭；无头部署若要在服务器宿主机的桌面上操作，必须显式设为 `1`。 |
-| `VIBEX_DEV_SERVER_ARTIFACT` | 调试构建的桌面端用它指向本地构建的服务端产物，不再从签名清单下载。 |
+| `VIBEX_DEV_SERVER_ARTIFACT` | 调试构建或未签名的预览构建桌面端用它指向本地构建的服务端产物，不再从签名清单下载；支持单个 `.tar.gz` 压缩包，或按目标平台子目录存放的产物目录（上传前校验 OS 与架构）。 |
+| `VIBEX_DEV_SERVER_VERSION` | 配合 `VIBEX_DEV_SERVER_ARTIFACT` 使用时的可选服务端版本号覆盖。 |
+| `VIBEX_AUTH_DISABLE_MACOS_SANDBOX` | 在远程 macOS 主机上设为 `1` 时，关闭 Agent 浏览器 OAuth 登录桥接的 Seatbelt 沙箱拦截层（当个别二进制与沙箱冲突时作为排障开关）。 |
 
 ## Vibex TUI
 
@@ -87,6 +89,21 @@ description: "自托管运行时、Relay 和桌面端的配置项参考。"
 | `VIBEX_RATE_LIMIT_WINDOW_MS` | 限流窗口长度。 |
 | `VIBEX_MAX_TRACKED_PEERS` | 对端跟踪表容量上限。 |
 
+## 外部控制（Operator Access）
+
+以下变量用于覆盖运行时内建外部控制监听器的配置，或作为 `vibex-server operator` CLI 的默认参数（详见[外部控制（Operator Access）](/external-control)）：
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `VIBEX_OPERATOR_ENABLED` | `false` | 是否启用外部控制 HTTP / SSE / Streamable HTTP MCP 监听器。 |
+| `VIBEX_OPERATOR_HOST` | `127.0.0.1` | 监听器绑定主机地址；非回环绑定必须同时开启公网模式并配置 `VIBEX_OPERATOR_ALLOWED_HOSTS`。 |
+| `VIBEX_OPERATOR_PORT` | `8766` | 监听器 TCP 端口。 |
+| `VIBEX_OPERATOR_PUBLIC_MODE` | `false` | 允许非回环地址或经反向代理对外暴露时必须设为 `true`。 |
+| `VIBEX_OPERATOR_ALLOWED_HOSTS` | 未设置 | 逗号分隔的精确允许 `Host` 列表；公网模式下必填。 |
+| `VIBEX_OPERATOR_ALLOWED_ORIGINS` | 未设置 | 逗号分隔的精确允许浏览器 `Origin` 列表。 |
+| `VIBEX_OPERATOR_TOKEN` | 未设置 | `vibex-server operator call` / `mcp-stdio` 等客户端命令默认使用的 Bearer 令牌（也可通过 `--token` 传入）。 |
+| `VIBEX_OPERATOR_ENDPOINT` | `http://127.0.0.1:8766` | `vibex-server operator` 客户端命令默认连接的目标端点地址（也可通过 `--endpoint` 传入）。 |
+
 ## Relay
 
 | 变量 | 默认值 | 说明 |
@@ -110,8 +127,20 @@ description: "自托管运行时、Relay 和桌面端的配置项参考。"
 | `VIBEX_RELAY_MAX_QUEUE_BYTES_PER_CONNECTION` | `4194304` | 每连接队列上限（4 MiB）。 |
 | `VIBEX_RELAY_MAX_BANDWIDTH_BYTES_PER_WINDOW` | `16777216` | 每窗口带宽上限（16 MiB）。 |
 | `VIBEX_RELAY_MAX_TRAFFIC_BYTES` | 未设置（关闭） | 可选的全局累计流量上限；支持纯字节数或 `B`/`KB`/`MB`/`GB`/`TB`/`KiB`/`MiB`/`GiB`/`TiB`（例如 `100GiB`）。 |
-| `VIBEX_RELAY_TRAFFIC_LIMIT_MODE` | `monthly` | 流量配额周期：`daily`（UTC 自然日）、`weekly`（ISO-8601 UTC 周）、`monthly`（UTC 自然月）或 `total`（累计总量）。 |
+| `VIBEX_RELAY_TRAFFIC_LIMIT_MODE` | `monthly` | 流量配额周期：`daily`（UTC 自然日）、`weekly`（ISO-8601 UTC 周）、`monthly`（按 `VIBEX_RELAY_TRAFFIC_RESET_DAY` 每月重置）或 `total`（累计总量）。 |
+| `VIBEX_RELAY_TRAFFIC_RESET_DAY` | `1` | 可选的月度流量重置日（`1`–`31` UTC，短月自动取月末），仅 `monthly` 模式生效；在 `/api/info` 中暴露为 `limits.trafficResetDay`。 |
 | `VIBEX_RELAY_TRAFFIC_STATE_PATH` | 未设置（仅内存） | 流量配额状态 JSON 文件路径；配置后以原子写入持久化计数，使容器重启不丢失用量。 |
+| `VIBEX_RELAY_MAX_DAILY_TRAFFIC_BYTES` | 未设置（关闭） | 可选的全局每日流量上限，可与月度总额叠加形成双层保护。 |
+| `VIBEX_RELAY_MAX_TRAFFIC_BYTES_PER_IP_PER_DAY` | 未设置（关闭） | 可选的单 IP 每日中继流量上限。 |
+| `VIBEX_RELAY_MAX_TRAFFIC_BYTES_PER_ROOM_PER_DAY` | 未设置（关闭） | 可选的单房间每日中继流量上限。 |
+| `VIBEX_RELAY_SUSTAINED_BYTES_PER_SEC_PER_ROOM` | 未设置（关闭） | 可选的单房间持续带宽令牌桶速率（每秒字节数）。 |
+| `VIBEX_RELAY_BURST_BYTES_PER_ROOM` | 未设置（关闭） | 单房间令牌桶突发容量（需配合 `VIBEX_RELAY_SUSTAINED_BYTES_PER_SEC_PER_ROOM`）。 |
+| `VIBEX_RELAY_SUSTAINED_BYTES_PER_SEC_PER_IP` | 未设置（关闭） | 可选的单 IP 持续带宽令牌桶速率（每秒字节数）。 |
+| `VIBEX_RELAY_BURST_BYTES_PER_IP` | 未设置（关闭） | 单 IP 令牌桶突发容量（需配合 `VIBEX_RELAY_SUSTAINED_BYTES_PER_SEC_PER_IP`）。 |
+| `VIBEX_RELAY_IP_PENALTY_THRESHOLD` | 未设置（关闭） | 触发递进式 IP 惩罚封禁的窗口内违规次数阈值。 |
+| `VIBEX_RELAY_IP_PENALTY_WINDOW_MS` | `300000` | IP 惩罚计数滑动窗口（毫秒）。 |
+| `VIBEX_RELAY_IP_BAN_BASE_MS` | `600000` | IP 首次触发惩罚的基础封禁时长（毫秒），重复触发时指数退避。 |
+| `VIBEX_RELAY_IP_BAN_MAX_MS` | `86400000` | IP 惩罚封禁时长上限（毫秒）。 |
 | `VIBEX_RELAY_MAX_CONNECTIONS_PER_IP` | `32` | 单个客户端 IP 的最大并发连接数。 |
 | `VIBEX_RELAY_MAX_CONNECTION_ATTEMPTS_PER_IP_PER_WINDOW` | `120` | 单个客户端 IP 在 IP 限流窗口内的最大连接尝试次数。 |
 | `VIBEX_RELAY_MAX_ROOM_CREATES_PER_IP_PER_WINDOW` | `20` | 单个客户端 IP 在 IP 限流窗口内的最大建房次数。 |

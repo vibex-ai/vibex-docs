@@ -98,6 +98,8 @@ Linux 用 cargo-packager 打包，PDFium 运行时只在 **linux-x86_64** 上随
 - 校验 `vibex-update.json` 的 Ed25519 签名，并对产物做 SHA-256 校验，URL 白名单限定在 releases 下载路径。
 - 启动 30 秒后首次检查，之后 RC / 预览每 2 小时、Stable 每 6 小时检查一次，带抖动与退避。
 - AppImage 走原地自我替换（带 `.vibex-backup` 与 `pending-install.json` 崩溃恢复）；deb、rpm、macOS app 和 NSIS 拉起系统安装器并要求重启。
+- 在 macOS 上通过 `sysctl.proc_translated` 检测 Apple Silicon 上运行在 Rosetta 2 下的 `x86_64` 构建，自动选择原生 `arm64` 更新包。
+- 在 Linux 上识别 AUR（`pacman`）、Nix 与 Flatpak 等外部包管理器托管的安装，将升级委托给对应包管理器，并在重启时自动对账外部替换后的磁盘二进制版本。
 - 发布流水线会把标记提交里的 `docs/operations/release-notes-v<version>.md` 暂存为 `vibex-release-notes.md`，文件缺失或没有 `## English` 段落时直接让发布失败；桌面端在限定大小和更短超时下从已验证的标签获取它，并按界面语言选择段落，依次回退到通用中文和英文。
 
 只有编译进公钥的构建才会自动检查。移动端独立通过 GitHub Releases API 在启动和回前台时检查新版本（每 6 小时一次）：Android 可在应用内直接下载并移交系统安装器，iOS 则打开 Releases 页面供重签名安装。
@@ -110,7 +112,7 @@ Linux 用 cargo-packager 打包，PDFium 运行时只在 **linux-x86_64** 上随
 
 TUI 作为桌面包的第二个二进制发布：Linux `/usr/bin/vibex` 加同目录的 `vibex-tui` 启动器、macOS 在 `Vibex.app/Contents/MacOS/vibex`、Windows `vibex.exe`；容器里用 `vibex-server tui`。它是同一套运行时协议的客户端，不链接桌面 UI，也不打开数据库；home 空闲时它也能在自己的进程里托管运行时。
 
-SSH / WSL 远程运行时由桌面端配置：通过 SSH 上传并安装 `vibex-server`，打开回环隧道，取得一次性配对码并配对。发布产物必须来自签名清单；远端会再次校验 SHA-256。完整契约见 `docs/remote/ssh-runtime.md` 和 `.trellis/spec/backend/ssh-remote-runtime.md`。
+SSH / WSL 远程运行时由桌面端配置：通过 SSH 上传并安装 `vibex-server`，打开回环隧道，取得一次性配对码并配对。发布产物必须来自签名清单；远端会再次校验 SHA-256。调试或未签名的预览构建可通过 `VIBEX_DEV_SERVER_ARTIFACT`（单个归档或按目标架构组织的目录）与 `VIBEX_DEV_SERVER_VERSION` 覆盖本地开发产物。完整契约见 `docs/remote/ssh-runtime.md` 和 `.trellis/spec/backend/ssh-remote-runtime.md`。
 
 ## 自托管部署
 

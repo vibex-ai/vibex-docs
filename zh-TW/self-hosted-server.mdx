@@ -44,7 +44,7 @@ docker exec vibex-server vibex-server pairing-code --json
 ## 命令
 
 ```text
-Usage: vibex-server [serve|status|stop|pairing-code|revoke|config-check|tui]
+Usage: vibex-server [serve|status|stop|pairing-code|revoke|im|operator|config-check|tui]
 
   --agent-delegation-mcp                Agent 委派 MCP stdio sidecar
   --browser-mcp                         內嵌瀏覽器 MCP stdio sidecar
@@ -59,6 +59,8 @@ Usage: vibex-server [serve|status|stop|pairing-code|revoke|config-check|tui]
   revoke DEVICE_ID [--reason TEXT]      撤銷已配對裝置
   im list|pair|revoke|bindings|unbind|test|enable|disable
                                         管理 IM 頻道：列出、配對、撤銷身分、綁定、測試和啟停
+  operator enable|disable|status|endpoint|token|policy|audit|call|mcp-stdio
+                                        管理外部控制（Operator Access）端點、權杖、策略、稽核與呼叫
   config-check                          校驗 VIBEX_* 部署配置
   tui [--local]                         執行終端客戶端；附著到正在執行的守護行程，
                                         或用 --local 在本行程內託管執行階段
@@ -86,6 +88,18 @@ vibex-server im enable --channel "Team bot"
 ```
 
 Bot token 寫在 `<home>/im-secrets.json`，因此要把 home 掛成持久卷。頻道、配對、綁定與訊息保留策略、診斷邊界見 [IM 頻道](/zh-TW/im-channels)。
+
+## 外部控制（Operator Access）
+
+`vibex-server` 也內建了預設關閉的**外部控制**入口（預設監聽 `127.0.0.1:8766`），用於讓 CI 指令碼、CLI 或外部 MCP 客戶端以權杖與策略邊界操作無頭執行階段：
+
+```bash
+vibex-server operator enable
+vibex-server operator token create --name "ci-bot" --preset operator
+vibex-server operator status --json
+```
+
+如需經反向代理（例如 Caddy）對外發佈，請保持其僅監聽迴環位址並在設定中啟用 `public_mode` 與精確的 `allowed_hosts` / `allowed_origins`（也可用 `VIBEX_OPERATOR_*` 環境變數覆寫）。完整的工具面、權限作用域、策略規則與客戶端接入片段見[外部控制（Operator Access）](/zh-TW/external-control)。
 
 ## 部署形態
 ### 只監聽本機（預設）

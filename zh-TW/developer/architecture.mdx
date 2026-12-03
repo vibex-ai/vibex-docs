@@ -18,6 +18,7 @@ flowchart LR
   D --> B[Browser and computer use]
   D --> G[Shared Providers, route groups, gateway]
   D --> P[Provider profiles and credentials]
+  D --> O[Operator Access HTTP / SSE / MCP]
   D --> R[RemoteGateway v2]
   R -->|Direct / Tailnet / Local network| M[Native clients]
   R -->|encrypted frames| X[Self-hosted Relay]
@@ -29,7 +30,7 @@ flowchart LR
   M --- DKT[apps/desktop in<br/>remote-client mode]
 ```
 
-關鍵點是**同一個 `DesktopRuntime` 核心有兩種前端**：`apps/desktop` 給它加一個 GPUI 視窗，`apps/server` 給它加一套守護程序生命週期。兩者暴露完全相同的 Remote v2 閘道器。
+關鍵點是**同一個 `DesktopRuntime` 核心有兩種前端**：`apps/desktop` 給它加一個 GPUI 視窗，`apps/server` 給它加一套守護程序生命週期。兩者暴露完全相同的 Remote v2 閘道器，以及可選的**外部控制（Operator Access）**入口。
 
 ## 主要 crate 與 app
 
@@ -48,6 +49,7 @@ flowchart LR
 | `crates/fs` / `crates/git` / `crates/terminal` / `crates/content` | 檔案、Git、PTY 與內容預覽服務。 |
 | `crates/browser` / `crates/computer` | 內嵌瀏覽器與電腦操作：執行階段持有程序、權限、審計和工具面。 |
 | `crates/im-channel` | IM 頻道橋接（Telegram 等）：將外部聊天訊息、核准與串流回覆接入同一權威執行階段。 |
+| `crates/operator` | 外部控制（Operator Access）HTTP / SSE / Streamable HTTP MCP 服務端、權杖鑑權、策略引擎與 stdio 橋接。 |
 | `crates/model-gateway` / `crates/model-catalog` | 本地模型閘道器、路由策略、協議轉換與模型目錄。 |
 | `crates/remote` / `crates/relay` | Remote v2 閘道器與 Relay 契約（含 E2EE 訊框壓縮與流量配額型別）。 |
 | `crates/config-switch` | 配置匯入匯出、原生配置改寫與金鑰儲存。 |
@@ -59,7 +61,7 @@ flowchart LR
 | `apps/server` | 無頭權威執行階段 `vibex-server`。 |
 | `apps/mobile` | 基於 Native Shell（`nsh`）的行動端應用與 Android（Kotlin）/ iOS（Swift）原生宿主殼：iOS 掛載 UIKit，Android 掛載原生 View（舊版 GPUI 行動端已移除）。 |
 | `apps/tui`（crate `vibex-client`，產物 `vibex`） | 字元網格客戶端：home / 通道解析、`connect`、`status`、`computer` 子命令，並渲染同一套執行階段投影。 |
-| `apps/relay-server` | 轉發不透明加密 WebSocket 訊框的零知識中繼服務，支援單 IP 准入與可選累計流量配額。 |
+| `apps/relay-server` | 轉發不透明加密 WebSocket 訊框的零知識中繼服務，支援單 IP 准入、反濫用權杖桶、遞進式 IP 懲罰與可選累計流量配額。 |
 
 SSH / WSL 遠端執行階段由 `apps/desktop/src/ssh_connection` 配置和管理：桌面端通過 SSH 安裝 `vibex-server`、打開回環隧道並配對，然後把它當作 Remote v2 執行階段使用。詳見 [SSH Remote Runtime](https://github.com/vibex-ai/vibex/blob/main/docs/remote/ssh-runtime.md)。
 

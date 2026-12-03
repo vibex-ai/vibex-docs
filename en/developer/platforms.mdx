@@ -98,6 +98,8 @@ Linux packages with cargo-packager, and the PDFium runtime ships with the packag
 - It verifies the Ed25519 signature of `vibex-update.json` and the SHA-256 of the artifact, with a URL allowlist limited to release download paths.
 - It checks 30 seconds after launch, then every 2 hours on RC / Preview and every 6 hours on Stable, with jitter and backoff.
 - AppImage replaces itself in place (with `.vibex-backup` and `pending-install.json` crash recovery); deb, rpm, the macOS app, and NSIS launch the system installer and require a restart.
+- On macOS, it checks `sysctl.proc_translated` to detect `x86_64` builds running under Rosetta 2 on Apple Silicon and selects native `arm64` update packages.
+- On Linux, it recognizes installs managed by external package managers (AUR/`pacman`, Nix, and Flatpak), delegates upgrades to the managing package manager, and reconciles externally replaced on-disk binaries on restart.
 - The release pipeline stages `docs/operations/release-notes-v<version>.md` from the tagged commit as `vibex-release-notes.md`, and fails the release when the file is missing or carries no `## English` section. The desktop fetches it from the verified tag under a bounded size and a shorter timeout, and selects the section by interface language with a fallback to generic Chinese and then English.
 
 Only builds with the public key compiled in check for updates automatically. Mobile checks for new versions independently through the GitHub Releases API on launch and foreground resume (every 6 hours): Android downloads and hands the APK directly to the system installer in-app, while iOS opens the Releases page for re-signing.
@@ -110,7 +112,7 @@ Mobile must handle backgrounding, network switches, disconnects, and reconnects.
 
 The TUI ships as a second binary in the desktop package: `/usr/bin/vibex` plus its `vibex-tui` launcher on Linux, `Vibex.app/Contents/MacOS/vibex` on macOS, `vibex.exe` on Windows, and `vibex-server tui` in containers. It is a client of the same runtime protocol; it does not link the desktop UI or open the database, and it hosts the runtime in-process when the home is free.
 
-SSH / WSL remote runtimes are provisioned by the desktop: upload and install `vibex-server` over SSH, open a loopback tunnel, fetch a one-time pairing code, and pair. Artifacts must come from a signed manifest, and the host re-checks SHA-256. See `docs/remote/ssh-runtime.md` and `.trellis/spec/backend/ssh-remote-runtime.md`.
+SSH / WSL remote runtimes are provisioned by the desktop: upload and install `vibex-server` over SSH, open a loopback tunnel, fetch a one-time pairing code, and pair. Artifacts must come from a signed manifest, and the host re-checks SHA-256. Debug and unsigned preview builds can override local development artifacts via `VIBEX_DEV_SERVER_ARTIFACT` (a single tarball or a per-target directory) and `VIBEX_DEV_SERVER_VERSION`. See `docs/remote/ssh-runtime.md` and `.trellis/spec/backend/ssh-remote-runtime.md`.
 
 ## Self-hosted deployment
 

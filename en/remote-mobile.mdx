@@ -241,7 +241,7 @@ Mobile uses a left–center–right three-page swipe layout—**Drawer** ↔ **M
 
 | Capability | Notes |
 | --- | --- |
-| Drawer and organization | Follows the authoritative runtime's project and workspace order, with nested folders, session groups, pins, unread badges, search, jump to current session, and batch archive, delete, and group actions. |
+| Drawer and organization | Follows the authoritative runtime's project and workspace order, with nested folders, session groups, pins, unread badges, sidebar session filtering (Running, Waiting for you, Unread, Failed, Pinned) and sorting (Creation time, Last updated, Title, Manual order), search, jump to current session, and batch archive, delete, and group actions. |
 | Sessions and conversation | Native streaming Markdown rendering, turn grouping, upward history paging, in-session find, rename, archive, delete, new temporary or worktree sessions, and the delegated **Team** sheet (**Accept** / **Interrupt** / **Cancel** subtasks). |
 | Composer and attachments | Supports `/` commands, `@` mentions, `$` skills, camera capture and file/image attachments (with previews), message queue (reordering and scheduled sends), recalling previous messages, replacing the last user message, resuming paused turns, and per-session auto-continue toggle. |
 | Native terminal sessions | Agent sessions running in **Native terminal** mode render a native PTY directly in the main mobile session view with one-tap restart on exit, without occupying user terminal tabs in the right workbench. |
@@ -300,7 +300,7 @@ The Relay is pure forwarding: it does not store sessions, files, or provider pro
 
 ### Disconnects and reconnects
 
-After a network change, screen lock, or app resume, clients re-authenticate and catch up on missing history: they show authoritative session and timeline state first, then resume live updates.
+After a network handoff (such as switching between Wi-Fi and cellular or changing proxies), screen lock, or app resume, clients wake the reconnect loop immediately, take over any stale slot with a fresh ephemeral peer identity, re-authenticate, and catch up on missing history—showing authoritative session and timeline state first, then resuming live updates. The Relay server also sends WebSocket Ping probes to capable clients to evict half-open sockets promptly.
 
 | State | What to do |
 | --- | --- |

@@ -44,7 +44,7 @@ docker exec vibex-server vibex-server pairing-code --json
 ## Commands
 
 ```text
-Usage: vibex-server [serve|status|stop|pairing-code|revoke|config-check|tui]
+Usage: vibex-server [serve|status|stop|pairing-code|revoke|im|operator|config-check|tui]
 
   --agent-delegation-mcp                Agent delegation MCP stdio sidecar
   --browser-mcp                         embedded browser MCP stdio sidecar
@@ -60,6 +60,9 @@ Usage: vibex-server [serve|status|stop|pairing-code|revoke|config-check|tui]
   im list|pair|revoke|bindings|unbind|test|enable|disable
                                         administer IM channels: list, pair, revoke
                                         an identity, read bindings, test, enable
+  operator enable|disable|status|endpoint|token|policy|audit|call|mcp-stdio
+                                        manage External control (Operator Access): endpoint,
+                                        tokens, policy, audit log, tool calls, and stdio bridge
   config-check                          validate VIBEX_* deployment settings
   tui [--local]                         run the terminal client; attaches to a running
                                         daemon, or hosts the runtime with --local
@@ -87,6 +90,18 @@ vibex-server im enable --channel "Team bot"
 ```
 
 Bot tokens live in `<home>/im-secrets.json`, so mount the home as a persistent volume. For channels, pairing, bindings, message retention and the diagnostics boundary, see [IM channels](/en/im-channels).
+
+## External control (Operator Access)
+
+`vibex-server` also ships an opt-in **External control** surface (disabled by default; listens on `127.0.0.1:8766` when enabled) so CI scripts, CLIs, and external MCP clients can operate the headless runtime within token and policy bounds:
+
+```bash
+vibex-server operator enable
+vibex-server operator token create --name "ci-bot" --preset operator
+vibex-server operator status --json
+```
+
+When exposing it behind a reverse proxy such as Caddy, keep the listener on loopback and enable `public_mode` together with exact `allowed_hosts` and `allowed_origins` (or override them via `VIBEX_OPERATOR_*` environment variables). See [External control (Operator Access)](/en/external-control) for the full tool surface, scopes, policies, and client snippets.
 
 ## Deployment shapes
 

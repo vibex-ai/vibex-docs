@@ -1,0 +1,166 @@
+---
+title: "External control"
+description: "Drive a running Vibex runtime safely from external Agents, orchestrators, CI pipelines, and MCP clients via native Operator Access."
+---
+
+**External control (Operator Access)** lets external Agents (such as Claude Desktop or custom orchestrators), automation scripts, CI pipelines, and MCP clients safely operate a running Vibex runtime (`vibex-desktop` or `vibex-server`) with scoped permissions and full auditing — enabling AI to control AI.
+
+External control runs directly inside the authoritative `DesktopRuntime` and is **disabled by default**. When enabled, it listens only on loopback (`127.0.0.1:8766`) unless you explicitly configure public/tailnet guards. It never creates a second state authority and always enforces workspace, Agent, and approval boundaries.
+
+## Quick start (desktop)
+
+Open **Settings → External control** on desktop and follow the 3-step quick start at the top of the page:
+
+1. **Enable & save listener** — turn on **Enable external control** in **Listener & security**, verify the listen host (`127.0.0.1` by default) and port (`8766`), and click **Save configuration**. Changes apply immediately after saving.
+2. **Issue a scoped token** — enter a **Display name** (for example `Claude Desktop` or `CI Bot`), choose a role preset (`observer`, `operator`, `approver`, or `admin`) or customize the **Detailed permission matrix**, optionally add a **Workspace allowlist**, **Agent allowlist**, TTL, and rate limit, and issue the token.
+3. **Connect your client** — in **Quick start & connection snippets**, switch between **MCP (Streamable HTTP)**, **HTTP API (curl)**, and **MCP (stdio CLI)** and click **Copy snippet**.
+
+<Note>
+  Active issued or rotated tokens remain viewable on demand (`vibex-server operator token reveal` or in **Settings → External control**) so you can copy connection snippets later without regenerating. Rotating (once the grace window expires) or revoking clears the superseded secret.
+</Note>
+
+## Security model
+
+| Control | Behavior |
+| --- | --- |
+| **Disabled and loopback by default** | Defaults to `enabled: false`, `127.0.0.1:8766`, and `publicMode: false`; you must opt in explicitly. |
+| **Non-loopback guard** | Binding to a non-loopback address (such as `0.0.0.0`) is refused unless **both** **Allow non-loopback bind (public / tailnet mode)** (`VIBEX_OPERATOR_PUBLIC_MODE=true`) and a non-empty **Allowed Host headers** list (`VIBEX_OPERATOR_ALLOWED_HOSTS`) are set. |
+| **Host and Origin validation** | Validates HTTP `Host` headers against `allowedHosts`. Any request carrying a browser `Origin` header is rejected unless explicitly listed in **Allowed browser Origins** (`VIBEX_OPERATOR_ALLOWED_ORIGINS`). |
+| **No query-parameter tokens** | Passing bearer tokens in `?token=`, `?access_token=`, or `?api_key=` fails with `400 operator_query_token_forbidden`; always send `Authorization: Bearer <secret>`. |
+| **Rotation overlap and instant revocation** | Tokens are verified against SHA-256 digests. Rotating a token keeps the previous token valid for a configurable grace window (`overlapSeconds`, default `300s`). Revoking a principal immediately rejects new calls and closes active SSE streams; revoked principals can be deleted while keeping historical audit records. |
+| **Least privilege and allowlists** | Every tool checks its required `OperatorScope`, canonicalized **Workspace allowlist**, and **Agent allowlist**. Lists, event polling, and SSE streams filter results to allowed workspaces and Agents only. |
+| **Rate limiting without approval starvation** | Sliding-window per-principal rate limits apply to regular tools; approval tools (`vibex_list_pending_approvals`, `vibex_resolve_permission`, `vibex_resolve_elicitation`) are exempt so approval recovery is never starved. |
+| **Provenance and durable audit** | Operator messages carry `OperatorInput` provenance, operator approval responses carry `Operator` attribution, and every invocation records an `OperatorAuditRecord` in `vibex.db` with outcome, error code, duration, and redacted summary. |
+
+<Warning>
+  Never paste access tokens into public repositories, screenshots, or diagnostic reports. If a token may be exposed, revoke its principal immediately in **Settings → External control** or via CLI.
+</Warning>
+
+## Scopes and presets
+
+External control defines **27 fine-grained scopes** and **4 built-in role presets**:
+
+| Preset | Included scopes | Default external approval policy |
+| --- | --- | --- |
+| `observer` | `sessions.read`, `team.read`, `approvals.read`, `usage.read`, `events.read` | `escalate` |
+| `operator` | `observer` + `sessions.write`, `sessions.manage`, `sessions.prompt`, `sessions.interrupt`, `runtime.select`, `delegation.manage` | `escalate` |
+| `approver` | `operator` + `approvals.resolve` | `allow` |
+| `admin` | `approver` + `workbench.read`, `scheduled.manage`, `automation.manage` | `allow` |
+
+High-risk and administrative scopes are **excluded** from all default presets and must be granted explicitly in the **Detailed permission matrix** or via `--scope`:
+
+- `files.write`, `sessions.delete`, `git.write`
+- `providers.manage`, `agents.manage`, `projects.manage`, `resources.manage`
+- `terminals.manage`, `im.manage`, `remote.manage`, `system.manage`
+- `operator.admin` (manage External control principals, tokens, approval policies, audit log, and listener config)
+
+Each principal can also carry ordered **approval policy rules** matching workspaces, Agents, and permission risk categories (`allow` / `escalate` / `deny`), plus controls for `AlwaysAllowForSession` grants and elicitation decisions.
+
+## Unified tool surface (151 tools)
+
+All **151 tools** share identical names, JSON schemas, argument validation, policy checks, and audit records across HTTP JSON, Streamable HTTP MCP, and MCP stdio:
+
+| Domain | Capabilities and key tools |
+| --- | --- |
+| **Sessions, queue, and scheduled messages** | List/read sessions, timeline and attachment reads (`vibex_fetch_timeline`, `vibex_read_timeline_attachment`), create/fork/rename/archive/delete, send messages (with explicit `queue` / `steer` delivery mode, disposition receipt, and optional `waitMs`), pre-send message queue inspection/control (`vibex_list_message_queue`, `vibex_manage_message_queue`), session scheduled messages (`vibex_list_scheduled_messages`, `vibex_create_scheduled_message`, `vibex_manage_scheduled_message`), and sidebar folders/pinning. |
+| **Runtime, events, and usage** | List and switch session runtimes (`vibex_list_runtime_options`, `vibex_set_runtime`), cursor-based event polling (`vibex_poll_events`), and usage queries (`vibex_get_usage`). |
+| **Team, delegation, goal, and approvals** | Sub-agent delegation, team snapshots and session trees, task/goal controls, pending approvals (`vibex_list_pending_approvals`), and permission/elicitation resolution (`vibex_resolve_permission`, `vibex_resolve_elicitation`). |
+| **Workspaces, files, and Git** | List workspaces, read/write/search files, create/rename/delete paths, and full Git read/write (`status`, `diff`, `log`, `commit_detail`, `blame`, `list_branches`, `stage`, `unstage`, `discard`, `commit`, `branch_create`, `branch_checkout`, `remote_action`, `merge`, `rebase`, `stash`). |
+| **Worktrees and projects** | List/snapshot/create/manage worktrees (`vibex_manage_worktree`) and open/delete projects. |
+| **Providers and model routing** | CRUD for shared Providers, secrets, connection tests, model fetching, provider profiles, and model route groups/bindings. |
+| **Agents and auth** | List Agents, add/delete custom ACP Agents, update configs, manage installs, inspect/trigger native auth, and query subscription quotas (`vibex_get_agent_quotas`). |
+| **MCP, Skills, and Prompts** | List resources and create, update, validate, or import MCP servers, Skills, and Prompts. |
+| **Terminal sessions** | List terminals, read output, create, send input, resize, restart, and close. |
+| **IM channels and mobile pairing** | CRUD/test/pairing for IM channels, remote pairing status/control, and paired device listing/revocation. |
+| **Remote instances and cloning** | Manage remote instances, SSH/WSL connections, cross-instance session cloning, and chunked clone artifact transfers. |
+| **Automations and scheduled tasks** | List, create, update, pause/resume/archive, run, cancel, and inspect runs for automation graphs and scheduled tasks. |
+| **System and operator admin** | App update management, behavior preferences, redacted diagnostics export, and `operator.admin` principal/token/config/audit management. |
+
+<Note>
+  Over MCP `tools/call`, calling `vibex_read_timeline_attachment` on a non-truncated image returns a native MCP `image` content block alongside metadata. `vibex_fetch_timeline` also accepts `inlineAttachments: true` within bounded per-item and per-page caps.
+</Note>
+
+## Three transport surfaces
+
+### 1. HTTP JSON API
+
+- `GET /operator/v1/health` — unauthenticated health probe.
+- `GET /operator/v1/tools` (alias `/api/operator/v1/tools`) — list permitted tool descriptors and JSON schemas for the bearer principal.
+- `POST /operator/v1/tools/{tool}` (alias `/api/operator/v1/tools/{tool}`) — invoke a tool with `Authorization: Bearer <secret>`. Mutating calls support payload-fingerprinted `idempotencyKey` (reusing a key with different arguments returns `409 operator_idempotency_payload_conflict`).
+- `GET /operator/v1/sessions/{sessionId}/timeline/{sequence}/attachments/{attachmentIndex}` — download raw attachment bytes with `Content-Type`, `X-Vibex-Audit-Id`, and truncation headers.
+
+All tool responses use the same envelope:
+
+```json
+{
+  "ok": true,
+  "result": { "...": "..." },
+  "auditId": "opaudit_..."
+}
+```
+
+### 2. Streamable HTTP MCP
+
+- `POST /operator/mcp` (alias `/mcp`) — JSON-RPC 2.0 (`initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call`), returning `Mcp-Session-Id`.
+- `GET /operator/mcp` (alias `/mcp`) — SSE stream pushing `notifications/vibex/event` envelopes filtered by workspace/agent allowlists and terminated immediately upon revocation.
+- `DELETE /operator/mcp` (alias `/mcp`) — terminate the MCP session.
+
+### 3. MCP stdio
+
+```bash
+VIBEX_OPERATOR_TOKEN="<secret>" vibex-server operator mcp-stdio
+```
+
+When a running `vibex-desktop` or `vibex-server serve` owns `<VIBEX_HOME>`, `mcp-stdio` reads `<VIBEX_HOME>/operator-endpoint.json` and bridges transparently over HTTP. When no daemon holds the home lock, it starts an embedded headless runtime for the lifetime of the stdio session.
+
+## CLI reference (`vibex-server operator`)
+
+Administrative commands read and write `<VIBEX_HOME>/vibex.db` directly without conflicting with a running daemon lock; a live runtime picks up config and revocation changes automatically:
+
+```bash
+# Enable / disable listener
+vibex-server operator enable --host 127.0.0.1 --port 8766
+vibex-server operator disable
+vibex-server operator status --json
+vibex-server operator endpoint
+
+# Token lifecycle
+vibex-server operator token create \
+  --name "CI Bot" \
+  --preset approver \
+  --ttl-days 30 \
+  --workspace /srv/repos/app \
+  --agent codex \
+  --rate-limit 120
+vibex-server operator token list --json
+vibex-server operator token reveal <principal_id>
+vibex-server operator token rotate <principal_id> --overlap-seconds 300
+vibex-server operator token revoke <principal_id>
+vibex-server operator token delete <principal_id>
+
+# Approval policy & webhooks
+vibex-server operator policy set <principal_id> --file policy.json
+vibex-server operator policy set <principal_id> \
+  --webhook-url https://hooks.example.com/vibex \
+  --webhook-secret "whsec_..."
+
+# Audit log & direct tool call
+vibex-server operator audit --limit 50 --json
+vibex-server operator audit tail --interval-ms 1000
+vibex-server operator call vibex_list_sessions --token "$VIBEX_OPERATOR_TOKEN" --args '{}'
+```
+
+## Events and webhooks
+
+- **Cursor polling**: call `vibex_poll_events` with `afterSeq`, `limit`, and optional `ackSeq` to consume `session_created`, `session_state_changed`, `turn_completed`, `turn_failed`, `permission_requested`, `elicitation_requested`, `delegation_completed`, `goal_blocked`, `team_task_changed`, and `message_queue_changed` events.
+- **Webhooks**: principals with `webhookUrl` receive event JSON `POST` deliveries with retries and a failure circuit breaker. When `webhookSecret` is set, deliveries carry `X-Vibex-Signature: sha256=<hex>` computed with HMAC-SHA256 over the raw body.
+
+## Self-hosted server and reverse proxy
+
+In `deploy/server/docker-compose.yml`, External control defaults to `VIBEX_OPERATOR_ENABLED=false`. To expose it behind Caddy over HTTPS:
+
+1. Set `VIBEX_OPERATOR_ENABLED=true`, keep `VIBEX_OPERATOR_HOST=127.0.0.1`, and set `VIBEX_OPERATOR_ALLOWED_HOSTS=<your-public-host>`.
+2. Uncomment the `@operator` reverse-proxy stanza in `deploy/server/Caddyfile` (keeping `flush_interval -1` for SSE).
+3. Validate with `vibex-server config-check` and issue scoped tokens with `vibex-server operator token create`.
+
+See [Environment variables](/en/reference/environment-variables#external-control-operator-access) for all variables and [Error codes](/en/reference/error-codes#external-control-operator-access) for operator error codes.

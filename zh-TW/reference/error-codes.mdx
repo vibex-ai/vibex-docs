@@ -40,6 +40,7 @@ Vibex 的失敗以**結構化錯誤碼**返回，介面會顯示為 `錯誤碼: 
 | --- | --- | --- |
 | `remote_agent_workspace_root_missing` | 會話請求的工作區目錄在權威端不存在。 | 確認目錄已掛載且位於 `VIBEX_WORKSPACE_ROOTS` 內。 |
 | `remote_agent_workspace_mode_mismatch` | 請求的工作區模式與權威端記錄不一致。 | 在權威端重新選擇工作區。 |
+| `pty_spawn_failed` | 無法啟動原生終端或 Agent CLI 行程（錯誤訊息包含命令名稱與作業系統原因）。 | 檢查對應 CLI 或 shell 是否已安裝並在 `PATH` 中，以及工作目錄與可執行權限。 |
 
 ## 檔案與內容
 
@@ -118,6 +119,23 @@ Vibex 的失敗以**結構化錯誤碼**返回，介面會顯示為 `錯誤碼: 
 | `model_gateway_cooldown_invalid` | 冷卻時間不在 1 毫秒到 1 天之間。 | 調整冷卻設定。 |
 | `model_gateway_token_limit_invalid` | Token 上限無效。 | 輸入正整數或留空。 |
 | `reasoning_effort_unavailable` | 所選思考檔位不被模型支援。 | 換檔位或留空。 |
+
+## 外部控制（Operator Access）
+
+| 錯誤碼 | 含義 | 處理 |
+| --- | --- | --- |
+| `operator_token_missing` / `operator_token_invalid` | 請求缺少 Bearer 權杖或權杖無效。 | 確認在 `Authorization: Bearer <token>` 標頭中攜帶了有效權杖。 |
+| `operator_token_expired` / `operator_token_revoked` | 權杖已過期或已被撤銷。 | 在 **設定 → 外部控制** 或 `vibex-server operator token` 重新簽發權杖。 |
+| `operator_scope_denied` | 權杖缺少該工具所需的細粒度 scope。 | 為主體補充對應 scope 或換用合適權限的權杖。 |
+| `operator_workspace_denied` / `operator_agent_denied` | 目標工作區或 Agent 不在權杖允許的白名單內。 | 在權杖策略中調整工作區或 Agent 白名單。 |
+| `operator_approval_escalated` / `operator_approval_policy_denied` | 核准操作被策略升級為人工處理或直接拒絕。 | 由本機使用者在 Vibex UI 中確認，或調整外部控制核准策略。 |
+| `operator_elicitation_escalated` / `operator_elicitation_policy_denied` | 詢問表單操作被策略升級為人工處理或直接拒絕。 | 由本機使用者在 Vibex UI 中填寫，或調整外部控制詢問策略。 |
+| `operator_rate_limited` | 超過了該主體或監聽器的請求速率限制。 | 降低呼叫頻率或按需調高限流設定。 |
+| `operator_public_mode_required` / `operator_allowed_hosts_required` | 繫結非迴環位址時未啟用公網模式或未填寫 `allowed_hosts`。 | 保持 `127.0.0.1` 迴環繫結，或同時啟用 `public_mode` 並設定精確網域。 |
+| `operator_host_forbidden` / `operator_origin_forbidden` | 請求的 `Host` 或瀏覽器 `Origin` 不在允許清單中。 | 對齊 `allowed_hosts` / `allowed_origins` 與實際存取網域。 |
+| `operator_query_token_forbidden` | 嘗試透過 URL 查詢參數傳遞權杖（被禁止）。 | 改用 `Authorization: Bearer` 請求標頭傳遞權杖。 |
+| `operator_idempotency_payload_conflict` | 重複使用了既有的 `idempotency_key` 但請求參數不一致。 | 重試同一操作時保持參數一致，或為新操作產生新的冪等鍵。 |
+| `operator_tool_unknown` | 呼叫了不存在的工具名稱。 | 透過 `tools/list` 或 `vibex-server operator` 檢查可用工具清單。 |
 
 ## 狀態值
 

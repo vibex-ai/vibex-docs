@@ -37,7 +37,7 @@ On NixOS / Nix, use the official `flake.nix` at the repository root (for example
 
 <Warning>
   **macOS and Windows packages are not notarized and carry no Developer ID signature.**
-  - The macOS bundle is **ad-hoc signed**, so Gatekeeper no longer reports it as damaged; the first launch still says the developer cannot be verified: Control-click the app in **Finder**, choose **Open**, and confirm, or run `xattr -d com.apple.quarantine /Applications/Vibex*.app` if it is still blocked.
+  - The macOS bundle is **ad-hoc signed**, so Gatekeeper no longer reports it as damaged; after moving `Vibex.app` to `/Applications`, if macOS reports that Apple cannot check Vibex for malicious software, run `xattr -dr com.apple.quarantine /Applications/Vibex.app` once (or allow it in **System Settings → Privacy & Security → Open Anyway**).
   - Windows shows a SmartScreen prompt: choose **More info** → **Run anyway**.
 
   An ad-hoc signature only shows the bundle was not modified after assembly; it does not prove who built it. Each artifact has a `.sha256` sidecar, and `SHA256SUMS` lists every digest.
@@ -63,7 +63,9 @@ The desktop has signed automatic updates, **on by default**. In **Settings → G
 - The manifest is verified with Ed25519 and each artifact with SHA-256; a failed check never installs.
 - With automatic updates on, a discovered release downloads automatically; install it in-app or when you quit.
 - With **Automatic updates** off, a discovered release waits for your confirmation. With **Update prompts** off, the title-bar button and panel are hidden, but background checks still run.
-- Installation depends on the package: **AppImage replaces itself in place**; `.deb`, `.rpm`, macOS `.app`, and NSIS launch the system installer and need a restart. An AUR install upgrades with `paru -Syu vibex-bin` or `yay -Syu vibex-bin`.
+- Installation depends on the package: **AppImage replaces itself in place**; `.deb`, `.rpm`, macOS `.app`, and NSIS launch the system installer and need a restart.
+- **Linux external package managers**: Vibex automatically recognizes Arch/AUR (`pacman`), Nix, and Flatpak installs as externally managed instead of attempting to download standalone installers over them — upgrade through your package manager as usual (for example `paru -Syu vibex-bin` or updating the Nix flake). When an external package manager (`pacman`, `apt`, `dnf`, etc.) replaces the running binary on disk, Vibex transitions cleanly to restart-required state and prunes stale update downloads on startup.
+- **Apple Silicon Rosetta 2 detection**: if you previously installed an Intel (`x86_64`) package on an Apple Silicon Mac, both in-app auto-update and managed runtime installers detect `sysctl.proc_translated` and automatically target native `macos-arm64` / `darwin-aarch64` packages.
 
 Only same-channel versions are accepted: an RC build sees only `-rc.*`. If automatic updates are unavailable, install a newer package over the old one.
 

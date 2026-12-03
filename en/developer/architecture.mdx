@@ -18,6 +18,7 @@ flowchart LR
   D --> B[Browser and computer use]
   D --> G[Shared Providers, route groups, gateway]
   D --> P[Provider profiles and credentials]
+  D --> O[Operator Access HTTP / SSE / MCP]
   D --> R[RemoteGateway v2]
   R -->|Direct / Tailnet / Local network| M[Native clients]
   R -->|encrypted frames| X[Self-hosted Relay]
@@ -29,7 +30,7 @@ flowchart LR
   M --- DKT[apps/desktop in<br/>remote-client mode]
 ```
 
-The key point is that **one `DesktopRuntime` core has two frontends**: `apps/desktop` gives it a GPUI window, and `apps/server` gives it a daemon lifecycle. Both expose exactly the same Remote v2 gateway.
+The key point is that **one `DesktopRuntime` core has two frontends**: `apps/desktop` gives it a GPUI window, and `apps/server` gives it a daemon lifecycle. Both expose the exact same Remote v2 gateway and the optional **External control (Operator Access)** surface.
 
 ## Main crates and apps
 
@@ -48,6 +49,7 @@ The key point is that **one `DesktopRuntime` core has two frontends**: `apps/des
 | `crates/fs` / `crates/git` / `crates/terminal` / `crates/content` | File, Git, PTY, and content preview services. |
 | `crates/browser` / `crates/computer` | Embedded browser and computer use: the runtime owns processes, permissions, audit, and the tool surface. |
 | `crates/im-channel` | IM channel bridges (Telegram, etc.): connects external chat messages, approvals, and streamed replies to the same authoritative runtime. |
+| `crates/operator` | External control (Operator Access) HTTP / SSE / Streamable HTTP MCP server, token authentication, policy engine, and stdio bridge. |
 | `crates/model-gateway` / `crates/model-catalog` | Local model gateway, routing policy, protocol translation, and model catalog. |
 | `crates/remote` / `crates/relay` | The Remote v2 gateway and Relay contracts (including E2EE frame compression and traffic quota types). |
 | `crates/config-switch` | Configuration import and export, native config rewriting, and secret storage. |
@@ -59,7 +61,7 @@ The key point is that **one `DesktopRuntime` core has two frontends**: `apps/des
 | `apps/server` | The headless authoritative runtime `vibex-server`. |
 | `apps/mobile` | Native Shell (`nsh`)-based mobile app and native Android (Kotlin) / iOS (Swift) host shells: UIKit on iOS, native Views on Android (legacy GPUI mobile removed). |
 | `apps/tui` (crate `vibex-client`, output binary `vibex`) | The character-grid client: home and channel resolution, `connect`, `status`, and `computer`, rendering the same runtime projections. |
-| `apps/relay-server` | Zero-knowledge relay service forwarding opaque encrypted WebSocket frames, with per-IP admission control and optional cumulative traffic quotas. |
+| `apps/relay-server` | Zero-knowledge relay service forwarding opaque encrypted WebSocket frames, with per-IP admission control, anti-abuse token buckets, an escalating IP penalty box, and optional cumulative traffic quotas. |
 
 SSH and WSL remote runtimes are provisioned and managed by `apps/desktop/src/ssh_connection`: the desktop installs `vibex-server` over SSH, opens a loopback tunnel, pairs, and then uses it as a Remote v2 runtime. See [SSH Remote Runtime](https://github.com/vibex-ai/vibex/blob/main/docs/remote/ssh-runtime.md).
 

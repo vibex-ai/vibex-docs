@@ -30,15 +30,16 @@ Terminal mode hands the session to the Agent's own command-line interface: the c
 | Session row, search, notifications, mobile, TUI | Yes | Yes, on the same row |
 | Credential source | Provider profile or Agent account | **Provider profile only** |
 
-Thirteen Agent CLIs are verified: Claude, Codex, OpenCode, Gemini, Pi, Grok, Cline, Copilot, Cursor, Kimi, CodeBuddy, Devin and Hermes. An Agent with no terminal mode does not show the switch at all.
+Fourteen Agent CLIs are verified: Claude, Codex, OpenCode, Gemini, Pi, Grok, Cline, Copilot, Cursor, Kimi, CodeBuddy, Devin, Hermes and Antigravity. An Agent with no terminal mode does not show the switch at all.
 
 How it behaves:
 
+- The new-session page remembers your last chosen transport (**Vibex interface** or **Native terminal**) per Agent, and falls back to Vibex interface if the selected Agent does not support native terminal mode.
 - The new-session draft is passed to the CLI as its positional prompt, and attachments follow as paths, so the Agent starts on the turn you already described.
 - The configured model rides the command line; an Agent default passes nothing rather than a guessed id.
 - Terminal mode carries a **provider profile** only. When the page has no profile to hand over, the switch's tooltip says the CLI will use its own login.
 - The session row still reports the Agent's activity, unread state and notifications, drawn from the observation facts Vibex records outside the terminal grid. When a reading is unavailable the state is unknown rather than guessed as idle.
-- A session whose process ends is closed and marked as an error; a restart re-offers the same argv, working directory and provider profile, and rebuilds the PTY from the recorded argv. On mobile, native terminal sessions also render a native PTY directly in the main session view with restart support, without occupying the user terminal tabs in the right workbench.
+- A session whose process ends is closed and marked as an error; a restart re-offers the same argv, working directory and provider profile, and rebuilds the PTY from the recorded argv. Desktop can also create native terminal sessions directly on connected **remote instances**; on mobile, native terminal sessions also render a native PTY directly in the main session view with restart support, without occupying the user terminal tabs in the right workbench.
 - MCP servers, Vibex delegation, the embedded browser and computer use reach the CLI through the launch input it actually reads, with credentials kept out of the command line. Agents with no per-process MCP input (Cursor, Gemini, Grok, Kimi Code, Devin) show both tool panels as unavailable.
 
 <Warning>
@@ -52,7 +53,7 @@ How it behaves:
 | User and Agent messages | Markdown text, images, and attachments. Attachments sit above the bubble (images as thumbnails), and the Agent's emoji reaction sits at the bubble's lower edge. |
 | Reasoning | A reasoning summary you can expand or collapse. |
 | Plan | Todo steps and their progress. |
-| Tool and process details | Tool name, argument summary, process and exit result, and a **{n} process events** count; a read of an image shows its thumbnail, and a click opens the full-window preview. |
+| Tool and process details | Tool name, argument summary, process and command description, exit result, and a **{n} process events** count; a viewed image renders as a collapsible preview card with a thumbnail, and clicking opens the full-window preview. |
 | Permission requests | Actions waiting for your approval or denial. |
 | Elicitation forms | Typed forms the Agent needs you to fill in. |
 | Delegation | Child Agent or delegated-task state and result. |
@@ -89,7 +90,7 @@ A group can only contain sessions from one worktree. Use several groups for seve
 
 The composer has two densities: a slim bar, or a full box that grows with the draft. The slim bar reads attach, input, expand, run configuration, send. The full box puts attachments on the left under the text, with run configuration and send on the right.
 
-A footer line sits under the input: the session's Agent mark and project name on the left, the message schedule, the terminal and the context-usage ring on the right. All three act on the session rather than the draft.
+A footer line sits under the input: the session's Agent mark and project name on the left, the message schedule, the terminal and the context-usage ring on the right. All three act on the session rather than the draft. Hovering the context-usage ring opens a three-tab inspector (**Session**, **Context map**, and **Account quota**; see [Usage and quotas](/en/usage)).
 
 In the run-configuration panel, tuning a thinking level, a conversation mode or a feature toggle keeps the panel open; picking a model closes it. A hand-typed `/name` executes only when the composer menu armed it; otherwise it is sent as ordinary text.
 
@@ -193,9 +194,9 @@ Use `cmd-f` for **Find in current session**.
 When you configure multiple Vibex runtime instances (for example, your local desktop alongside an SSH, WSL, or self-hosted headless runtime), you can migrate existing work directly instead of re-explaining context:
 
 - Open the sidebar menu on a **project**, **folder**, **session group**, or **single / multi-selected sessions**, and choose **Clone to Another Instance**.
-- Select the target instance and confirm the target workspace path.
+- Select the target instance and confirm the target workspace path (with automatic fallback if remote directory browsing is unavailable, and automatic creation of the target workspace when the path is not registered yet).
 - Optionally check syncing missing provider and model configurations; if the target instance lacks the required Agent runtime, the dialog warns you and guides you through repairing Agent readiness.
-- Cloning exports a bounded session bundle and imports it into the target instance, migrating native session artifacts for Claude, Codex, and OpenCode to preserve prompt caches, and falling back to ACP resume automatically when native resume is unavailable.
+- Cloning exports a session bundle and imports it into the target instance, migrating native session state across all user-visible Agents (including WAL-safe zstd-compressed Google Antigravity snapshots with workspace URI rewriting) to preserve context and prompt caches; larger native artifacts use chunked Relay transfer, and cloning falls back to ACP resume automatically when native resume is unavailable.
 
 ## Import local history
 

@@ -1,0 +1,42 @@
+---
+title: "v0.1.13"
+description: "Introduces External Control (native Operator Access with 151 unified tools, 27 fine-grained scopes, and HTTP/MCP/CLI surfaces), native terminal creation and Agent subscription quotas on remote instances, resilient mobile and Relay recovery across network and proxy switches, and Linux external package manager (AUR / Nix / Flatpak) update detection."
+---
+
+## Highlights
+
+* **External Control (native Operator Access)** — opt-in native operator access across `DesktopRuntime`, `vibex-server operator` CLI, HTTP JSON API, Streamable HTTP MCP, MCP stdio, and a redesigned **Settings → External control** UI, letting external Agents, orchestrators, CI pipelines, and MCP clients drive a running Vibex runtime safely and with full auditability. Disabled by default (`127.0.0.1:8766`), it exposes **151 unified tools** and **27 fine-grained scopes** with 4 role presets (`observer`, `operator`, `approver`, `admin`), SHA-256 hashed tokens with on-demand viewable secrets, rotation overlap grace windows, instant revocation, workspace/agent allowlists, non-loopback `publicMode` + `allowedHosts` guards, HMAC-signed webhooks, and durable audit logs.
+* **Remote instance native terminals and Agent subscription quotas** — desktop now creates native terminal sessions directly on connected remote instances (`CreateTerminalSession`) and queries remote Agent subscription quotas (`GetSubscriptionQuota` / `ListSubscriptionQuotas`), clearing cached quota state on authority switches. Managed CLI and user-bin resolution now back both remote terminal launches and quota collection.
+* **Mobile and Relay connection resilience across network and proxy switches** — fixes stalls and ghost sessions across Wi-Fi/cellular handoffs and proxy switches by generating a fresh ephemeral `RelayPeerId` per connection attempt, enabling same-peer takeover and idle half-open socket eviction in `vibex-relay-server`, gating server WebSocket Pings on `ws_ping_v1` for backward compatibility with older mobile clients, bounding socket writes, and waking the mobile connection loop immediately on resume or retry.
+* **Linux external package manager and auto-update reconciliation** — `vibex-app-update` now recognizes Arch/AUR (`pacman`), Nix, and Flatpak installations as externally managed instead of falling back to RPM or staging incompatible installers; when an external package manager replaces the binary on disk, Vibex transitions cleanly to restart-required state and prunes stale update downloads on startup.
+
+## New features
+
+**External Control (Operator Access)**
+
+* **Unified 151-tool surface and 27 scopes** — spans sessions and timeline attachment reads, pre-send message queue inspection/control, explicit `queue`/`steer` delivery mode with disposition receipts, session scheduled messages, sidebar folders/pinning, workspace file/path operations, Git read and write (status, diff, log, blame, stage, unstage, discard, commit, branch, merge, rebase, stash), worktree and project management, provider profile and model routing CRUD, Agent lifecycle/custom ACP/auth/subscription quotas, MCP/Skills/Prompts management, terminal session observation and control, IM channels and mobile pairing/device management, remote instances and cross-instance session cloning, automations and scheduled tasks, permission/elicitation approvals, app updates/preferences/diagnostics export, and `operator.admin` self-management.
+* **Three transport surfaces** — HTTP JSON API (`/operator/v1/health`, `/operator/v1/tools`, `/operator/v1/tools/{tool}`, binary attachment downloads, payload-fingerprinted `idempotencyKey`), Streamable HTTP MCP (`/operator/mcp` / `/mcp` with SSE event streaming), and MCP stdio (`vibex-server operator mcp-stdio`, bridging transparently to a live daemon or starting an embedded headless runtime when idle).
+* **Desktop UI and CLI** — added **Settings → External control** with a 3-step quick start, one-click Streamable HTTP MCP / curl / stdio snippets, viewable/rotatable/revocable tokens, detailed permission matrix, approval policy rules, webhooks, and audit log; added `vibex-server operator` (`enable`, `disable`, `status`, `endpoint`, `token`, `policy`, `audit`, `call`, `mcp-stdio`).
+
+**Remote runtimes and terminals**
+
+* Desktop can now create native terminal sessions and query Agent subscription quotas directly on connected remote Vibex instances.
+* Managed Claude and Codex ACP adapters resolve sibling native CLI binaries with user-bin directory fallback for non-login SSH server `PATH`s; quota collectors fall back to the managed Antigravity ACP server's `/usage` when an external `agy` CLI is absent.
+
+## Fixes
+
+* **Mobile and Relay reconnection** — resolved half-open WebSocket stalls and ghost peer registrations after Wi-Fi, cellular, and proxy transitions; rebuilt mobile `SessionService` when re-pairing rotates credentials; gated server WebSocket Ping probes on `ws_ping_v1` so older mobile apps stay connected.
+* **Remote terminal recovery and diagnostics** — persisted terminal launch metadata when initial PTY spawn fails, recovered legacy missing-record terminal sessions on restart, skipped resume flags for never-started error sessions, and included command name and OS reason in `pty_spawn_failed` errors.
+* **Quotas and operator robustness** — surfaced quota fetch errors with a retry button in desktop **Usage** and the composer hover card instead of caching failures as empty; made `vibex_send_message` fail fast with `409` on failed runtime selections; published complete JSON schemas for MCP, Skills, Prompts, worktrees, provider profiles, custom Agents, and approval resolutions.
+* **Agent, desktop, and security fixes** — disabled Antigravity's `run_workflow` tool in `agent-acp` to prevent unintended workspace skill creation; gated `TimelineScrollTrace` behind `debug_assertions`; equalized External control quick-start cards; resolved open Dependabot and CodeQL alerts (including pinning transitive `cross-spawn` to `7.1.2`).
+
+## Internal, build and docs
+
+* Bumped version numbers to `0.1.13`, updated `flake.nix` (previously pinned to `0.1.12`), refreshed third-party license notices, and added `docs/operator.md`.
+* Added optional `VIBEX_OPERATOR_*` configuration and Caddy reverse-proxy stanza (disabled by default) to `deploy/server/docker-compose.yml` and `deploy/server/Caddyfile`.
+
+## Related links
+
+* [View the full diff on GitHub](https://github.com/vibex-ai/vibex/compare/v0.1.12...v0.1.13)
+* [Previous release: v0.1.12](/en/changelog/v0.1.12)
+* [Back to the changelog](/en/changelog)

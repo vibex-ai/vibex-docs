@@ -1,0 +1,68 @@
+---
+title: "v0.1.11"
+description: "Per-Agent subscription quotas, redesigned Usage dashboard and interactive Context Map, remote Agent browser OAuth bridge, mobile main-view native terminals and sidebar filtering/sorting, Antigravity native terminal mode, native state cloning for all user-visible Agents, and Relay E2EE frame compression with anti-abuse quotas."
+---
+
+## Highlights
+
+* **Subscription quotas, redesigned Usage dashboard, and Context Map** — **Usage** adds a **Subscription accounts & quotas** section probing official CLI and local telemetry across all 16 user-visible Agents. Hovering the composer footer token ring opens a rich inspector (**Session** / **Context map** / **Account quota**), where **Context map** breaks down the active window across six categories in both Treemap and Grid views.
+* **Remote Agent browser OAuth bridge** — signing into browser-login Agents on remote Linux or macOS hosts no longer tries to open a browser on the remote machine. A four-layer interception path (Unix browser shims, output URL scraping, macOS DYLD interposer + Seatbelt sandbox, and graceful fallback) hands the OAuth URL to your local desktop browser and forwards loopback callbacks.
+* **Redesigned desktop remote instance switcher** — reworked the title-bar remote instance indicator, switcher popover, and unified SSH edit dialog while eliminating local/remote split-brain state and event spin-loops.
+* **Mobile main-view native terminals and sidebar filtering/sorting** — native terminal Agent sessions now render their PTY directly in the mobile main session view with restart support (`RestartTerminalSession`), keeping the right workbench terminal tabs free for user shells. The mobile sidebar adds session filtering (Running, Waiting for you, Unread, Failed, Pinned) and four sort modes.
+* **Antigravity native terminal mode and full-catalog native state cloning** — Antigravity joins the verified terminal-mode Agent list (14 Agents total), and new sessions remember your preferred transport per Agent. Cross-instance session cloning now migrates native state for **all user-visible Agents** (including WAL-safe zstd-compressed Antigravity conversation snapshots with workspace URI rewriting), adds chunked Relay transfer (`StagedRef`), remote browse fallback, and automatic target workspace creation.
+* **Relay E2EE frame compression and anti-abuse quotas** — Relay E2EE frames negotiate `plaintext_deflate_v1` raw-deflate compression (5–8× smaller payloads while staying compatible with 0.1.10 relays and peers). `vibex-relay-server` gains configurable cumulative/daily/weekly/monthly traffic quotas, per-IP and per-room daily caps, token buckets, and an escalating IP penalty box. Remote timeline pages strictly obey their 256 KiB byte budget, eliminating `relay_queue_limit` drops and mobile open timeouts on oversized turns.
+
+## New features
+
+**Usage and context visualization**
+
+* Added `AgentSubscriptionQuotaService` to collect native subscription status and quota windows across all 16 user-visible Agents, preferring official CLI/public interfaces without forwarding third-party OAuth tokens to private endpoints.
+* Redesigned the **Usage** dashboard with summary metrics, **Trend** / **Heatmap** / **Models** charts, **Top usage** rankings (Models / Agents / Projects / Sessions), **Activity by hour of week**, and the **Subscription accounts & quotas** section.
+* Added an interactive **Context map** tab (Treemap and Grid layouts with six-category filtering) and **Account quota** tab to the composer token hover card.
+
+**Desktop, remote runtimes, and session cloning**
+
+* Redesigned the remote instance indicator, switcher popover, and unified SSH edit dialog; in-flight remote submissions now drain cleanly before disconnecting on runtime switches.
+* Added remote Agent browser OAuth sign-in bridging across four layers on Linux and macOS (with `VIBEX_AUTH_DISABLE_MACOS_SANDBOX=1` opt-out for the macOS Seatbelt layer).
+* Added native terminal mode for Antigravity and remembered per-agent new-session transport preferences.
+* Expanded cross-instance session cloning to migrate native state for all user-visible Agents, transfer large artifacts in bounded chunks over Relay (`StagedRef`), support remote directory browse fallback, and auto-create target workspaces.
+* Rendered viewed timeline images as collapsible preview cards on desktop and surfaced Antigravity command descriptions directly in the timeline.
+* Extended `VIBEX_DEV_SERVER_ARTIFACT` to unsigned preview builds with target OS/architecture validation and per-target directory mode.
+
+**Mobile**
+
+* Rendered native terminal Agent sessions directly in the mobile main session screen with restart support, keeping the right workbench **Files / Changes / Terminal** tabs independent.
+* Added mobile sidebar session filtering (**Running**, **Waiting for you**, **Unread**, **Failed**, **Pinned**) and sorting (**Creation time**, **Last updated**, **Title**, **Manual order**).
+
+**Relay server**
+
+* Added capability-negotiated `plaintext_deflate_v1` compression inside Relay E2EE frames (16 MiB inflate cap), backward-compatible with 0.1.10 relays and clients.
+* Added cumulative traffic quotas (`daily` / `weekly` / `monthly` / `total`), per-IP and per-room daily caps, per-room/per-IP sustained and burst token buckets, and an escalating IP penalty box.
+
+## Fixes
+
+* Fixed Relay session event pumps leaking when a desktop replaced or closed a device's Relay session, which previously caused phantom outbound traffic and mobile heartbeat timeouts.
+* Fixed Relay pairing claims for known devices failing with `relay_handshake_transcript_mismatch` by binding the `Ready` permission context into the transcript hash, and added diagnostic logging for pairing claim failures.
+* Fixed turn-aligned remote timeline pages exceeding their byte budget; tightened `REMOTE_TIMELINE_PAGE_MAX_BYTES` to 256 KiB and raised mobile `OPEN_TIMEOUT` from 20 s to 35 s.
+* Fixed abandoned pending user-input cards remaining stuck after a failed turn; mobile now scopes pending cards strictly to the active turn.
+* Fixed Antigravity turns wedging or falsely completing on orphaned background tasks, exposed slash commands before session activation, detected swallowed execution errors for auto-continue, and withheld client filesystem capabilities for Antigravity.
+* Fixed ACP `session/new`, `session/fork`, and session restore failing without retries on transient network/TLS errors, and prevented stopped or disabled sessions from auto-continuing.
+* Fixed timeline collapse during running-session switches, premature working-state clearing during session clone switches, stale `workspace_not_found` errors when opening files/editors, and SSH/WSL alias, proxy, tunnel, `DomainSyncEngine` pause-wedge, and gateway health readiness bugs.
+* Fixed mobile older-history spinner placement, Android connection banner localization and foreground service shutdown on exit, detaching composer send/stop RPCs from transient scopes, and iOS `NSNetService` Swift API compatibility.
+
+## Performance
+
+* Accelerated composer `@` workspace file mention discovery with breadth-first indexing (skipping gitignored subtrees), write-invalidated caching, tiered zero-allocation ranking, and bypassing unused slash/dollar discovery and correlated SQLite subqueries.
+* Kept mobile sidebar collapse state local and smoothed new-session handoffs.
+
+## Internal, build and docs
+
+* Bumped version numbers to `0.1.11` and updated `flake.nix`, mobile in-place upgrade baselines, and third-party license notices.
+* Generalized selective target rebuilds (`rebuild_targets`) on artifact-reusing release replays, including iOS-only rebuilds.
+* Refreshed repository README mobile showcase visuals, multi-machine workflows, and session cloning documentation.
+
+## Related links
+
+* [View the full diff on GitHub](https://github.com/vibex-ai/vibex/compare/v0.1.10...v0.1.11)
+* [Previous release: v0.1.10](/en/changelog/v0.1.10)
+* [Back to the changelog](/en/changelog)

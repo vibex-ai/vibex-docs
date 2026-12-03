@@ -1,0 +1,34 @@
+---
+title: "v0.1.12"
+description: "升级 GPUI Kit 0.12.0 与 gpui-fast 0.1.20 彻底修复 macOS 14+ 窗口缩放 QuartzCore 闪退、补齐 Apple Silicon Rosetta 2 架构识别与 macOS .app 极简 PATH 解析、加固 ACP 探测进程组回收与超时余量、修复 Linux 保留预绘保护，并为 Relay 服务端新增可配置的月度流量重置日。"
+---
+
+## 亮点
+
+* **修复 macOS 14+ 调整窗口大小闪退** — 将 GPUI Kit 升级至 `0.12.0`、`gpui-fast` 升级至 `0.1.20`（同步升级 Rust 工具链至 `1.100.0`），在 macOS 14+ 上由 `CADisplayLink` 替代 `CAMetalDisplayLink`，消除拖拽缩放桌面窗口时在 `CA::Display::DisplayLink::align_phase_locked()` 中触发的 `EXC_BAD_ACCESS` 闪退。
+* **Apple Silicon Rosetta 2 宿主机架构识别** — 应用内自动更新（`vibex-app-update`）与托管 Agent / Node.js / `uv` / Kiro 安装器现通过 `sysctl.proc_translated` 识别 Rosetta 2 转译环境：即使当前运行的是 Intel（`x86_64`）构建，也会自动获取原生 `macos-arm64` 更新并下载 `darwin-aarch64` 托管二进制。
+* **macOS `.app` 图形启动 `PATH` 与 ACP 探测加固** — ACP 进程启动与配置中心发现路径对齐，自动解析裸命令（如 `npx`）、新增 `~/.bun/bin` 发现目录，并将已解析可执行文件目录及标准 macOS 工具目录（`/opt/homebrew/bin`、`/usr/local/bin`、`~/.local/bin`、`~/.bun/bin`）补齐到子进程 `PATH`；为短生命周期认证与能力探测引入取消安全的 `AcpProcessShutdownGuard` 子进程组回收，并将生产环境 ACP 探测超时由 20 秒放宽至 45 秒。
+* **Relay 服务端月度流量重置日配置** — `vibex-relay-server` 新增 `VIBEX_RELAY_TRAFFIC_RESET_DAY`（`1`–`31`，UTC，默认 `1`），支持按自定义账单日重置月度流量配额。
+
+## 新功能
+
+* **Relay 月度重置日** — 配置 `VIBEX_RELAY_TRAFFIC_RESET_DAY` 后，月度流量配额按指定日期（UTC）滚动周期（短月份自动钳制到月末），`/api/info` 中的 `limits.trafficResetDay` 会同步暴露该值。
+
+## 修复
+
+* **macOS 窗口缩放稳定性** — 升级 `gpui-fast` 至 `0.1.20` 消除 macOS 14+ 窗口缩放时的 QuartzCore `SIGSEGV` / `EXC_BAD_ACCESS` 崩溃。
+* **macOS Agent 凭证扫描与探测超时** — 根治 Rosetta 2 架构错配、`.app` 极简 `PATH` 找不到解释器与取消探测后泄漏孤儿进程等叠加原因导致的 `acp_spawn_failed` 与 `acp_request_timeout`。
+* **Linux 保留预绘保护** — 为 Linux 端打开的 `PlatformWindow` 包装 `GuardedPlatformWindow`，在 AT-SPI 停用回调与动态添加字体导致字体代际递增时同步触发 `Window::refresh()`，消除 `gpui-fast` 调试构建下的保留预绘长度不一致 panic。
+* **桌面端标题栏细节** — 切换到非会话页面（如设置、配置中心、用量统计）时隐藏会话组标题栏标题。
+
+## 内部、构建与文档
+
+* 版本号升至 `0.1.12`，`flake.nix` 锁定更新，工作区 Rust 工具链由 `1.99.1` 升至 `1.100.0`，同步更新桌面端第三方许可证清单。
+* 在 GitHub Releases 下载区补充 macOS 未公证构建的首次打开 Gatekeeper 放行说明（`xattr -dr com.apple.quarantine /Applications/Vibex.app`）。
+* 修复 `release.yml` 中 `rebuild_targets` 对逗号与空白字符的拆分逻辑。
+
+## 相关链接
+
+* [在 GitHub 上查看完整差异](https://github.com/vibex-ai/vibex/compare/v0.1.11...v0.1.12)
+* [上一版本：v0.1.11](/changelog/v0.1.11)
+* [返回更新日志](/changelog)

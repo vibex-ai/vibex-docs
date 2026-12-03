@@ -40,6 +40,7 @@ Vibex reports failures as **structured error codes**, shown in the UI as `error 
 | --- | --- | --- |
 | `remote_agent_workspace_root_missing` | The workspace directory requested by the session does not exist on the authority. | Confirm the directory is mounted and inside `VIBEX_WORKSPACE_ROOTS`. |
 | `remote_agent_workspace_mode_mismatch` | The requested workspace mode does not match the authority's record. | Select the workspace again on the authority. |
+| `pty_spawn_failed` | Failed to spawn a native terminal or Agent CLI process (the message reports the command name and OS reason). | Confirm the CLI or shell is installed and on `PATH`, and check the working directory and execute permissions. |
 
 ## Files and content
 
@@ -121,6 +122,23 @@ Vibex reports failures as **structured error codes**, shown in the UI as `error 
 | `model_gateway_cooldown_invalid` | The cooldown is outside 1 ms–1 day. | Adjust the cooldown setting. |
 | `model_gateway_token_limit_invalid` | The token limit is invalid. | Enter a positive integer or leave it empty. |
 | `reasoning_effort_unavailable` | The selected reasoning level is not supported. | Change the level or leave it empty. |
+
+## External control (Operator Access)
+
+| Error code | Meaning | What to do |
+| --- | --- | --- |
+| `operator_token_missing` / `operator_token_invalid` | The request is missing a Bearer token or the token is invalid. | Send a valid token in the `Authorization: Bearer <token>` header. |
+| `operator_token_expired` / `operator_token_revoked` | The token has expired or been revoked. | Issue a new token under **Settings → External control** or `vibex-server operator token`. |
+| `operator_scope_denied` | The token lacks the fine-grained scope required by the tool. | Grant the required scope to the principal or use a token with appropriate scopes. |
+| `operator_workspace_denied` / `operator_agent_denied` | The target workspace or Agent is outside the token's allowlist. | Update the principal's workspace or Agent allowlist. |
+| `operator_approval_escalated` / `operator_approval_policy_denied` | Policy escalated the approval to a human or denied it outright. | Resolve it in the Vibex UI or adjust the External control approval policy. |
+| `operator_elicitation_escalated` / `operator_elicitation_policy_denied` | Policy escalated the elicitation form to a human or denied it outright. | Answer it in the Vibex UI or adjust the External control elicitation policy. |
+| `operator_rate_limited` | The principal or listener exceeded its request rate limit. | Slow down calls or raise the rate limit if appropriate. |
+| `operator_public_mode_required` / `operator_allowed_hosts_required` | A non-loopback bind was requested without `public_mode` or `allowed_hosts`. | Keep the `127.0.0.1` loopback bind, or enable `public_mode` with exact allowed hostnames. |
+| `operator_host_forbidden` / `operator_origin_forbidden` | The request `Host` or browser `Origin` is not in the allowlist. | Align `allowed_hosts` / `allowed_origins` with the actual domain used by clients. |
+| `operator_query_token_forbidden` | Passing the token via a URL query parameter is forbidden. | Pass the token via the `Authorization: Bearer` header instead. |
+| `operator_idempotency_payload_conflict` | An existing `idempotency_key` was reused with different arguments. | Keep arguments identical when retrying, or generate a fresh idempotency key for a new call. |
+| `operator_tool_unknown` | The requested tool name does not exist. | Inspect available tools via `tools/list` or `vibex-server operator`. |
 
 ## Status values
 

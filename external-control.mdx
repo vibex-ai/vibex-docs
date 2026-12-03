@@ -1,0 +1,166 @@
+---
+title: "外部控制"
+description: "通过原生 Operator Access（HTTP JSON API、Streamable HTTP MCP、MCP stdio 与 CLI）让外部 Agent、编排器与 CI 安全操控 Vibex 运行时。"
+---
+
+**外部控制（Operator Access）**让外部 Agent（例如 Claude Desktop、其他编排框架）、自动化脚本、CI 流水线和 MCP 客户端以安全、受控、可审计的方式操作运行中的 Vibex 运行时（`vibex-desktop` 或 `vibex-server`）——实现“用 AI 编排 AI”。
+
+外部控制运行在同一个权威 `DesktopRuntime` 内核之上，**默认关闭**。启用后默认只监听本机回环地址 `127.0.0.1:8766`，不会创建第二份状态真相，也不会绕过权限与工作区边界。
+
+## 快速上手（桌面端）
+
+在桌面端打开 **设置 → 外部控制**，按界面顶部的 3 步引导完成接入：
+
+1. **启用并保存监听** — 在 **监听与安全** 卡片中打开 **启用外部控制**，确认监听主机（默认 `127.0.0.1`）和端口（默认 `8766`），点击 **保存配置**。表单改动在点击保存后立即生效。
+2. **签发访问令牌** — 填写 **显示名称**（例如 `Claude Desktop` 或 `CI Bot`），选择角色预设（`observer`、`operator`、`approver`、`admin`）或勾选 **权限明细与自定义勾选**，按需限定 **工作区白名单**、**Agent 白名单**、有效天数与速率限制，签发令牌。
+3. **复制配置接入** — 在 **快速上手与接入示例** 卡片中，直接切换 **MCP（Streamable HTTP）**、**HTTP API（curl）** 或 **MCP（stdio CLI）** 标签并点击 **复制示例**。
+
+<Note>
+  已签发或轮换的令牌在有效期内支持按需 **查看令牌**（`vibex-server operator token reveal`），方便日后复制接入片段而无需重新生成；一旦轮换（宽限期结束后）或吊销，旧密钥会立即失效并被清除。
+</Note>
+
+## 安全模型
+
+| 防护层 | 行为 |
+| --- | --- |
+| **默认关闭、默认回环** | 初始状态为 `enabled: false`、`127.0.0.1:8766`、`publicMode: false`，必须显式启用。 |
+| **非回环护栏** | 监听非回环地址（如 `0.0.0.0`）时，必须**同时**启用 **允许非回环监听（公网 / Tailnet 模式）**（`VIBEX_OPERATOR_PUBLIC_MODE=true`）并配置非空的 **允许的 Host 头**（`VIBEX_OPERATOR_ALLOWED_HOSTS`），否则拒绝绑定。 |
+| **Host 与 Origin 校验** | 校验 HTTP `Host` 头是否匹配白名单；带浏览器 `Origin` 头的请求默认拒绝，除非显式列入 **允许的浏览器 Origin**（`VIBEX_OPERATOR_ALLOWED_ORIGINS`）。 |
+| **禁止查询参数传令牌** | 通过 `?token=`、`?access_token=`、`?api_key=` 传递令牌一律返回 `400 operator_query_token_forbidden`，必须使用 `Authorization: Bearer <secret>`。 |
+| **轮换宽限期与即时吊销** | 令牌按 SHA-256 摘要校验；轮换时旧令牌可在可配宽限期内继续使用（默认 300 秒）；吊销主体立即拒绝新请求并断开该主体的活动 SSE 流；已吊销主体可清理删除，同时保留历史审计记录。 |
+| **最小权限与白名单** | 每个工具强制校验 `OperatorScope`、规范化后的 **工作区白名单** 与 **Agent 白名单**；列表查询、事件轮询与 SSE 推送均按白名单过滤。 |
+| **速率限制与审批免饥饿** | 按主体执行滑动窗口限流；审批相关工具（`vibex_list_pending_approvals`、`vibex_resolve_permission`、`vibex_resolve_elicitation`）不受常规限流影响，避免审批恢复被阻塞。 |
+| **来源归属与持久化审计** | 外部控制提交的消息标记为 `OperatorInput`，外部审批响应标记为 `Operator`，每次工具调用均在 `vibex.db` 写入带结果、错误码、耗时与脱敏摘要的审计记录。 |
+
+<Warning>
+  不要把访问令牌写入公开仓库、截图或诊断日志。若令牌疑似泄露，立即在 **设置 → 外部控制** 或 CLI 中 **吊销** 对应主体。
+</Warning>
+
+## 权限与角色预设
+
+外部控制提供 **27 项细粒度权限**，内置 **4 套角色预设**：
+
+| 预设 | 包含权限 | 默认外部审批策略 |
+| --- | --- | --- |
+| `observer` | `sessions.read`、`team.read`、`approvals.read`、`usage.read`、`events.read` | `escalate` |
+| `operator` | `observer` + `sessions.write`、`sessions.manage`、`sessions.prompt`、`sessions.interrupt`、`runtime.select`、`delegation.manage` | `escalate` |
+| `approver` | `operator` + `approvals.resolve` | `allow` |
+| `admin` | `approver` + `workbench.read`、`scheduled.manage`、`automation.manage` | `allow` |
+
+以下高风险或管理类权限**不会**随默认预设自动授予，必须按需在 **权限明细与自定义勾选** 或 CLI `--scope` 中显式授予：
+
+- `files.write`、`sessions.delete`、`git.write`
+- `providers.manage`、`agents.manage`、`projects.manage`、`resources.manage`
+- `terminals.manage`、`im.manage`、`remote.manage`、`system.manage`
+- `operator.admin`（管理外部控制自身的主体、令牌、策略、审计与监听配置）
+
+你可以为每个主体配置有序的 **审批策略规则**（按工作区、Agent 与权限风险级别决定 `allow` / `escalate` / `deny`，以及是否允许 `AlwaysAllowForSession` 会话级授权与询问表单决策）。
+
+## 统一工具面（151 个工具）
+
+HTTP JSON API、Streamable HTTP MCP 与 MCP stdio 共用同一套 **151 个工具**、JSON Schema、服务端校验、权限检查与审计记录：
+
+| 领域 | 覆盖能力与代表工具 |
+| --- | --- |
+| **会话、队列与定时消息** | 会话列表/读取/时间线/附件读取（`vibex_fetch_timeline`、`vibex_read_timeline_attachment`）、创建/分叉/重命名/归档/删除、发消息（支持显式 `queue` / `steer` 投递模式与回执，以及 `waitMs` 等待）、发送前消息队列观测与控制（`vibex_list_message_queue`、`vibex_manage_message_queue`）、定时消息管理（`vibex_list_scheduled_messages`、`vibex_create_scheduled_message`、`vibex_manage_scheduled_message`）与侧栏文件夹/置顶组织。 |
+| **运行时、事件与用量** | 列出与切换会话运行时（`vibex_list_runtime_options`、`vibex_set_runtime`）、游标事件轮询（`vibex_poll_events`）与用量查询（`vibex_get_usage`）。 |
+| **委派、团队、目标与审批** | 子 Agent 委派、团队快照与会话树、任务与目标控制、待处理审批列表（`vibex_list_pending_approvals`）、权限与询问表单决策（`vibex_resolve_permission`、`vibex_resolve_elicitation`）。 |
+| **工作区、文件与 Git** | 工作区列表、文件读写/搜索/建目录/改名/删除，以及完整 Git 读写（`status` / `diff` / `log` / `commit_detail` / `blame` / `list_branches` / `stage` / `unstage` / `discard` / `commit` / `branch_create` / `branch_checkout` / `remote_action` / `merge` / `rebase` / `stash`）。 |
+| **Worktree 与项目** | Worktree 列表/快照/创建/合并/清理（`vibex_manage_worktree`）以及打开与删除项目。 |
+| **供应商与模型路由** | 共享 Provider、密钥变更、连接测试、拉取模型、供应商配置与模型路由组 CRUD 及绑定。 |
+| **Agent 与认证** | Agent 列表、自定义 ACP Agent 增删、配置更新、托管安装管理、原生认证状态/登录/操作与订阅额度查询（`vibex_get_agent_quotas`）。 |
+| **MCP、Skills 与 Prompts** | 资源列表与 MCP 服务器、Skill、Prompt 的创建、更新、校验与导入管理。 |
+| **终端会话** | 终端列表、读取输出、创建、输入、调整尺寸、重启与关闭。 |
+| **IM 频道与移动端配对** | IM 频道 CRUD/测试/配对管理、远程配对状态与控制、已配对设备列表与撤销。 |
+| **远程实例与跨实例克隆** | 远程实例、SSH/WSL 连接管理，以及跨实例会话克隆与大产物分块传输。 |
+| **自动化与定时任务** | 自动化流程与定时任务的列表、创建、更新、启停、触发、取消与运行记录查询。 |
+| **系统与外部控制自管理** | 应用更新管理、行为偏好读写、脱敏诊断导出，以及 `operator.admin` 主体/令牌/配置/审计管理。 |
+
+<Note>
+  通过 MCP `tools/call` 调用 `vibex_read_timeline_attachment` 读取未截断的图片附件时，返回结果会附带原生 MCP `image` 内容块；`vibex_fetch_timeline` 也支持传 `inlineAttachments: true` 在安全大小上限内联数据 URI。
+</Note>
+
+## 三种传输面
+
+### 1. HTTP JSON API
+
+- `GET /operator/v1/health` — 免认证健康检查。
+- `GET /operator/v1/tools`（别名 `/api/operator/v1/tools`）— 列出当前 Bearer 主体有权限调用的工具与完整 Schema。
+- `POST /operator/v1/tools/{tool}`（别名 `/api/operator/v1/tools/{tool}`）— 使用 `Authorization: Bearer <secret>` 调用工具；写操作支持带参数指纹校验的 `idempotencyKey`（同一 key 传入不同参数返回 `409 operator_idempotency_payload_conflict`）。
+- `GET /operator/v1/sessions/{sessionId}/timeline/{sequence}/attachments/{attachmentIndex}` — 下载原始附件二进制流，并附带 `Content-Type`、`X-Vibex-Audit-Id` 与截断标记头。
+
+响应统一使用如下信封：
+
+```json
+{
+  "ok": true,
+  "result": { "...": "..." },
+  "auditId": "opaudit_..."
+}
+```
+
+### 2. Streamable HTTP MCP
+
+- `POST /operator/mcp`（别名 `/mcp`）— JSON-RPC 2.0（`initialize`、`notifications/initialized`、`ping`、`tools/list`、`tools/call`），返回 `Mcp-Session-Id`。
+- `GET /operator/mcp`（别名 `/mcp`）— SSE 事件流，按主体白名单推送 `notifications/vibex/event`，主体被吊销时立即断开。
+- `DELETE /operator/mcp`（别名 `/mcp`）— 终止当前 MCP 会话。
+
+### 3. MCP stdio
+
+```bash
+VIBEX_OPERATOR_TOKEN="<secret>" vibex-server operator mcp-stdio
+```
+
+当本机已有 `vibex-desktop` 或 `vibex-server serve` 持有 `<VIBEX_HOME>` 锁时，`mcp-stdio` 会读取 `<VIBEX_HOME>/operator-endpoint.json` 并通过 HTTP 透明桥接到正在运行的实例；没有运行中的守护进程时，则在本 stdio 会话生命周期内启动一个嵌入式无头运行时。
+
+## CLI 参考（`vibex-server operator`）
+
+管理命令直接读写 `<VIBEX_HOME>/vibex.db`，不与正在运行的守护进程锁冲突；运行中的实例会自动感知配置与吊销变更：
+
+```bash
+# 启停与状态
+vibex-server operator enable --host 127.0.0.1 --port 8766
+vibex-server operator disable
+vibex-server operator status --json
+vibex-server operator endpoint
+
+# 令牌生命周期
+vibex-server operator token create \
+  --name "CI Bot" \
+  --preset approver \
+  --ttl-days 30 \
+  --workspace /srv/repos/app \
+  --agent codex \
+  --rate-limit 120
+vibex-server operator token list --json
+vibex-server operator token reveal <principal_id>
+vibex-server operator token rotate <principal_id> --overlap-seconds 300
+vibex-server operator token revoke <principal_id>
+vibex-server operator token delete <principal_id>
+
+# 审批策略与 Webhook
+vibex-server operator policy set <principal_id> --file policy.json
+vibex-server operator policy set <principal_id> \
+  --webhook-url https://hooks.example.com/vibex \
+  --webhook-secret "whsec_..."
+
+# 审计日志与直接调用
+vibex-server operator audit --limit 50 --json
+vibex-server operator audit tail --interval-ms 1000
+vibex-server operator call vibex_list_sessions --token "$VIBEX_OPERATOR_TOKEN" --args '{}'
+```
+
+## 事件订阅与 Webhook
+
+- **游标轮询**：调用 `vibex_poll_events`（传 `afterSeq`、`limit` 和可选 `ackSeq`），接收 `session_created`、`session_state_changed`、`turn_completed`、`turn_failed`、`permission_requested`、`elicitation_requested`、`delegation_completed`、`goal_blocked`、`team_task_changed`、`message_queue_changed` 等事件。
+- **Webhook 推送**：为主体配置 `webhookUrl` 后，运行时会以 JSON `POST` 推送事件并带重试与熔断保护；配置 `webhookSecret` 后，请求会附带基于原始请求体计算的 `X-Vibex-Signature: sha256=<hex>`（HMAC-SHA256）。
+
+## 自托管服务端与反代部署
+
+在 `deploy/server/docker-compose.yml` 中，外部控制默认 `VIBEX_OPERATOR_ENABLED=false`。如需通过 Caddy 经 HTTPS 暴露：
+
+1. 设置 `VIBEX_OPERATOR_ENABLED=true`，保持 `VIBEX_OPERATOR_HOST=127.0.0.1`，并设置 `VIBEX_OPERATOR_ALLOWED_HOSTS=<你的公网域名>`。
+2. 取消 `deploy/server/Caddyfile` 中 `@operator` 反向代理段的注释（保留 `flush_interval -1` 以保证 SSE 实时推送）。
+3. 运行 `vibex-server config-check` 校验配置，再通过 `vibex-server operator token create` 签发受限令牌。
+
+完整环境变量见[环境变量参考](/reference/environment-variables#外部控制operator-access)，常见错误码见[错误码参考](/reference/error-codes#外部控制operator-access)。

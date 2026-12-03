@@ -93,18 +93,26 @@ The command verifies the embedded payload's SHA-256 and uses a one-time `v1.<exp
 
 ## Runtime Manager
 
-Once a connection is ready, you can:
+Once a connection is ready, you can check status and switch contexts quickly from the **title-bar remote instance indicator and switcher popover**, or manage every detail in the Runtime Manager:
 
 - **Switch** the desktop to the remote runtime, or back to local.
 - **Update runtime** when the remote is behind: download and verify the matching server artifact, install it into a new version directory, stop the old runtime, snapshot the database, start the new version, and wait for health. On failure it rolls back to `previous` and restores the database snapshot.
 - **Compatibility**: compatible, update available, runtime update required, update Vibex, or incompatible. Protocol range, channel, and major version are hard gates.
-- **Edit** the display name, SSH client and config path, workspace roots, the runtime data directory, and the local tunnel port while the runtime is not bound.
+- **Edit** the display name, SSH client and config path, workspace roots, the runtime data directory, and the local tunnel port (while unbound) in the unified SSH edit dialog.
 - **Remove** only the local connection profile and credential; the remote runtime and its data stay.
 - **Uninstall runtime**: stop the remote process and delete installed versions; delete the runtime home only if you tick it. It refuses an install root outside the remote home and never deletes workspace files.
 
 An upgrade restarts the runtime and interrupts running turns and terminals; the desktop asks first. The runtime home (identity, TLS certificate, device grants, data) is kept, so no re-pairing is needed.
 
 **Runtime data directory** is empty by default, meaning the connection uses its own directory. Pointing it at a directory that already exists on the host — usually that host's own desktop data — reuses its sessions and installed Agents. **Detect existing data** in the edit dialog lists candidates and marks the ones in use or without a database; a directory a runtime is using cannot be adopted. A different directory is a different server identity, so saving re-provisions and re-pairs the connection, and provider credentials may have to be entered once more because the desktop keeps them in its own keychain. Uninstalling the runtime removes only the install root, so an adopted directory survives.
+
+## Remote Agent OAuth bridge and runtime capabilities
+
+When connected to a remote instance, common desktop workflows extend seamlessly to the remote host:
+
+- **Remote Agent browser OAuth bridge**: When signing in to an Agent that requires browser OAuth on a headless Linux or remote macOS host, the remote runtime intercepts the browser launch, hands the sign-in URL off to your local desktop browser, and forwards the loopback callback back to the remote Agent without manual port forwarding. If macOS Seatbelt sandboxing interferes with a specific Agent binary on a remote Mac, set `VIBEX_AUTH_DISABLE_MACOS_SANDBOX=1` on the remote host to disable that interception layer.
+- **Remote native terminal sessions**: Desktop can create and restart **Native terminal** Agent sessions directly on connected remote instances.
+- **Remote subscription quotas**: Switching to a remote instance in [Usage and quotas](/en/usage) queries Agent subscription accounts and quota status directly from that remote runtime.
 
 ## Security boundary
 

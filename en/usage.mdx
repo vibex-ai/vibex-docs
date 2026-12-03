@@ -1,52 +1,73 @@
 ---
 title: "Usage statistics"
-description: "Inspect local usage by time, Agent, project, provider, and model."
+description: "Inspect usage by time, Agent, project, provider, and model, monitor subscription quotas across 16 Agents, and inspect your session context window with the interactive Context Map."
 ---
 
-**Usage Statistics** shows the Agent usage Vibex has recorded. It is an observability tool, **not a billing page** — actual prices, quotas, and invoices are still decided by the provider. Vibex records no cost and has no price field.
+**Usage Statistics** shows the Agent usage Vibex has recorded along with native subscription account quotas. It is an observability tool, **not a billing page** — actual prices, quotas, and invoices are still decided by the provider. Vibex records no cost and has no price field.
 
-Entry points: the **Usage Statistics** button in the sidebar, or the token ring on the composer's footer line (**Open usage statistics**).
+Entry points: the **Usage Statistics** button in the sidebar, or the token ring on the composer's footer line (hover for a quick inspector, click to open the full dashboard).
 
-## Choose a time range
+## Choose a time range and filters
 
-The toolbar offers four ranges and picks the bucket size from the range you choose:
+The toolbar offers four ranges and picks the bucket size automatically:
 
 | Range | Meaning | Bucket |
 | --- | --- | --- |
 | **Today** | Today in the system time zone. | Hour |
 | **7 days** | The last seven days. | Day |
 | **30 days** | The last thirty days. | Day |
-| **All** | Every record retained locally. | Month |
+| **All** | Every retained record. | Month |
 
-When no records are available the page shows an empty state; it never treats an unknown value as zero.
-
-## Filters and grouping
-
-You can combine five filters: **Agent**, **Model provider**, **Model**, **Project**, **Session**.
-
-Results can be grouped along five dimensions, which are the tabs above the table: **Time**, **Agent**, **Project**, **Model provider**, **Model**.
+You can combine five filters: **Agent**, **Model source**, **Model**, **Project**, and **Session**. The breakdown table groups along five dimensions: **Time**, **Agent**, **Project**, **Model provider**, and **Model**. When no records are available the page shows an empty state; it never treats an unknown value as zero.
 
 <Note>
   The **Project** dimension maps to projects in the sidebar, and one project may contain several workspaces. **Session is a filter only** and cannot be used as a grouping dimension.
 </Note>
 
-## Read the metrics
+## Subscription accounts & quotas
+
+The dashboard includes a **Subscription accounts & quotas** section that checks native subscription state and quota windows per Agent:
+
+- Covers all **16 user-visible Agents** (switch between **Active** and **All 16**, or click **Refresh** to probe again).
+- Prefers each Agent's official CLI, official JSON-RPC server, or official public balance endpoint (for example, Antigravity supports both the managed ACP `/usage` command and the official `agy` CLI), and never forwards third-party OAuth tokens to private endpoints. When live quota telemetry is unavailable, it falls back honestly to local account state.
+- **Works on remote instances**: when desktop is connected to a remote authoritative runtime, it queries Agent subscription quotas on that remote host and resets cached state cleanly when switching authorities.
+- Fetch errors surface directly with a **Retry** button instead of being cached as empty.
+
+## Composer token hover card & interactive Context Map
+
+Hovering the **context-usage ring** on the desktop composer footer opens a three-tab inspector:
+
+| Tab | What it shows |
+| --- | --- |
+| **Session** | Current session input, output, cached reads, cache hit rate, and context-window fill. |
+| **Context map** | Decomposes the active context window into six buckets — **System**, **Tools**, **Files**, **Tool results**, **Reasoning**, and **Conversation** — plus free space. Switch between **Treemap** and **Grid** (waffle) views and click categories to filter. |
+| **Account quota** | Native subscription account status and remaining quota windows for the session's active Agent. |
+
+## Read the metrics and charts
 
 The summary area shows six metrics:
 
 | Metric | Meaning |
 | --- | --- |
 | **Total tokens** | The combined total of every token category. |
-| **API requests** | The number of observed API requests; when an adapter provides no per-request data, this becomes **Turns**. |
+| **API requests** | Observed API requests; when an adapter provides no per-request data, this becomes **Turns**. |
 | **Input** / **Output** | Input and output tokens. |
 | **Cached read** | Cached read tokens. |
 | **Cache hit rate** | Cached reads as a share of the computable denominator. |
 
-The grouped table has these columns: the dimension name, **Requests**, **Total**, **Input**, **Output**, **Cache**, **Hit rate**, **Last activity**, **Coverage**.
+The redesigned dashboard provides five visual panels:
+
+| Panel / View | Description |
+| --- | --- |
+| **Trend** | A stacked bar chart you can switch between **Total** / **Input** / **Output** / **Cache**; click the legend to filter. |
+| **Heatmap** | A 365-day annual activity heatmap showing daily activity density; shown as unavailable when there is no annual data. |
+| **Models** | Daily model share over 30 days (100% stacked) for the top 10 models, with the rest grouped into **Other** and **Unknown**. Switch between **Turns** and **Total tokens**. |
+| **Top usage** | Ranked breakdown across **Models**, **Agents**, **Projects**, or **Sessions** for the active range. |
+| **Activity by hour of week** | Distribution by weekday and hour highlighting your peak period and activity density. |
+
+The grouped table columns are: dimension name, **Requests**, **Total**, **Input**, **Output**, **Cache**, **Hit rate**, **Last activity**, and **Coverage**.
 
 ### What Coverage means
-
-**Coverage** tells you how much to trust the numbers in that row:
 
 | Display | Meaning |
 | --- | --- |
@@ -61,21 +82,13 @@ Hovering reveals a finer breakdown (complete / partial / baseline only / unrepor
   **Never read `Not reported` or `Partial` as zero**, and do not use either to estimate a provider invoice. When a provider field is missing, Vibex keeps it unknown instead of filling in a guess.
 </Warning>
 
-## Trend views
-
-| View | Description |
-| --- | --- |
-| **Trend** | A stacked bar chart you can switch between **Total** / **Input** / **Output** / **Cache**; click the legend to filter. |
-| **Heatmap** | A 365-day calendar heatmap showing daily activity density; shown as unavailable when there is no annual data. |
-| **Models** | A per-day share of each model (100% stacked) for the top 10 models, with the rest grouped into **Other** and **Unknown**. Switch between **Turns** and **Total tokens**. |
-
 While refreshing, the page keeps the previous result and marks it stale. If loading fails, it prefers the previous authoritative result and shows **Refresh failed; showing previous data**.
 
 ## Data boundaries
 
-- Usage comes from Agent executions recorded by the authoritative runtime and from adapter reports. **The authoritative runtime is the authoritative source of these statistics.**
+- Usage and subscription quotas come from Agent executions recorded by the authoritative runtime, adapter reports, and official CLI probes. **The authoritative runtime is the authoritative source of these statistics.**
 - Usage Statistics does **not** read full prompts, file contents, terminal output, or provider keys.
-- **Cross-session usage details are desktop-only** — mobile shows the current session's token usage above the composer (toggled under **Settings → Conversation → Token usage**), while full time-range filters, trend charts, and grouped tables are available only on desktop.
+- **Cross-session usage details, the Context Map, and subscription quotas are desktop-only** — mobile shows the current session's token usage above the composer (toggled under **Settings → Conversation → Token usage**).
 - A single query has a row limit (100000 rows); exceeding it returns `agent_usage_query_too_large`.
 
 When you export diagnostics, follow the redaction requirements in [Privacy and recovery](/en/privacy-and-recovery).

@@ -17,7 +17,7 @@ Vibex has three deployment shapes for the authoritative runtime, all sharing the
 | **Headless runtime `vibex-server`** | A standalone daemon on your server or always-on machine. |
 | **SSH / WSL remote runtime** | The desktop provisions `vibex-server` on another machine over SSH, or runs it inside WSL2 on this PC (beta). |
 
-The desktop workbench, mobile apps, and TUI are **clients**. IM channels (beta) are one too: they turn a chat message into a prompt for the same runtime and post approval cards back to the chat. The desktop uses its embedded runtime by default; you can switch it to a remote runtime, after which it is a client like the phone and the TUI. The entry point is the **Runtime** button in the title bar. The TUI is the one client that can also host the runtime in its own process: when nothing else owns the home, `vibex` starts and owns that runtime.
+The desktop workbench, mobile apps, and TUI are **clients**. IM channels (beta) and **[External control](/en/external-control)** (Operator Access) target the same authoritative runtime: IM channels turn chat messages into prompts and post approval cards back to chat, while External control exposes a scoped, audited tool surface to external Agents, orchestrators, and MCP clients. The desktop uses its embedded runtime by default; you can switch it to a remote runtime from the title-bar remote instance indicator and switcher popover, after which it acts as a client like the phone and the TUI. The TUI is the one client that can also host the runtime in its own process: when nothing else owns the home, `vibex` starts and owns that runtime.
 
 ## Project
 

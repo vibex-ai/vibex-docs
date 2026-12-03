@@ -37,7 +37,7 @@ NixOS / Nix 用户可以直接使用仓库根目录的官方 `flake.nix`（例�
 
 <Warning>
   **macOS 与 Windows 的安装包没有经过公证或 Developer ID 签名。**
-  - macOS 的应用包做了 **ad-hoc 签名**，Gatekeeper 不再报告它「已损坏」；但首次打开仍会提示来自未识别开发者：在 **访达** 里按住 Control 点击应用图标，选择**打开**，再确认一次即可。若仍被拦截，执行 `xattr -d com.apple.quarantine /Applications/Vibex*.app`。
+  - macOS 的应用包做了 **ad-hoc 签名**，Gatekeeper 不再报告它「已损坏」；将 `Vibex.app` 拖入 `/Applications` 后，若首次打开提示“Apple 无法检查其是否包含恶意软件”，在终端执行一次 `xattr -dr com.apple.quarantine /Applications/Vibex.app`，或在 **系统设置 → 隐私与安全性 → 仍要打开** 中放行即可。
   - Windows 会弹出 SmartScreen 提示：选择**更多信息** → **仍要运行**。
 
   ad-hoc 签名只保证包在组装后没有被改动，不能证明是谁构建的。每个产物旁边都提供了 `.sha256` 校验文件，`SHA256SUMS` 汇总了全部校验值。
@@ -63,7 +63,9 @@ NixOS / Nix 用户可以直接使用仓库根目录的官方 `flake.nix`（例�
 - 更新清单经过 Ed25519 签名校验，产物再做 SHA-256 校验，校验失败不会安装。
 - 自动更新开启时，发现新版本会自动下载；已下载的版本可以在应用内立即安装，或在退出应用时安装。
 - 关闭 **自动更新** 后，发现的新版本会等你确认；关闭 **更新提示** 后，标题栏按钮和浮层不再出现，但后台安全检查仍然运行。
-- 安装方式取决于包格式：**AppImage 会原地自我替换**；`.deb`、`.rpm`、macOS `.app` 和 NSIS 会**拉起系统安装器**，完成后需要重启应用。通过 AUR 安装时，用 `paru -Syu vibex-bin` 或 `yay -Syu vibex-bin` 升级。
+- 安装方式取决于包格式：**AppImage 会原地自我替换**；`.deb`、`.rpm`、macOS `.app` 和 NSIS 会**拉起系统安装器**，完成后需要重启应用。
+- **Linux 外部包管理器识别**：Vibex 会自动识别通过 Arch / AUR（`pacman`）、Nix 或 Flatpak 安装的实例，不再尝试下载独立安装包覆盖它们，继续通过对应包管理器升级即可（例如 `paru -Syu vibex-bin` 或更新 Nix flake）；当磁盘上的二进制已被外部包管理器（如 AUR、`apt`、`dnf`）替换升级时，运行中的 Vibex 会自动转为待重启状态并在下次启动时清理过期下载缓存。
+- **Apple Silicon Rosetta 2 识别**：若此前在 Apple 芯片 Mac 上误装了 Intel（`x86_64`）构建，应用内自动更新与托管运行时安装器会通过 `sysctl.proc_translated` 识别宿主机架构并自动切换至原生 `macos-arm64` / `darwin-aarch64` 包。
 
 只有同通道的版本会被接受：RC 安装包只看 `-rc.*` 版本。如果自动更新不可用，手动下载新安装包覆盖安装即可。
 
