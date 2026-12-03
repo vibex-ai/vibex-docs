@@ -30,7 +30,7 @@ flowchart LR
   M --- DKT[apps/desktop in<br/>remote-client mode]
 ```
 
-關鍵點是**同一個 `DesktopRuntime` 核心有兩種前端**：`apps/desktop` 給它加一個 GPUI 視窗，`apps/server` 給它加一套守護程序生命週期。兩者暴露完全相同的 Remote v2 閘道器，以及可選的**外部控制（Operator Access）**入口。
+關鍵點是**同一個 `DesktopRuntime` 核心有兩種前端**：`apps/desktop` 給它加一個 GPUI 視窗，`apps/server` 給它加一套守護程序生命週期。兩者暴露完全相同的 Remote v2 閘道器，以及可選的**外部控制（Operator Access）** 入口。
 
 ## 主要 crate 與 app
 

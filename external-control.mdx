@@ -3,7 +3,7 @@ title: "外部控制"
 description: "通过原生 Operator Access（HTTP JSON API、Streamable HTTP MCP、MCP stdio 与 CLI）让外部 Agent、编排器与 CI 安全操控 Vibex 运行时。"
 ---
 
-**外部控制（Operator Access）**让外部 Agent（例如 Claude Desktop、其他编排框架）、自动化脚本、CI 流水线和 MCP 客户端以安全、受控、可审计的方式操作运行中的 Vibex 运行时（`vibex-desktop` 或 `vibex-server`）——实现“用 AI 编排 AI”。
+**外部控制（Operator Access）** 让外部 Agent（例如 Claude Desktop、其他编排框架）、自动化脚本、CI 流水线和 MCP 客户端以安全、受控、可审计的方式操作运行中的 Vibex 运行时（`vibex-desktop` 或 `vibex-server`）——实现“用 AI 编排 AI”。
 
 外部控制运行在同一个权威 `DesktopRuntime` 内核之上，**默认关闭**。启用后默认只监听本机回环地址 `127.0.0.1:8766`，不会创建第二份状态真相，也不会绕过权限与工作区边界。
 
