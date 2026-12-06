@@ -111,6 +111,24 @@ Vibex reports failures as **structured error codes**, shown in the UI as `error 
 | `computer_stopped_by_user` | You pressed the emergency stop. | Re-enable manually before continuing. |
 | `computer_paused_offline` | The client disconnected and actions are paused. | Reconnect and confirm recovery. |
 
+## Phone control (virtual screen)
+
+| Error code | Meaning | What to do |
+| --- | --- | --- |
+| `PRIVILEGE_UNAVAILABLE` | The phone's virtual-screen privileged service (Wireless Debugging / local ADB / Shizuku / Root) is not ready. | Complete pairing or tap **Start** / **Authorize** under Android **Settings → Phone control**. |
+| `DISABLED_BY_USER` | Phone control is not enabled on both the Android device and desktop. | Turn on **Allow PC Agent to control this phone** on Android and enable the paired device switch on desktop. |
+| `APP_IN_USE_ON_MAIN` | The target app is currently open on your main screen; silent takeover is refused. | Wait until you leave the app on the main screen, or explicitly ask the Agent to call `phone_take_user_app`. |
+| `APP_BLOCKED` | The target app is blocked from virtual-screen access (financial, password managers, authenticators, installers, and Vibex itself are blocked by default). | For non-locked apps, adjust the rule under **Settings → Phone control → App access policies**. |
+| `APP_READ_ONLY` | The target app is set to read-only and refuses all interactive actions. | Keep it observe-only, or change the rule to **Allow** in **App access policies**. |
+| `OPENED_ELSEWHERE` | An action opened UI on your main screen instead of the virtual display; the Agent must stop. | Complete the step on the main screen or hand the app back to the virtual screen. |
+| `STRONG_CONFIRM_DENIED` | You declined or cancelled biometric / PIN strong confirmation on the phone. | The action is aborted; re-initiate and confirm if you still want to proceed. |
+| `HANDOFF_FAILED` / `NO_USER_APP` | Handoff between the virtual display and main screen failed, or no user app is currently on the main screen to move. | Ensure the target app is running and retry. |
+| `USER_TAKEOVER` / `USER_STOPPED` | You took over control or tapped the emergency stop on the phone. | The Agent stops immediately; start a new request once safe. |
+| `STALE_EPOCH` | The control epoch changed (for example after a user takeover or session reset). | Ask the Agent to call `phone_observe` again to refresh the screen and epoch. |
+| `INPUT_DROPPED_SCREEN_OFF` / `DISPLAY_NOT_ACTIVE` | The virtual display was not active or screen-off wake was incomplete, so input was dropped. | Check unrestricted battery and background activity settings, re-observe, or restart the virtual screen service. |
+| `DEVICE_OFFLINE` / `DEVICE_NOT_FOUND` / `DEVICE_BUSY` | The target Android device is offline, unknown, or currently leased by another session. | Confirm the phone is online with background keep-alive enabled, or end the other session using the device. |
+| `LOOP_GUARD_TRIPPED` | LoopGuard tripped after 3 consecutive identical failures or 5 identical actions with no UI change. | Inspect the current screen and adjust the approach instead of retrying blindly. |
+
 ## Providers and gateway
 
 | Error code | Meaning | What to do |

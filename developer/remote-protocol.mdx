@@ -83,6 +83,14 @@ Vibex 有两条形式不同的配对路径，不要混用：
 
 设备授权撤销后，该设备的所有活动连接立即收到 `device_revoked`。运行时关闭时发送 `server_shutdown`，排空监听并释放 socket。
 
+## 反向设备 RPC 与手机虚拟副屏
+
+同一条 Direct 或 Relay v2 加密通道还承载服务端发起的反向设备 RPC（`device_rpc_request` / `device_rpc_response`）、客户端主动上报的 `device_event` 以及 `phone_screen_frame` 二进制帧：
+
+- **能力声明**：支持虚拟副屏的 Android 客户端在 `hello` 中声明 `android_vscreen.v1`；支持实时画面推流时声明 `android_vscreen.stream.v1`；支持稀疏无障碍树本地 OCR 融合时声明 `android_vscreen.ocr.v1`（OCR 识别节点带有 `source: "ocr"`）。
+- **反向 RPC 方法**：涵盖 `device.phone.status`、`list_apps`、`launch_app`、`observe`、`act`、`handoff`、`app_policy_list|set|reset`、`session_end`、`ocr_status` 与 `stream_start|stop`。错误统一返回 `{code, message, retryable}`；当设备最后一条活动套接字断开时，未完成请求立即失败并派发 `phone.device_disconnected`。
+- **静态帧与实时流隔离**：单步 `observe` 产生的 `phone_screen_frame` 二进制帧必须绑定经过认证的 `device_id` 与 `request_id`（防止跨设备伪造）；实时预览帧携带 `phone-stream-*` 前缀的 `stream_id` 且**不带** `request_id`，两者皆无的帧会被直接拒绝。实时流默认 `5 fps / 480 px / quality 55`（高清档 `8 fps / 720 px / quality 70`），仅在桌面预览窗打开时启流、跳过无变化像素帧，并在每一跳采用 latest-value 丢旧保新与端到端流控。
+
 ## 权限模型
 
 `RemoteDevicePermissionLevel` 有三个取值，序列化为 `read_only` / `approve_only` / `full_control`：
@@ -120,7 +128,8 @@ Relay 上的端点是 `/health`、`/api/info`、`/ws`、`/api/rooms/{room_id}/pa
 - **配对转录绑定**：经 Relay 认领配对时，转录哈希与临时证明必须绑定 `Ready` 帧携带的权限上下文，确保已认识的设备重新配对时通过转录校验。
 - **会话事件泵生命周期**：桌面端替换或断开某台设备的 Relay 会话时，必须显式中止该会话的 `GatewayEventTasks` 事件泵，避免残留任务持续封装事件造成假流量与心跳超时。
 - **流量配额与反滥用准入**：Relay 支持可选的全局累计流量配额（`daily` / `weekly` / `monthly` / `total`，按月周期可通过 `VIBEX_RELAY_TRAFFIC_RESET_DAY` 自定义结算日并经 `limits.trafficResetDay` 暴露）、按日上限、单 IP 与单房间按日上限、持续速率与突发令牌桶，以及触发上限后的递增式 IP 惩罚名单；全局配额超限时向活动连接发送 `relay_traffic_limit_exceeded` 并断开，新请求返回 HTTP 503，但 `/health` 与 `/api/info` 仍返回 `200 OK` 并报告 `trafficQuota.exceeded: true`。客户端据此区分官方中继（`official_relay_traffic_limit_exceeded`）与自建中继（`relay_traffic_limit_exceeded`）。
-- **重连韧性与活性探测**：客户端每次重连生成全新的临时 `RelayPeerId`；Relay 支持同对端槽位接管与半开空闲连接驱逐，并仅向握手时声明 `ws_ping_v1` 能力的现代客户端发送服务端 WebSocket Ping 探测（保持旧客户端向后兼容），移动端回到前台或重试时可立即唤醒重连循环。
+- **手机实时预览策略与房间空闲超时**：Relay 通过 `VIBEX_RELAY_ALLOW_PHONE_LIVE_PREVIEW`（默认 `true`，在 `/api/info` 中暴露为 `features.phoneLivePreview`）控制是否允许经该 Relay 推送手机实时预览流；`VIBEX_RELAY_ROOM_TTL_MS` 按最近活跃心跳计算空闲超时，保持心跳的 PC 房间可跨夜存活；Relay RPC 异步派发，避免慢操作阻塞转发循环。
+- **重连韧性与活性探测**：客户端每次重连生成全新的临时 `RelayPeerId`；Relay 支持同对端槽位接管与半开空闲/离线连接驱逐，并仅向握手时声明 `ws_ping_v1` 能力的现代客户端发送服务端 WebSocket Ping 探测（保持旧客户端向后兼容），移动端回到前台或重试时可立即唤醒重连循环。
 
 本地检查：
 

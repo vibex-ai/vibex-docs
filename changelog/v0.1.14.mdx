@@ -1,0 +1,49 @@
+---
+title: "v0.1.14"
+description: "全新推出 Android 手机控制（虚拟副屏），大幅升级移动端（语音输入、多文件分享、全局悬浮胶囊与锁屏保活），重构桌面端首次启动引导、设置中心与归档中心，扩充至 36 套成对明暗主题并引入独立虚拟桌面与极简 PiP 预览窗。"
+---
+
+## 亮点
+
+* **Android 手机控制（虚拟副屏）** — 新增 `vibex-phone` MCP 工具集、Remote v2 反向设备 RPC、`PhoneScreenFrame` 实时画面流与 Android 虚拟副屏引擎，让桌面端 Agent 在隔离虚拟屏中观察并操作已配对的 Android 手机而不打扰主屏。支持内置 Android 无线调试自配对（免装 Shizuku）、本机 TCP ADB 无 Wi-Fi 纯流量保活与 Wi-Fi 自动恢复、Shizuku / Root 切换、锁屏息屏唤醒（`PowerGroup`）、分应用访问策略（`allowed` / `read_only` / `blocked`）与生物识别强确认、虚拟屏与主屏双向无缝接力，以及桌面端极简 PiP 预览与交互式窗口。详见[手机控制（Android 虚拟副屏）](/phone-control)。
+* **移动端语音输入、多文件分享与 Android 全局悬浮状态胶囊** — 新增按住说话语音输入（支持上滑发送/取消手势区）；升级 Android 与 iOS 系统分享接收，可将图片、截图与多文件批量暂存到草稿；新增 Android 全局悬浮状态胶囊，支持边缘吸附、显示当前活跃会话标题、扇形快捷菜单、**问这一屏** / **框选截图标注**、长按语音提问、全屏自动隐藏与系统下拉快捷设置磁贴。
+* **首次启动引导、重构设置中心与归档中心** — 为桌面端首次安装新增四步全屏入门引导（语言、主题与关闭行为、Agent 安装与代理、可选项目导入与移动端配对），已有用户自动跳过并可从 **设置 → 常规 → 入门引导** 重开；重构设置弹窗为无边框色阶侧边栏，支持 `/` 与 `Cmd/Ctrl+F` 搜索快捷键，将更新开关与联系入口移至 **关于**，并以“快速连接”为主线重做 **外部控制** 页面；新增侧边栏文件夹与会话组归档及完整 **归档中心**；新增 **自动更新会话标题**（`vibex_set_session_title`）及设置开关。
+* **36 套成对明暗主题与独立虚拟桌面 / 极简 PiP 预览** — 内置主题由 20 套扩充至 36 套（18 组完整明暗色系），收拢为紧凑两行色板；桌面端 **电脑操作** 新增 **独立虚拟桌面**（Linux `Xvfb`、Windows `WinSta0\VibexAgentDesktop`），并与 **手机控制** 统一采用极简无边框浮动 PiP 小窗与支持直接键鼠透传的交互式完整窗口。
+
+## 新功能
+
+**Android 手机控制与虚拟副屏**
+
+* **虚拟副屏引擎与多种激活方式** — 支持 Android 11（API 30）及以上；内置 Android 无线调试自配对（SPAKE25519 + TLS，支持通知栏直填 6 位配对码），提供本机 TCP ADB（`:5555`）无 Wi-Fi 离网保活与 Wi-Fi 自动恢复，同时兼容 Shizuku 与 Root，并在就绪后收拢为可折叠权限切换器。
+* **11 个 `vibex-phone` MCP 工具与双向接力** — 覆盖设备与状态查询（`phone_list_devices` / `phone_status`）、含工作资料与双开应用在内的应用列表（`phone_list_apps`）、副屏启动（`phone_launch_app`）、主屏应用移入副屏（`phone_take_user_app`）、带编号无障碍树与稀疏界面可选 OCR 观察（`phone_observe` / `phone_ocr_status`）、触控/输入/按键（`phone_act`）、密码/验证码/支付等敏感步骤主屏接力（`phone_handoff`）、结果交还主屏（`phone_present_to_user`）及租约释放（`phone_session_end`）。
+* **安全护栏与桌面端集成** — 支持分应用 **允许 / 只读 / 禁止** 策略（金融、密码管理、验证器与安装器默认禁止，Vibex 自身永久锁定）、`FLAG_SECURE` 生物识别强确认、副屏自动静音、桌面端输入框上方贴合停靠的手机控制状态条、侧边栏活跃工具图标（浏览器 / 电脑 / 手机）、时间线操作手势标注，以及 **设置 → 手机控制** 带宽控制与 Relay 服务端 `VIBEX_RELAY_ALLOW_PHONE_LIVE_PREVIEW` 开关和端到端流控。
+
+**移动端升级**
+
+* 新增按住说话语音输入（带松手发送与上滑取消手势区）；升级 Android 与 iOS 系统分享扩展以接收多图、截图与多文件批量暂存到草稿。
+* 新增 Android 全局悬浮状态胶囊（边缘吸附、显示活跃会话标题、扇形快捷菜单、**问这一屏** / **框选截图标注**、悬浮快速提问、全屏自动隐藏、长按语音提问与系统快捷设置磁贴）。
+* 强化锁屏保活并新增独立的 **应用保活** 设置行，支持 Android 无障碍服务崩溃自动恢复；移动端 **Token 使用量** 改为默认关闭；提升扫码配对稳定性。
+
+**桌面端界面、主题与电脑操作**
+
+* 新增居中四步首次启动入门引导，已有用户自动跳过；重构设置中心导航分组与无边框去框化视觉，新增 `/` 与 `Cmd/Ctrl+F` 搜索快捷键，统一将描边按钮迁移为无边框实心样式。
+* 补全 Solarized Dark、GitHub Dark、One Dark、Tokyo Night Day、Nord Light、Dracula Light 6 套缺口，并新增 Flexoki、Monokai Pro、Night Owl、Oxocarbon、Vesper 5 组热门成对色系（共 18 组 36 套）。
+* 新增文件夹与会话组归档、完整 **归档中心**（归档行展示 Agent 图标），以及可开关的 **自动更新会话标题**（保留手动重命名标题）。
+* **电脑操作** 新增 **独立虚拟桌面**（Linux `Xvfb`、Windows `WinSta0\VibexAgentDesktop`），并推出极简无边框浮动 PiP 预览窗与支持直接键鼠透传的交互式窗口。
+
+## 修复
+
+* **Windows 体验、电脑操作与配额** — 消除 Windows 桌面端、运行时及 Agent 子进程启动时的 CMD 黑框闪烁；DeepSeek Harness 运行时无需 Windows 符号链接即可物化；将阻塞式 Provider 探测移出主线程并简化 Windows 逐字路径处理；增强 Windows 电脑操作 `list_apps` 窗口信息与多实例应用识别，修复辅助进程看门狗、探测队列饥饿、误触发取消暂停与 MCP 端口抖动；Antigravity 订阅配额查询优先使用 Vibex 托管的 Antigravity ACP 服务（含企业 OAuth 凭证），仅在不可用时回退外部 `agy` CLI。
+* **Relay 与连接稳定性** — 将 `VIBEX_RELAY_ROOM_TTL_MS` 调整为基于活跃心跳的空闲超时，彻底解决跨夜连接后 PC 房间被误清理的问题；清理过期与离线 Relay 节点并异步派发 Relay RPC；防止手机实时预览队列饥饿。
+* **桌面端稳定性与安全** — 全屏遮罩激活时跳过挂载底层工作台、按滚动区域隔离固定滚动条键值、重启后保持已停止轮次状态、修复空队列暂停与立即发送时的自动继续条闪烁、补全手机/外部控制/IM 渠道多语言文案；修复 Dependabot（`minimatch`）与 CodeQL 安全告警（包含为 `crates/operator` 增加请求体大小上限）；确保 Linux AppImage 中 `AppRun` 的 `0755` 可执行权限。
+
+## 内部、构建与文档
+
+* 版本号升至 `0.1.14`，同步更新 `docs/remote/protocol-v2.md`（反向设备 RPC、`PhoneScreenFrame` 实时流与 OCR 能力契约）与 `deploy/relay/README.md` / `docker-compose.yml`（新增 `VIBEX_RELAY_ALLOW_PHONE_LIVE_PREVIEW`）。
+* 隔离 Android 手机控制代码与 iOS 构建，确保双端发布产物独立打包。
+
+## 相关链接
+
+* [在 GitHub 上查看完整差异](https://github.com/vibex-ai/vibex/compare/v0.1.13...v0.1.14)
+* [上一版本：v0.1.13](/changelog/v0.1.13)
+* [返回更新日志](/changelog)

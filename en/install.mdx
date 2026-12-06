@@ -57,7 +57,7 @@ Each channel has its own SQLite database and configuration, and the channel is p
 
 ### Upgrade
 
-The desktop has signed automatic updates, **on by default**. In **Settings → General** or **Settings → About → Software update**:
+The desktop has signed automatic updates, **on by default**. In **Settings → About → Software update**:
 
 - The app checks about 30 seconds after launch, then every 2 hours on RC / Preview and every 6 hours on Stable.
 - The manifest is verified with Ed25519 and each artifact with SHA-256; a failed check never installs.
@@ -77,7 +77,7 @@ The Android client renders native Android views on Native Shell (`nsh`) and is p
 2. Allow installs from that source in system settings.
 3. Open the APK to install (application ID `ai.vibex.mobile`).
 
-If you previously installed the legacy GPUI mobile app, install the new APK directly over it to upgrade in place: first launch automatically migrates your saved runtimes, device identity, appearance and language settings, notification toggles, and unsent drafts without uninstalling or re-pairing.
+If you previously installed the legacy GPUI mobile app, install the new APK directly over it to upgrade in place: first launch automatically migrates your saved runtimes, device identity, appearance and language settings, notification toggles, and unsent drafts without uninstalling or re-pairing. To use **Android Phone control (virtual screen)**, Android 11 (API 30) or later is required; enable it under mobile **Settings → Phone control** (see [Phone control (Android virtual screen)](/en/phone-control)).
 
 Android has no app store and includes built-in automatic update checks:
 

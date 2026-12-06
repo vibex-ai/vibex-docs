@@ -1,0 +1,139 @@
+---
+title: "Phone control (Android virtual screen)"
+description: "Let desktop Agents observe and operate a paired Android phone inside an isolated virtual display without interrupting your main screen."
+---
+
+**Phone control** lets desktop Agents observe and drive a paired Android phone inside an isolated **Android virtual display**, alongside the terminal, embedded browser, and desktop computer use. Apps launched or operated by an Agent stay inside that virtual screen and **never steal your main screen**. It supports screen-off virtual display wake (`PowerGroup`), cellular-only control without Wi-Fi, live preview streaming, per-app access policies, on-device biometric strong confirmation, and seamless bidirectional handoff with your main screen.
+
+<Warning>
+  Phone control is off by default and requires **both** the mobile toggle and the desktop paired-device toggle to be enabled. Financial, banking, payment, password-manager, authenticator, and installer apps are blocked by default, and Vibex itself cannot run inside the virtual display.
+</Warning>
+
+## Requirements
+
+- **OS requirement**: **Android 11 (API 30) or newer** (virtual-screen phone control is Android-only; iOS is not supported).
+- **Matching versions**: Update both desktop and Android mobile to a release that supports Phone control, and pair your phone with your desktop (see [Cloud and remote development](/en/remote-mobile)).
+- **Network**: Works over LAN, Tailscale, the built-in official Relay, or a self-hosted Relay. With local TCP ADB keepalive or Root enabled, it also works over cellular data without Wi-Fi.
+
+## Step 1: Set up Phone control on your Android phone
+
+Open **Settings → Phone control** on Android and follow the **Readiness** checklist.
+
+### 1. Enable the master switch
+
+Turn on **Allow PC Agent to control this phone** at the top of the page.
+
+### 2. Choose an activation method
+
+Vibex supports three privilege paths. Once ready, the page collapses them into a **Switch mode or re-pair** panel so you can switch at any time:
+
+| Method | Best for | Cellular-only (no Wi-Fi) | Survives phone reboot |
+| --- | --- | --- | --- |
+| **Built-in Wireless debugging self-pairing (Recommended)** | Android 11+ with no Shizuku and no USB cable | Requires **No-Wi-Fi keepalive** below | Auto-recovers when back on Wi-Fi |
+| **Local TCP ADB keepalive (No-Wi-Fi keepalive)** | Driving your phone on mobile data away from Wi-Fi | **Supported** (local `:5555` authorization) | Must be re-enabled once after reboot |
+| **Shizuku / Root (Optional alternative)** | Devices already running Shizuku or Root | Shizuku follows ADB rules; **Root works natively** | **Root auto-recovers** |
+
+- **Built-in Wireless debugging self-pairing**: Tap **Wireless debugging → Pair**, open Android **Developer options → Wireless debugging → Pair device with pairing code** to get the 6-digit code, and enter it directly in Vibex's notification reply action (uses SPAKE25519 + TLS on-device; no computer cable needed). Once paired, enable Wireless debugging and tap **Start** to launch the built-in virtual-screen service.
+- **Enable cellular-only control (no Wi-Fi)**: Keep **USB debugging** enabled, tap **No-Wi-Fi keepalive → Enable** while on Wi-Fi (or run `adb tcpip 5555` from a computer over USB), then tap **Authorize** and choose **Always allow** in the Android prompt. After that, the virtual-screen service keeps running and self-heals even on cellular data without Wi-Fi.
+- **Shizuku / Root**: If Shizuku or Root is already available on your device, tap **Shizuku / Root → Authorize** to activate or switch.
+
+### 3. Grant permissions and verify the display
+
+| Check | Requirement | Purpose |
+| --- | --- | --- |
+| **Floating preview** | Required | Grants overlay permission so you can watch AI actions live on your phone and take over or stop at any time. |
+| **Accessibility** | Recommended (optional) | Enable **Vibex** in Android Accessibility settings (read-only mode, scoped strictly to the virtual display) for accurate UI targeting and Unicode text input. If the system interrupts the service, tap **Repair** to auto-recover. |
+| **Background keep-alive / App background activity** | Recommended (optional) | Set battery usage to **Unrestricted** and use the standalone **App background activity** row to allow full background activity in OEM battery settings so lockscreen tasks do not disconnect. |
+| **Auto-mute virtual display** | On by default | Mutes apps launched by AI in the virtual display and restores audio when finished. |
+
+Tap **Test virtual screen → Test** to open Android Settings inside a local floating virtual display and confirm everything works end-to-end.
+
+## Step 2: Enable and watch from desktop
+
+### 1. Allow desktop Agents to control the paired phone
+
+1. Click **Pair mobile device** in the desktop toolbar and switch to **Paired devices**.
+2. Find your Android phone and turn on **Allow local Agents to operate this Android phone on a virtual screen**.
+3. Open the **runtime configuration** chip in the session composer and confirm Phone control is enabled for the session (Phone control requires the Vibex GUI timeline and is not available in **Native terminal** mode).
+
+### 2. Docked control strip, sidebar badges, and live preview
+
+While a session controls a phone, desktop surfaces three live indicators:
+
+- **Docked control strip above the composer**: Shows the active phone, foreground app, and quick preview/stop controls flush above the composer input.
+- **Active tool icons in the session sidebar**: Displays active **Browser / Desktop / Phone** tool badges on session rows.
+- **Timeline frames with gesture markers**: Renders screenshots from `phone_observe` / `phone_act` inline with tap, long-press, and swipe markers.
+
+When you open **Phone preview** on desktop, you can switch between two shells:
+
+- **Floating PiP window**: A frameless rounded portrait Picture-in-Picture window showing the live virtual screen edge-to-edge. Drag anywhere to move, double-click to expand into the interactive window, and hover the top-right corner for a compact pill (**Expand**, **Stop**, **Close**).
+- **Interactive full window**: Includes a slim single-row toolbar (**Standard** `5 fps / 480 px` vs **Detail** `8 fps / 720 px`, **Stop**, **Float to PiP**) and forwards direct clicks, wheel scrolls, and keyboard input into the phone's virtual screen.
+
+### 3. Desktop bandwidth and Relay preview settings
+
+Open **Settings → Phone control** on desktop to manage streaming traffic:
+
+| Setting | Behavior |
+| --- | --- |
+| **Live preview** | Streams live frames only while the preview window is open and automatically skips unchanged frames. Turn it off to rely on per-step still screenshots in the timeline. |
+| **Relay live preview** | Defaults to **Any route** (allows live preview over Relay). Switch to **Direct only** to restrict live streaming to LAN or Tailscale connections. If the connected Relay sets `VIBEX_RELAY_ALLOW_PHONE_LIVE_PREVIEW=false`, desktop notifies you and restricts live preview to Direct routes automatically. |
+| **Preview size** | Sets the longest edge of streamed preview frames; smaller sizes use less bandwidth. |
+
+## Bidirectional main-screen handoff and MCP toolset
+
+Desktop drives the Android virtual display through the built-in `vibex-phone` MCP toolset over Remote v2 reverse device RPC and `PhoneScreenFrame` binary streaming with end-to-end flow control:
+
+| Tool | Purpose |
+| --- | --- |
+| `phone_list_devices` / `phone_status` | List paired Android devices and inspect readiness, privilege mode, control state, and control epoch. |
+| `phone_list_apps` | Search launchable apps across **primary, work-profile, and cloned user profiles** (returns `user_id`, `profile_label`, and `access_mode`). |
+| `phone_launch_app` | Acquire an exclusive virtual-screen lease for the session and launch an app in the isolated display (muted by default; first launch may ask for your approval). |
+| `phone_take_user_app` | Move the foreground app currently open on your phone's main screen into the virtual display while preserving its screen state, freeing your main screen. |
+| `phone_observe` | Capture an upright screenshot and a numbered accessibility UI tree; on sparse screens (games, canvases, opaque WebViews), merges optional on-device OCR text boxes when available (`phone_ocr_status`). |
+| `phone_act` | Run `tap`, `long_press`, `swipe`, `type_text`, `key` (`back`, `home`, `enter`, `recents`, `escape`), `scroll`, or `wait`. Supports `require_strong_confirm: true` for on-device biometric confirmation. |
+| `phone_handoff` | **Bidirectional handoff**: When hitting a password, SMS/2FA code, CAPTCHA, face check, or payment step, calls `direction: "to_user"` to move the task to your main screen and fence the Agent. Once you finish and return control, `from_user` brings the app back to the virtual display. |
+| `phone_present_to_user` | Move the finished app back onto your main screen so you can inspect or continue using it directly, restoring audio and parking the virtual display. |
+| `phone_session_end` | Release the session's phone lease, park or close the virtual display, and restore muted app audio. |
+
+<Tip>
+  Virtual-screen tasks keep working while your phone is locked or screen-off: the engine wakes the isolated virtual display's `PowerGroup` without waking your main screen. Combined with **No-Wi-Fi keepalive** and **App background activity**, your desktop Agent can operate your phone even while it stays in your pocket on cellular data.
+</Tip>
+
+## Safety boundaries and user control
+
+### 1. Per-app access policy
+
+Open **Settings → Phone control → App access policy** on Android to search by app name or package, filter by state, and assign one of three modes per app:
+
+| Mode | Behavior |
+| --- | --- |
+| **Allow** (`allowed`) | Agents can launch, observe, and operate the app in the virtual display. |
+| **Read** (`read_only`) | Agents can observe the screen only; interactive actions are rejected with `APP_READ_ONLY`. |
+| **Block** (`blocked`) | Blocks launching and accessing the app (`APP_BLOCKED`). |
+
+- **Protected by default**: Financial, banking, Alipay, UnionPay, wallet, PayPal, password-manager (1Password, Bitwarden, KeePass, etc.), authenticator, package-installer, and permission-controller apps default to **Block**.
+- **Self-protection**: Vibex itself (`ai.vibex.mobile`) is permanently locked and cannot run inside the virtual display.
+- Tap **Restore defaults** to clear custom rules and restore default protections.
+
+### 2. Biometric strong confirmation
+
+For irreversible or payment-adjacent steps (`require_strong_confirm: true`), Android displays a `FLAG_SECURE` biometric/PIN confirmation prompt explaining the action. Agents cannot tap or bypass this screen; declining immediately aborts the action with `STRONG_CONFIRM_DENIED`.
+
+### 3. Main-screen isolation, emergency stop, and prompt-injection fencing
+
+- **No silent main-screen hijacking**: Launching an app already active on your main screen fails with `APP_IN_USE_ON_MAIN`. Only an explicit `phone_take_user_app` moves your active app into the virtual display. If an activity lands on your main screen unexpectedly, the runtime reports `opened_elsewhere: true` so the Agent stops.
+- **Instant takeover and emergency stop**: Use the phone's floating preview overlay or **Settings → Phone control → Emergency stop AI** to cancel in-flight touches and lock AI out (`USER_TAKEOVER` / `USER_STOPPED`). Desktop preview windows also include an immediate **Stop** button.
+- **Prompt-injection fencing and LoopGuard**: Third-party screen text returned by `phone_observe` is wrapped inside `<screen-data>` fences with BiDi control characters stripped and marked untrusted. LoopGuard trips (`LOOP_GUARD_TRIPPED`) after 3 identical consecutive failures or 5 identical actions with an unchanged screen.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Wireless debugging pairing or start fails | Android revoked wireless debugging authorization or Wi-Fi is off | Open **Settings → Phone control** and tap **Re-pair Wireless debugging**, making sure **Wireless debugging** is enabled in Developer options. |
+| Control stops when switching off Wi-Fi to cellular | Local TCP ADB keepalive is not active, or the phone rebooted | Connect to Wi-Fi (or run `adb tcpip 5555` over USB), tap **Enable** under **No-Wi-Fi keepalive**, and choose **Always allow**. Root devices recover across reboots automatically. |
+| Accessibility service shows interrupted | OEM background restrictions killed the accessibility service | Tap **Settings → Phone control → Accessibility → Repair** for automatic recovery, or toggle **Vibex** off and back on in Android Accessibility settings. |
+| Tasks disconnect after the screen stays off | Battery optimization throttled background activity | Complete **Background keep-alive** (Unrestricted battery) and **App background activity** in **Settings → Phone control**. |
+| Desktop says live preview is unavailable | The active Relay disables live preview, or desktop is set to **Direct only** | Switch to LAN or Tailscale, or set **Relay live preview** to **Any route** in desktop **Settings → Phone control** (self-hosted Relays need `VIBEX_RELAY_ALLOW_PHONE_LIVE_PREVIEW=true`). Per-step timeline screenshots still work without live streaming. |
+| Action returns `APP_BLOCKED` or `APP_READ_ONLY` | The target app is restricted by your per-app access policy | Adjust the app's policy under **Settings → Phone control → App access policy** on Android if you intentionally want the Agent to access it. |
+
+See [Error codes](/en/reference/error-codes#phone-control-virtual-screen) for the full phone error list and [Remote v2 and Relay](/en/developer/remote-protocol#reverse-device-rpc-and-phone-virtual-screen) for protocol and frame contracts.

@@ -70,6 +70,10 @@ Right-click a user message, Agent answer, selection, process row, turn header or
 
 **Settings → Session → Message reactions** is on by default. While it is on, an Agent can use `vibex_react` to attach an emoji to any of your messages, and the reaction is drawn at the bubble's lower edge in the same pill as delivery marks. Turning it off stops new reactions; the ones already recorded stay visible.
 
+**Settings → Session → Auto-update session title** lets an Agent call `vibex_set_session_title` at the start of each turn to align the session title with your latest message; manually renamed titles are preserved and never overwritten.
+
+When a session is actively using the **embedded browser**, **computer use**, or **Android Phone control**, the corresponding sidebar session row displays active tool icons. While Phone control is active, a **phone control status strip** docks flush above the composer, and timeline frames include tap and swipe gesture markers (see [Phone control (Android virtual screen)](/en/phone-control)).
+
 Tool arguments, terminal output, and file diffs may contain sensitive content. Review and redact before sharing diagnostics.
 
 ## Session groups and split panes
@@ -82,7 +86,7 @@ A session group collects several sessions under one worktree, useful for several
 - The new-session page's filing control lists session groups beside folders, and a draft filed into a group joins it.
 - **Auto continue** can be enabled for the whole group.
 - Drag a group into a folder, swap it with another group, or drag it back to the workspace root; drag a member within the group to reorder, or out to remove it.
-- **Dissolve session group** does not delete the sessions.
+- **Dissolve session group** does not delete the sessions; session groups and folders can also be **archived** intact and restored from the **Archive Center**.
 
 A group can only contain sessions from one worktree. Use several groups for several worktrees.
 
@@ -133,9 +137,9 @@ A child Agent has its own timeline, reachable from **Child Agent timeline** in t
 | **Continue** | Send another task in the same session. |
 | **Retry** | Re-run a failed turn according to the Agent's retry semantics; check external side effects first. |
 | **Fork session** | Branch from the current timeline or from a sidebar row; useful for comparing two approaches. |
-| **Rename** | Change the title without changing the Agent context. |
+| **Rename** | Change the title without changing the Agent context; manually renamed titles are never overwritten by auto-update session title. |
 | **Edit message** | Rewrite the last user message; completed timeline events are not rewritten. |
-| **Archive** | Remove the session from the sidebar while keeping its timeline; restore it under **Settings → Archived sessions**. |
+| **Archive** | Remove a session, folder, or session group from the sidebar while keeping its timeline and structure; restore it under **Settings → Archived sessions** (Archive Center). |
 
 <Warning>
   Stopping an Agent stops the run; it does not undo files, Git, or external-service changes. Check the Git diff and the terminal separately.
@@ -166,11 +170,11 @@ With **Auto-continue** on, only turns that satisfy session settings and Agent ca
 
 ## Permission requests and elicitation
 
-When an Agent requests the terminal, a file write, browser navigation, computer use, or another protected capability, the timeline shows the reason and scope—working directory, arguments, environment. The choices are **Allow**, **Deny**, and **Always allow for this session**.
+When an Agent requests the terminal, a file write, browser navigation, computer use, phone control, or another protected capability, the timeline shows the reason and scope—working directory, arguments, environment. The choices are **Allow**, **Deny**, and **Always allow for this session**.
 
 An elicitation form asks for structured input. Confirm values and scope before submitting; cancelling returns a cancellation to the Agent, not an implicit approval.
 
-A computer-use approval card also names the target application, action class, and reason; destructive or foreground actions carry a screenshot. Password managers, secure fields, and Vibex's own windows are handled per action or hard-denied.
+A computer-use approval card also names the target application, action class, and reason; destructive or foreground actions carry a screenshot. Password managers, secure fields, and Vibex's own windows are handled per action or hard-denied. High-risk Phone control actions additionally require biometric strong confirmation on the phone itself.
 
 ## Global search and find
 
@@ -220,12 +224,12 @@ When a session completes, fails, or needs input, the authoritative runtime can s
 
 A session with an unread completion shows a dot in the sidebar; opening it clears the dot and the authoritative timeline wins. The tray menu also offers **New session**, **Config Center**, and **Settings**.
 
-## Archive and restore
+## Archiving and the Archive Center
 
-Archiving keeps the full timeline and only removes the session from the sidebar:
+Archiving keeps the full timeline and organization intact while removing items from the sidebar:
 
-- Archive from a session row menu, the multi-select menu, or the bulk bar; it is reversible, so no confirmation appears.
-- **Settings → Archived sessions** restores or permanently deletes.
+- Archive single sessions, multi-selected sessions, sidebar **folders**, or **session groups**; archiving is reversible, so no confirmation appears.
+- Open **Settings → Archived sessions** (the full **Archive Center**) to inspect archived items (each session row shows its Agent logo), **Restore** them back to the sidebar, or **Delete** them permanently.
 - Automatic archiving can be set per project/folder to an idle window (off, or 1–14 days).
 - A mistaken archive can be undone; a delete cannot.
 

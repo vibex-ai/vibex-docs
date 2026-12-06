@@ -34,7 +34,7 @@ Compose 預設只發佈 `127.0.0.1:9700`。請保持這個預設值，讓 Caddy 
 | 端點 | 用途 |
 | --- | --- |
 | `GET /health` | 狀態、執行時間、活動房間數、活動連線數與 `trafficQuota` 快照；流量配額用盡時仍回傳 `200 OK`（`trafficQuota.exceeded: true`），保持容器健康檢查通過。 |
-| `GET /api/info` | 功能旗標（`pcWebsocket`、`deviceWebsocket`、`websocketFrames`、`pushProviderConfigured`）、目前生效的各項限制以及 `trafficQuota` 狀態。 |
+| `GET /api/info` | 功能旗標（`pcWebsocket`、`deviceWebsocket`、`websocketFrames`、`pushProviderConfigured`、`features.phoneLivePreview`）、目前生效的各項限制以及 `trafficQuota` 狀態。 |
 | `GET /ws` | PC 與裝置的全雙工 WebSocket。配額用盡時回傳 HTTP 503（`relay_traffic_limit_exceeded`）。 |
 | `POST /api/rooms/{room_id}/pair` | 相容性橋接。 |
 | `POST /api/rooms/{room_id}/command` | 相容性橋接。 |
@@ -75,7 +75,7 @@ Relay 的所有上限都有界限，目前生效值會在 `/api/info` 中報告�
 | 設定 | 預設值 |
 | --- | --- |
 | 監聽位址 | `127.0.0.1:9700`（容器內預設 `0.0.0.0:9700`） |
-| 房間 TTL | `3600000` ms |
+| 房間空閒 TTL | `3600000` ms（按活躍心跳計時，保持心跳的 PC 房間可跨夜存活） |
 | 橋接逾時 / 心跳逾時 | `30000` ms / `45000` ms |
 | 最大房間數 / 最大總連線數 | `1024` / `4096` |
 | 每房間 PC 連線數 / 每房間裝置數 | `1`（無法調高）/ `8` |
@@ -83,6 +83,7 @@ Relay 的所有上限都有界限，目前生效值會在 `/api/info` 中報告�
 | 要求主體上限 / WebSocket 訊框上限 | `1 MiB` / `2 MiB` |
 | 每房間每視窗要求數 | `120`（視窗 `1000` ms） |
 | 每連線佇列 / 每視窗頻寬 | `4 MiB` / `16 MiB` |
+| 手機即時畫面預覽（`VIBEX_RELAY_ALLOW_PHONE_LIVE_PREVIEW`） | `true`（設為 `false` 可禁止經此 Relay 推送手機即時預覽串流） |
 | 單 IP 最大並發連線數 | `32` |
 | 單 IP 每視窗連線嘗試 / 建房次數 | `120` / `20`（IP 視窗 `60000` ms） |
 | 最大追蹤用戶端 IP 數 | `65536` |
@@ -124,7 +125,8 @@ VIBEX_RELAY_TRAFFIC_STATE_PATH=/var/lib/vibex-relay/traffic-quota.json
 - **雙層日上限與隔離配額**：可同時設定全域每日上限 `VIBEX_RELAY_MAX_DAILY_TRAFFIC_BYTES`（防止單日刷爆月度配額），以及按單 IP（`VIBEX_RELAY_MAX_TRAFFIC_BYTES_PER_IP_PER_DAY`）和按單房間（`VIBEX_RELAY_MAX_TRAFFIC_BYTES_PER_ROOM_PER_DAY`）的每日流量上限。
 - **持續速率 + 突發權杖桶**：透過 `VIBEX_RELAY_SUSTAINED_BYTES_PER_SEC_PER_ROOM` / `VIBEX_RELAY_BURST_BYTES_PER_ROOM` 與 `VIBEX_RELAY_SUSTAINED_BYTES_PER_SEC_PER_IP` / `VIBEX_RELAY_BURST_BYTES_PER_IP` 限制單一房間或單一 IP 的持續中繼頻寬，同時放行合理的短時突發傳輸。
 - **遞進式 IP 懲罰（Penalty Box）**：當某個 IP 在 `VIBEX_RELAY_IP_PENALTY_WINDOW_MS`（預設 `300000` ms）內觸發的限流或違規次數達到 `VIBEX_RELAY_IP_PENALTY_THRESHOLD` 時，會以 `VIBEX_RELAY_IP_BAN_BASE_MS`（預設 `600000` ms）起步並指數退避封鎖，最高至 `VIBEX_RELAY_IP_BAN_MAX_MS`（預設 `86400000` ms）。
-- **連線活性與重連接管**：Relay 會向宣告 `ws_ping_v1` 能力的用戶端傳送服務端 WebSocket Ping 探測，及時驅逐靜默半開連線；同一對端斷網後迅速重連時支援無縫接管舊槽位，減少網路切換後的重連抖動。
+- **手機即時畫面預覽開關與流控**：預設允許經 Relay 推送 Android 手機控制即時畫面（`VIBEX_RELAY_ALLOW_PHONE_LIVE_PREVIEW=true`），並配合端對端流控防止佇列飢餓；如需節省中繼頻寬，可將其設為 `false`（桌面端會在 **設定 → 手機控制** 中提示並自動限制為僅直連可用，單步截圖與操作不受影響）。
+- **連線活性與重連接管**：`VIBEX_RELAY_ROOM_TTL_MS` 按最近活躍心跳計算空閒逾時，保持心跳的 PC 房間可穩定跨夜存活；Relay 會向宣告 `ws_ping_v1` 能力的用戶端傳送服務端 WebSocket Ping 探測，及時驅逐靜默半開或離線連線；同一對端斷網後迅速重連時支援無縫接管舊槽位，減少網路切換後的重連抖動。
 
 ## 零知識驗證
 

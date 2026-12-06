@@ -39,6 +39,8 @@ description: "自託管執行階段、Relay 和桌面端的配置項參考。"
 | 變數 | 說明 |
 | --- | --- |
 | `CUA_DRIVER_RS_ENABLE_WAYLAND` | 設為 `1` 時開啟 Linux Wayland 實驗路徑。預設只看到 X11 視窗；部分合成器仍不支援後臺輸入。 |
+| `VIBEX_COMPUTER_VIRTUAL_DESKTOP` | 設為 `1` 時要求電腦操作 helper 在受支援平台（Linux `Xvfb` / Windows 獨立 Win32 桌面）託管獨立虛擬桌面。 |
+| `VIBEX_COMPUTER_VIRTUAL_DESKTOP_DIR` | 獨立虛擬桌面私有驅動套接字與狀態檔案的存放目錄。 |
 
 ## 無頭執行階段 `vibex-server`
 
@@ -112,7 +114,7 @@ description: "自託管執行階段、Relay 和桌面端的配置項參考。"
 | `RELAY_PORT` | — | `VIBEX_RELAY_BIND_ADDR` 缺席時的簡寫：只接受連接埠，繫結到 `127.0.0.1:{port}`。 |
 | `VIBEX_RELAY_HOST_BIND` | `127.0.0.1` | **僅 compose 檔使用的變數**：發佈連接埠時宿主機側的位址，不是容器內的繫結。 |
 | `VIBEX_RELAY_SITE_ADDRESS` | — | Caddy profile 使用的公網域名。 |
-| `VIBEX_RELAY_ROOM_TTL_MS` | `3600000` | 房間存活時間（毫秒）。 |
+| `VIBEX_RELAY_ROOM_TTL_MS` | `3600000` | 房間空閒逾時（毫秒）；按活躍心跳計時，保持心跳的 PC 房間不會被誤清理。 |
 | `VIBEX_RELAY_BRIDGE_TIMEOUT_MS` | `30000` | 相容橋接逾時（毫秒）。 |
 | `VIBEX_RELAY_HEARTBEAT_TIMEOUT_MS` | `45000` | 心跳逾時（毫秒）。 |
 | `VIBEX_RELAY_MAX_ROOMS` | `1024` | 最大房間數。 |
@@ -126,6 +128,7 @@ description: "自託管執行階段、Relay 和桌面端的配置項參考。"
 | `VIBEX_RELAY_MAX_REQUESTS_PER_WINDOW_PER_ROOM` | `120` | 每房間每視窗請求數。 |
 | `VIBEX_RELAY_MAX_QUEUE_BYTES_PER_CONNECTION` | `4194304` | 每連線佇列上限（4 MiB）。 |
 | `VIBEX_RELAY_MAX_BANDWIDTH_BYTES_PER_WINDOW` | `16777216` | 每視窗頻寬上限（16 MiB）。 |
+| `VIBEX_RELAY_ALLOW_PHONE_LIVE_PREVIEW` | `true` | 是否允許經此 Relay 推送 Android 手機控制即時畫面預覽串流（在 `/api/info` 中暴露為 `features.phoneLivePreview`）；設為 `false` 時桌面端僅在直連線路上推送即時預覽。 |
 | `VIBEX_RELAY_MAX_TRAFFIC_BYTES` | 未設定（關閉） | 可選的全域累計流量上限；支援純位元組數或 `B`/`KB`/`MB`/`GB`/`TB`/`KiB`/`MiB`/`GiB`/`TiB`（例如 `100GiB`）。 |
 | `VIBEX_RELAY_TRAFFIC_LIMIT_MODE` | `monthly` | 流量配額週期：`daily`（UTC 自然日）、`weekly`（ISO-8601 UTC 週）、`monthly`（按 `VIBEX_RELAY_TRAFFIC_RESET_DAY` 每月重置）或 `total`（累計總量）。 |
 | `VIBEX_RELAY_TRAFFIC_RESET_DAY` | `1` | 可選的月度流量重置日（`1`–`31` UTC，短月自動取月末），僅 `monthly` 模式生效；在 `/api/info` 中暴露為 `limits.trafficResetDay`。 |

@@ -29,7 +29,7 @@ You can combine five filters: **Agent**, **Model source**, **Model**, **Project*
 The dashboard includes a **Subscription accounts & quotas** section that checks native subscription state and quota windows per Agent:
 
 - Covers all **16 user-visible Agents** (switch between **Active** and **All 16**, or click **Refresh** to probe again).
-- Prefers each Agent's official CLI, official JSON-RPC server, or official public balance endpoint (for example, Antigravity supports both the managed ACP `/usage` command and the official `agy` CLI), and never forwards third-party OAuth tokens to private endpoints. When live quota telemetry is unavailable, it falls back honestly to local account state.
+- Prefers each Agent's official CLI, official JSON-RPC server, or official public balance endpoint (for example, Antigravity prefers the Vibex-managed Antigravity ACP server `/usage`, including business OAuth credentials, falling back to the external `agy` CLI only when unavailable), and never forwards third-party OAuth tokens to private endpoints. When live quota telemetry is unavailable, it falls back honestly to local account state.
 - **Works on remote instances**: when desktop is connected to a remote authoritative runtime, it queries Agent subscription quotas on that remote host and resets cached state cleanly when switching authorities.
 - Fetch errors surface directly with a **Retry** button instead of being cached as empty.
 
@@ -88,7 +88,7 @@ While refreshing, the page keeps the previous result and marks it stale. If load
 
 - Usage and subscription quotas come from Agent executions recorded by the authoritative runtime, adapter reports, and official CLI probes. **The authoritative runtime is the authoritative source of these statistics.**
 - Usage Statistics does **not** read full prompts, file contents, terminal output, or provider keys.
-- **Cross-session usage details, the Context Map, and subscription quotas are desktop-only** — mobile shows the current session's token usage above the composer (toggled under **Settings → Conversation → Token usage**).
+- **Cross-session usage details, the Context Map, and subscription quotas are desktop-only** — mobile can optionally display the current session's token usage above the composer (off by default; enable under **Settings → Conversation → Token usage**).
 - A single query has a row limit (100000 rows); exceeding it returns `agent_usage_query_too_large`.
 
 When you export diagnostics, follow the redaction requirements in [Privacy and recovery](/en/privacy-and-recovery).

@@ -9,11 +9,11 @@ External control runs directly inside the authoritative `DesktopRuntime` and is 
 
 ## Quick start (desktop)
 
-Open **Settings → External control** on desktop and follow the 3-step quick start at the top of the page:
+Open **Settings → External control** on desktop; the page is organized around quick connect:
 
-1. **Enable & save listener** — turn on **Enable external control** in **Listener & security**, verify the listen host (`127.0.0.1` by default) and port (`8766`), and click **Save configuration**. Changes apply immediately after saving.
+1. **Enable & save listener** — turn on **Enable external control**, verify the listen host (`127.0.0.1` by default) and port (`8766`), and click **Save configuration**. Changes apply immediately after saving.
 2. **Issue a scoped token** — enter a **Display name** (for example `Claude Desktop` or `CI Bot`), choose a role preset (`observer`, `operator`, `approver`, or `admin`) or customize the **Detailed permission matrix**, optionally add a **Workspace allowlist**, **Agent allowlist**, TTL, and rate limit, and issue the token.
-3. **Connect your client** — in **Quick start & connection snippets**, switch between **MCP (Streamable HTTP)**, **HTTP API (curl)**, and **MCP (stdio CLI)** and click **Copy snippet**.
+3. **Connect your client** — switch directly between **MCP (Streamable HTTP)**, **HTTP API (curl)**, and **MCP (stdio CLI)** and click **Copy snippet**.
 
 <Note>
   Active issued or rotated tokens remain viewable on demand (`vibex-server operator token reveal` or in **Settings → External control**) so you can copy connection snippets later without regenerating. Rotating (once the grace window expires) or revoking clears the superseded secret.

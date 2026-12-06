@@ -1,31 +1,32 @@
 ---
 title: "Settings"
-description: "Adjust Vibex's interface, workbench, sessions, remote instances, external control, IM channels, terminal, browser, computer use, and diagnostics."
+description: "Adjust Vibex's interface, workbench, sessions, remote instances, external control, IM channels, terminal, browser, computer use, phone control, and diagnostics."
 ---
 
 Open **Settings** (`cmd-,`) to change the desktop's local preferences. Settings do not replace the Agent, Provider, MCP, or Skill configuration in the Config Center.
 
-A **Search settings** field at the top jumps straight to an option by name or keyword. While there are unsaved changes, **Undo changes** sits beside the close button in the dialog's top-right corner, so it stays reachable while a long page scrolls.
+The settings modal uses a borderless tonal sidebar with a **Search settings** field at the top (press `/` or `Cmd/Ctrl+F` inside the modal to focus search) that jumps straight to a matching option and highlights its row. While there are unsaved changes, **Undo changes** sits beside the close button in the dialog's top-right corner, so it stays reachable while a long page scrolls.
 
 ## Sections
 
-| Section | What you can adjust |
-| --- | --- |
-| **General** | Language, what closing Vibex does, Vibex TUI, network proxy, startup, launch at login, notifications, updates. |
-| **Appearance** | Theme, workbench background, window scale, interface and code fonts, motion, contrast. |
-| **Workbench** | Sidebar view, default new-session location, preview window host, layout memory, Git change count, editor autosave. |
-| **Remote instances** | SSH / WSL remote runtimes, pairing links, paired devices, compatibility, and uninstall. |
-| **External control** | Toggle the authenticated Operator Access surface for scripts, CLIs, and external MCP clients; manage tokens, policy presets, client snippets, and the audit log. |
-| **IM channels** (beta) | Appears after the switch under **Developer → Experimental features**: Telegram bots, pairing, session bindings, and reply language. |
-| **Session** | Conversation content width, timeline display, message reactions, message queue, auto-continue, Agent notifications. |
-| **Archived sessions** | Automatic archiving window, restore, and permanent delete. |
-| **Terminal** | Default shell, the starting directory for new terminals, and where a terminal opens. |
-| **Browser** | Start page, search engine, frame quality, downloads, and login state. |
-| **Computer use** | Driver installation, system permissions, approval policy, panel, and timeout. |
-| **Shortcuts** | View, change, and reset keyboard shortcuts. |
-| **Data & Diagnostics** | Local storage usage and cleanup, diagnostics and recovery entry points. |
-| **Developer** | FPS monitor and the experimental-feature switches. |
-| **About** | Version, channel, software updates, license, and platform information. |
+| Group | Section | What you can adjust |
+| --- | --- | --- |
+| Basics | **General** | Language, what closing Vibex does, startup, launch at login, **Setup guide**, network proxy, system notifications, Vibex TUI. |
+| Basics | **Appearance** | 36 paired light/dark themes (18 color families), workbench background, window scale, interface and code fonts, motion, contrast. |
+| Basics | **Shortcuts** | View, change, and reset keyboard shortcuts. |
+| Workspace | **Workbench** | Sidebar view, default new-session location, preview window host, layout memory, Git change count, editor autosave. |
+| Workspace | **Session** | Conversation content width, timeline display, message reactions, **auto-update session title**, message queue, auto-continue, Agent notifications. |
+| Workspace | **Archived sessions** | Archive Center: automatic archiving window, plus restore and permanent delete for archived sessions, folders, and session groups. |
+| Tools & Control | **Terminal** | Default shell, the starting directory for new terminals, and where a terminal opens. |
+| Tools & Control | **Browser** | Start page, search engine, frame quality, downloads, and login state. |
+| Tools & Control | **Computer use** | Driver installation, system permissions, **isolated virtual desktop**, approval policy, panel, and timeout. |
+| Tools & Control | **Phone control** | **Live preview**, **Relay live preview** policy, and **Preview size** for Android virtual screens. |
+| Connections | **Remote instances** | SSH / WSL remote runtimes, pairing links, paired devices, compatibility, and uninstall. |
+| Connections | **External control** | Rebuilt around quick connect: toggle the authenticated Operator Access surface for scripts, CLIs, and external MCP clients; manage tokens, policy presets, client snippets, and the audit log. |
+| Connections | **IM channels** (beta) | Appears after the switch under **Developer → Experimental features**: Telegram bots, pairing, session bindings, and reply language. |
+| System | **Data & Diagnostics** | Local storage usage and cleanup, diagnostics and recovery entry points. |
+| System | **Developer** | FPS monitor and the experimental-feature switches. |
+| System | **About** | Brand summary, version, channel, **Software update** (automatic updates and update prompts toggles), release notes, **Contact & feedback**, and license. |
 
 ## General
 
@@ -33,23 +34,22 @@ A **Search settings** field at the top jumps straight to an option by name or ke
 | --- | --- |
 | **Language** | System default, plus English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Português (Brasil), and Русский. |
 | **When closing Vibex** | One of two outcomes: **Run in background** (stays in the system tray, the default) or **Quit**. An older close-to-tray switch keeps its meaning through the migration. |
-| **Vibex TUI** | Let a TUI on this machine attach to this runtime. When off, the TUI reports the locked home and offers other ways in. |
-| **Network proxy** | Route Vibex requests and Agent tools through a local or corporate proxy. Supports `http`, `https`, `socks5`, and `socks5h`; the address is validated. |
 | **Startup** | Restore the workbench or start a new session. |
 | **Launch at login** | Start Vibex when you sign in. |
+| **Setup guide** | Click **Open** anytime to reopen the four-step first-launch wizard for language, theme, Agents, and initial workspace setup. |
+| **Network proxy** | Route Vibex requests and Agent tools through a local or corporate proxy. Supports `http`, `https`, `socks5`, and `socks5h`; the address is validated. |
 | **System notifications** | Master switch for desktop notifications. |
-| **Update prompts** | Show the title-bar update button and panel. Background checks stay on. |
-| **Automatic updates** | On by default. A signed release is downloaded automatically; install it in-app or when you quit. When running under Rosetta 2 on Apple Silicon, the updater detects the host and fetches the native `arm64` package; on Linux installs managed by AUR (`pacman`), Nix, or Flatpak, upgrades are delegated to the package manager and reconciled on restart. A build without the embedded verification key says so plainly instead of silently skipping the check. |
-
-<Note>
-  Automatic updates only accept the same channel. RC builds see only `-rc.*`; Stable sees only stable versions. A channel never falls through to another.
-</Note>
+| **Vibex TUI** | Let a TUI on this machine attach to this runtime (loopback only; not remote access). When off, the TUI reports the locked home and offers other ways in. |
 
 ## Appearance
 
 Controls theme mode (system / light / dark), window scale (75%–200%), **interface font** and **code font** size and weight, **reduced motion**, **pause animation when inactive**, and **high contrast**. The code font also affects code blocks, the editor, and the terminal.
 
-**Theme** uses three preview cards for **system** / **light** / **dark**, each drawing a miniature workbench in the resolved palette. **Light theme** and **dark theme** are independent dropdowns that show a color swatch and the theme name. Twenty themes ship: light includes Vibex Light, Catppuccin Latte, Gruvbox Light, Solarized Light, GitHub Light, Rosé Pine Dawn, Everforest Light, Ayu Light, One Light, and Kanagawa Lotus; dark includes Vibex Dark, Catppuccin Mocha, Gruvbox Dark, Tokyo Night, Nord, Rosé Pine, Everforest Dark, Ayu Dark, Dracula, and Kanagawa Wave. You can add a JSON theme that only overrides the colors you want in the runtime home's `themes` folder; missing colors are resolved against the background the theme is used on.
+**Theme** uses three preview cards for **system** / **light** / **dark**, each drawing a miniature workbench in the resolved palette. Below, the swatch picker organizes **36 paired light/dark themes (18 color families)** in a compact two-row grid (click **Show more themes** / **Show fewer themes** to expand the full list) while still letting you choose independent light and dark themes:
+
+- **18 complete paired color families**: Vibex, Catppuccin (Latte / Mocha), Gruvbox, Solarized, GitHub, One, Tokyo Night (Day / Night), Nord, Dracula, Rosé Pine (Dawn / Main), Everforest, Ayu, Kanagawa (Lotus / Wave), Flexoki, Monokai Pro, Night Owl, Oxocarbon, and Vesper.
+
+You can add a JSON theme that only overrides the colors you want in the runtime home's `themes` folder; missing colors are resolved against the background the theme is used on.
 
 **Workbench background** places your own image behind the workbench: still, GIF, or animated WebP, with **fill**, **fit**, or **stretch** and an adjustable veil. In the light appearance the background is treated as glass; the startup loading page stays opaque. Images are imported like project icons and stored under the runtime home.
 
@@ -89,7 +89,7 @@ See [SSH and WSL remote runtimes](/en/ssh-runtime).
 
 **External control** (Operator Access) is always visible and disabled by default. When enabled, it exposes an authenticated HTTP API, SSE event stream, and Streamable HTTP MCP endpoint on `127.0.0.1:8766` (configurable) so scripts, CLIs, and external MCP clients can operate the current runtime under explicit policy bounds.
 
-This page lets you:
+Rebuilt around quick connect, this page lets you:
 
 - Toggle the listener address and port, and configure public mode, `allowed_hosts`, and `allowed_origins`.
 - Issue, inspect, and revoke tokens with `observer` / `operator` / `approver` / `admin` presets or fine-grained scopes, workspace allowlists, and Agent allowlists.
@@ -104,6 +104,7 @@ See [External control (Operator Access)](/en/external-control).
 Controls conversation content width (narrow / standard / full), timeline display (**turn preview rail**, **Agent generation status**, **reasoning display**, **expand reasoning by default**, **command card rendering**, **file edit card rendering**, **Auto-collapse tool calls**), and queue behavior:
 
 - **Message reactions**: let an Agent add emoji reactions to your messages, on by default. Turning it off stops new reactions while the ones already recorded stay visible; the same switch decides whether the runtime offers the `vibex_react` tool.
+- **Auto-update session title**: let an Agent call `vibex_set_session_title` at the start of each turn to align the session title with your latest message; manually renamed titles are never overwritten.
 - **Queue sending**: automatic or manual.
 - **Message send key**: Enter or Cmd/Ctrl+Enter.
 - **Auto-continue**: let eligible turns advance on their own; stops when input is needed. On by default.
@@ -111,12 +112,12 @@ Controls conversation content width (narrow / standard / full), timeline display
 - **Remembered runtime** / **Auto-continue defaults**: clear remembered choices.
 - **Agent configuration**: open the Config Center's Agents section.
 
-## Archived sessions
+## Archived sessions (Archive Center)
 
-Archived sessions keep their full timeline and leave the sidebar. This page lets you:
+The Archive Center stores archived sessions, folders, and session groups with their full timelines and structure intact, out of the sidebar. This page lets you:
 
 - Set the **automatic archiving** idle window (off, or 1–14 days). It applies per project/folder and archives only idle, settled sessions with no running turn; pinned sessions and delegated children are never archived.
-- View archived sessions and **Restore** or **Delete** them permanently.
+- Browse archived sessions (each row shows its Agent logo), folders, and session groups, and **Restore** or **Delete** them permanently.
 - **Delete all** archived sessions.
 
 Archiving is reversible; deleting is not. Undo a mistaken archive here.
@@ -150,12 +151,23 @@ Computer use is off by default. This page lets you:
 
 - Install and detect the desktop driver.
 - Review operating-system permissions (Accessibility, Screen Recording).
+- Toggle **Isolated virtual desktop** (runs Agent apps inside Linux `Xvfb` or a dedicated Windows Win32 desktop without disrupting your main desktop).
 - Set the approval policy (**Allow** / **Ask** / **Deny**) and whether the Agent may operate Vibex's own windows.
-- Open the computer-use panel in **Window** or **Floating** mode.
+- Open the computer-use panel in **Window** (interactive full window) or **Floating** (minimalist PiP) mode, and toggle **Open automatically**.
 - Set the timeout for one desktop call.
 - See the platform's capabilities and the experimental Wayland path.
 
 See [Computer use](/en/computer-use).
+
+## Phone control
+
+Controls live-preview streaming and bandwidth policy when viewing a paired Android phone's virtual screen on desktop:
+
+- **Live preview**: stream real-time frames while the preview window is open (static frames are automatically skipped); when off, view single-step snapshots in the timeline only.
+- **Relay live preview**: choose **Any route** (default, allows live streaming over Relay) or **Direct only** (streams only over LAN / Tailscale direct routes). If the connected Relay disables phone live preview (`VIBEX_RELAY_ALLOW_PHONE_LIVE_PREVIEW=false`), the page notes it and automatically restricts live preview to direct routes.
+- **Preview size**: set the longest-edge pixel budget to balance clarity and bandwidth.
+
+Enabling Phone control requires authorization on both Android (**Settings → Phone control**) and desktop (**Pair mobile → Paired devices**). See [Phone control (Android virtual screen)](/en/phone-control) for the complete walkthrough.
 
 ## Shortcuts
 
@@ -192,10 +204,16 @@ The channel list is on the left and the selected channel's settings on the right
 
 ## About
 
-Shows the current **version** and **channel** (Preview / ReleaseCandidate / Stable), platform information, and license, plus:
+Presents a frameless brand summary with the current **version**, **channel** (Preview / ReleaseCandidate / Stable), platform information, and license, plus:
 
-- **Software update**: state and actions (**Check now** / **Download update** / **Install update** / **Restart now** / **Open release** / **Retry**). The manifest is signature-verified; a failed check never installs. An interrupted download resumes from its retained partial file, so a large package on a slow link is no longer cancelled by a total timeout. The card shows the **latest version**, **publication time**, and **download size**, and renders the release notes as Markdown (**What's new in Vibex**); with no update it shows the installed version's notes.
-- **Environment summary**: copyable, non-sensitive environment information to attach to a report.
-- **Source code** / **Changelog**: open the repository and release notes.
+- **Software update**: update state and actions (**Check now** / **Download update** / **Install update** / **Restart now** / **Open release** / **Retry**), along with the two update preference switches moved from **General**:
+  - **Automatic updates** (on by default): automatically downloads signed releases so you can install in-app or on quit. On Apple Silicon under Rosetta 2 it detects the host and fetches native `arm64` packages; on Linux installs managed by AUR (`pacman`), Nix, or Flatpak, upgrades are delegated to the package manager.
+  - **Update prompts**: controls the title-bar update button and panel while background security checks remain active.
+- **Release notes**: browse published Markdown release notes directly inside the app.
+- **Contact & feedback**: direct links for **Issues & feedback** (GitHub Issues) and **Contact us**, plus a copyable non-sensitive **Environment summary** and **Source code** link.
+
+<Note>
+  Automatic updates only accept the same channel. RC builds see only `-rc.*`; Stable sees only stable versions. A channel never falls through to another. A build without the embedded verification key states plainly that the release signing key is missing.
+</Note>
 
 When reporting a problem, include the version, channel, platform, and structured error code—not a full log.

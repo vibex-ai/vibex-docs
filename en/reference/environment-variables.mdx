@@ -39,6 +39,8 @@ description: "Reference for self-hosted runtime, Relay, and desktop configuratio
 | Variable | Description |
 | --- | --- |
 | `CUA_DRIVER_RS_ENABLE_WAYLAND` | Set to `1` to enable the experimental Linux Wayland path. By default only X11 windows are visible; some compositors still cannot do background input. |
+| `VIBEX_COMPUTER_VIRTUAL_DESKTOP` | Set to `1` to request an isolated virtual desktop in the computer-use helper on supported platforms (Linux `Xvfb` / Windows dedicated Win32 desktop). |
+| `VIBEX_COMPUTER_VIRTUAL_DESKTOP_DIR` | Directory used to store private driver sockets and state files for the isolated virtual desktop. |
 
 ## Headless runtime `vibex-server`
 
@@ -112,7 +114,7 @@ These variables override the runtime's built-in External control listener or sup
 | `RELAY_PORT` | — | Shorthand used only when `VIBEX_RELAY_BIND_ADDR` is absent: a bare port, bound to `127.0.0.1:{port}`. |
 | `VIBEX_RELAY_HOST_BIND` | `127.0.0.1` | **Compose-file only**: the host-side address the port is published on, not the in-container bind. |
 | `VIBEX_RELAY_SITE_ADDRESS` | — | The public domain used by the Caddy profile. |
-| `VIBEX_RELAY_ROOM_TTL_MS` | `3600000` | How long a room lives (milliseconds). |
+| `VIBEX_RELAY_ROOM_TTL_MS` | `3600000` | Idle room timeout (milliseconds); measured from active heartbeats so heartbeating PC rooms are not prematurely evicted. |
 | `VIBEX_RELAY_BRIDGE_TIMEOUT_MS` | `30000` | Compatibility bridge timeout (milliseconds). |
 | `VIBEX_RELAY_HEARTBEAT_TIMEOUT_MS` | `45000` | Heartbeat timeout (milliseconds). |
 | `VIBEX_RELAY_MAX_ROOMS` | `1024` | Maximum number of rooms. |
@@ -126,6 +128,7 @@ These variables override the runtime's built-in External control listener or sup
 | `VIBEX_RELAY_MAX_REQUESTS_PER_WINDOW_PER_ROOM` | `120` | Requests per room per window. |
 | `VIBEX_RELAY_MAX_QUEUE_BYTES_PER_CONNECTION` | `4194304` | Queue limit per connection (4 MiB). |
 | `VIBEX_RELAY_MAX_BANDWIDTH_BYTES_PER_WINDOW` | `16777216` | Bandwidth limit per window (16 MiB). |
+| `VIBEX_RELAY_ALLOW_PHONE_LIVE_PREVIEW` | `true` | Whether this Relay allows Android Phone control live preview streams (exposed as `features.phoneLivePreview` in `/api/info`); when `false`, desktop limits live preview to direct routes. |
 | `VIBEX_RELAY_MAX_TRAFFIC_BYTES` | unset (off) | Optional global cumulative traffic cap; accepts raw bytes or `B`/`KB`/`MB`/`GB`/`TB`/`KiB`/`MiB`/`GiB`/`TiB` (for example `100GiB`). |
 | `VIBEX_RELAY_TRAFFIC_LIMIT_MODE` | `monthly` | Traffic quota period: `daily` (UTC calendar day), `weekly` (ISO-8601 UTC week), `monthly` (resets monthly on `VIBEX_RELAY_TRAFFIC_RESET_DAY`), or `total` (cumulative lifetime total). |
 | `VIBEX_RELAY_TRAFFIC_RESET_DAY` | `1` | Optional monthly quota reset day (`1`–`31` UTC, clamped to month end in shorter months), used only in `monthly` mode; exposed in `/api/info` as `limits.trafficResetDay`. |

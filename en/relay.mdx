@@ -34,7 +34,7 @@ Image tag rules match the headless runtime: `rc` follows the latest release cand
 | Endpoint | Purpose |
 | --- | --- |
 | `GET /health` | Status, uptime, active rooms, active connections, and `trafficQuota` snapshot; still returns `200 OK` (`trafficQuota.exceeded: true`) when the traffic quota is exhausted so container health checks stay green. |
-| `GET /api/info` | Capability flags (`pcWebsocket`, `deviceWebsocket`, `websocketFrames`, `pushProviderConfigured`), active limits, and `trafficQuota` state. |
+| `GET /api/info` | Capability flags (`pcWebsocket`, `deviceWebsocket`, `websocketFrames`, `pushProviderConfigured`, `features.phoneLivePreview`), active limits, and `trafficQuota` state. |
 | `GET /ws` | Full-duplex WebSocket between the PC and devices. Returns HTTP 503 (`relay_traffic_limit_exceeded`) when the traffic quota is exhausted. |
 | `POST /api/rooms/{room_id}/pair` | Compatibility bridge. |
 | `POST /api/rooms/{room_id}/command` | Compatibility bridge. |
@@ -75,7 +75,7 @@ Every Relay limit is bounded. Active values are reported by `/api/info`; for the
 | Setting | Default |
 | --- | --- |
 | Listen address | `127.0.0.1:9700` (`0.0.0.0:9700` inside the container image) |
-| Room TTL | `3600000` ms |
+| Idle room TTL | `3600000` ms (measured from active heartbeats; heartbeating PC rooms survive overnight) |
 | Bridge timeout / heartbeat timeout | `30000` ms / `45000` ms |
 | Maximum rooms / maximum total connections | `1024` / `4096` |
 | PC connections per room / devices per room | `1` (cannot be raised) / `8` |
@@ -83,6 +83,7 @@ Every Relay limit is bounded. Active values are reported by `/api/info`; for the
 | Request body limit / WebSocket frame limit | `1 MiB` / `2 MiB` |
 | Requests per room per window | `120` (window `1000` ms) |
 | Queue per connection / bandwidth per window | `4 MiB` / `16 MiB` |
+| Phone live preview (`VIBEX_RELAY_ALLOW_PHONE_LIVE_PREVIEW`) | `true` (set to `false` to disallow phone live preview streams through this Relay) |
 | Max concurrent connections per IP | `32` |
 | Connection attempts / room creates per IP per window | `120` / `20` (IP window `60000` ms) |
 | Max tracked client IPs | `65536` |
@@ -124,7 +125,8 @@ Public-facing Relays can opt into layered anti-abuse protection (all disabled by
 - **Dual-layer daily and per-entity caps**: Pair a global daily cap (`VIBEX_RELAY_MAX_DAILY_TRAFFIC_BYTES`) with a monthly quota to prevent one-day exhaustion, and optionally cap daily traffic per client IP (`VIBEX_RELAY_MAX_TRAFFIC_BYTES_PER_IP_PER_DAY`) or per room (`VIBEX_RELAY_MAX_TRAFFIC_BYTES_PER_ROOM_PER_DAY`).
 - **Sustained + burst token buckets**: Use `VIBEX_RELAY_SUSTAINED_BYTES_PER_SEC_PER_ROOM` / `VIBEX_RELAY_BURST_BYTES_PER_ROOM` and `VIBEX_RELAY_SUSTAINED_BYTES_PER_SEC_PER_IP` / `VIBEX_RELAY_BURST_BYTES_PER_IP` to bound sustained relay throughput per room or IP while allowing short bursts.
 - **Escalating IP penalty box**: When a client IP reaches `VIBEX_RELAY_IP_PENALTY_THRESHOLD` rate-limit or abuse violations within `VIBEX_RELAY_IP_PENALTY_WINDOW_MS` (default `300000` ms), Relay temporarily bans it starting at `VIBEX_RELAY_IP_BAN_BASE_MS` (default `600000` ms) with exponential backoff up to `VIBEX_RELAY_IP_BAN_MAX_MS` (default `86400000` ms).
-- **Liveness probes and reconnect takeover**: Relay sends server-initiated WebSocket Ping probes to clients advertising `ws_ping_v1` to evict idle half-open sockets, and supports seamless same-peer slot takeover when a peer reconnects immediately after a network handoff.
+- **Phone live preview policy and flow control**: Relay allows Android Phone control live preview streams by default (`VIBEX_RELAY_ALLOW_PHONE_LIVE_PREVIEW=true`), paired with end-to-end flow control to avoid queue starvation. Set it to `false` to save relay bandwidth (desktop detects this in **Settings → Phone control** and restricts live preview to direct routes while keeping single-step screenshots and actions working).
+- **Liveness probes and reconnect takeover**: `VIBEX_RELAY_ROOM_TTL_MS` acts as an idle timeout based on active heartbeats so heartbeating PC rooms survive overnight; Relay sends server-initiated WebSocket Ping probes to clients advertising `ws_ping_v1` to evict idle half-open or dead sockets, and supports seamless same-peer slot takeover when a peer reconnects immediately after a network handoff.
 
 ## Zero-knowledge verification
 

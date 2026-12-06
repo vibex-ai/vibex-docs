@@ -83,6 +83,14 @@ Vibex 有兩條形式不同的配對路徑，不要混用：
 
 裝置授權撤銷後，該裝置的所有活動連線立即收到 `device_revoked`。執行階段關閉時傳送 `server_shutdown`，排空監聽並釋放 socket。
 
+## 反向裝置 RPC 與手機虛擬副屏
+
+同一條 Direct 或 Relay v2 加密通道還承載服務端發起的反向裝置 RPC（`device_rpc_request` / `device_rpc_response`）、客戶端主動上報的 `device_event` 以及 `phone_screen_frame` 二進位訊框：
+
+- **能力宣告**：支援虛擬副屏的 Android 客戶端在 `hello` 中宣告 `android_vscreen.v1`；支援即時畫面推流時宣告 `android_vscreen.stream.v1`；支援稀疏無障礙樹本地 OCR 融合時宣告 `android_vscreen.ocr.v1`（OCR 辨識節點帶有 `source: "ocr"`）。
+- **反向 RPC 方法**：涵蓋 `device.phone.status`、`list_apps`、`launch_app`、`observe`、`act`、`handoff`、`app_policy_list|set|reset`、`session_end`、`ocr_status` 與 `stream_start|stop`。錯誤統一回傳 `{code, message, retryable}`；當裝置最後一條活動通訊端斷開時，未完成請求立即失敗並派發 `phone.device_disconnected`。
+- **靜態幀與即時串流隔離**：單步 `observe` 產生的 `phone_screen_frame` 二進位訊框必須繫結經過認證的 `device_id` 與 `request_id`（防止跨裝置偽造）；即時預覽幀攜帶 `phone-stream-*` 前綴的 `stream_id` 且**不帶** `request_id`，兩者皆無的幀會被直接拒絕。即時串流預設 `5 fps / 480 px / quality 55`（高清檔 `8 fps / 720 px / quality 70`），僅在桌面預覽窗開啟時啟流、跳過無變化像素幀，並在每一跳採用 latest-value 丟舊保新與端對端流控。
+
 ## 權限模型
 
 `RemoteDevicePermissionLevel` 有三個取值，序列化為 `read_only` / `approve_only` / `full_control`：
@@ -120,7 +128,8 @@ Relay 上的端點是 `/health`、`/api/info`、`/ws`、`/api/rooms/{room_id}/pa
 - **配對轉錄繫結**：經 Relay 認領配對時，轉錄雜湊與臨時證明必須繫結 `Ready` 訊框攜帶的權限上下文，確保已認識的裝置重新配對時通過轉錄校驗。
 - **會話事件泵生命週期**：桌面端替換或斷開某臺裝置的 Relay 會話時，必須顯式中止該會話的 `GatewayEventTasks` 事件泵，避免殘留任務持續封裝事件造成假流量與心跳逾時。
 - **流量配額與反濫用准入**：Relay 支援可選的全域累計流量配額（`daily` / `weekly` / `monthly` / `total`，按月週期可透過 `VIBEX_RELAY_TRAFFIC_RESET_DAY` 自訂結算日並經 `limits.trafficResetDay` 暴露）、按日上限、單 IP 與單房間按日上限、持續速率與突發權杖桶，以及觸發上限後的遞增式 IP 懲罰名單；全域配額超限時向活動連線傳送 `relay_traffic_limit_exceeded` 並中斷連線，新請求回傳 HTTP 503，但 `/health` 與 `/api/info` 仍回傳 `200 OK` 並報告 `trafficQuota.exceeded: true`。客戶端據此區分官方中繼（`official_relay_traffic_limit_exceeded`）與自建中繼（`relay_traffic_limit_exceeded`）。
-- **重連韌性與活性探測**：客戶端每次重連產生全新的暫時 `RelayPeerId`；Relay 支援同對端槽位接管與半開閒置連線驅逐，並僅向握手時宣告 `ws_ping_v1` 能力的現代客戶端傳送伺服器端 WebSocket Ping 探測（保持舊客戶端向後相容），行動端回到前景或重試時可立即喚醒重連迴圈。
+- **手機即時預覽策略與房間空閒逾時**：Relay 透過 `VIBEX_RELAY_ALLOW_PHONE_LIVE_PREVIEW`（預設 `true`，在 `/api/info` 中暴露為 `features.phoneLivePreview`）控制是否允許經該 Relay 推送手機即時預覽串流；`VIBEX_RELAY_ROOM_TTL_MS` 按最近活躍心跳計算空閒逾時，保持心跳的 PC 房間可跨夜存活；Relay RPC 非同步派發，避免慢操作阻塞轉發迴圈。
+- **重連韌性與活性探測**：客戶端每次重連產生全新的暫時 `RelayPeerId`；Relay 支援同對端槽位接管與半開閒置／離線連線驅逐，並僅向握手時宣告 `ws_ping_v1` 能力的現代客戶端傳送伺服器端 WebSocket Ping 探測（保持舊客戶端向後相容），行動端回到前景或重試時可立即喚醒重連迴圈。
 
 本地檢查：
 

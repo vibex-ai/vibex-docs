@@ -83,6 +83,14 @@ When a client detects a sequence-number or cursor gap, it returns `resync_requir
 
 After a device grant is revoked, every active connection for that device immediately receives `device_revoked`. When the runtime shuts down, it sends `server_shutdown`, drains listeners, and releases sockets.
 
+## Reverse device RPC and phone virtual screen
+
+The same encrypted Direct or Relay v2 channel also carries server-initiated reverse device RPCs (`device_rpc_request` / `device_rpc_response`), client-emitted `device_event` messages, and `phone_screen_frame` binary frames:
+
+- **Capability advertisement**: Android clients supporting the virtual screen advertise `android_vscreen.v1` in `hello`; live preview streaming adds `android_vscreen.stream.v1`; local sparse-screen OCR fusion adds `android_vscreen.ocr.v1` (OCR-detected nodes carry `source: "ocr"`).
+- **Reverse RPC methods**: covers `device.phone.status`, `list_apps`, `launch_app`, `observe`, `act`, `handoff`, `app_policy_list|set|reset`, `session_end`, `ocr_status`, and `stream_start|stop`. Errors use a uniform `{code, message, retryable}` payload; when a device's last active socket closes, in-flight calls fail immediately and emit `phone.device_disconnected`.
+- **Snapshot vs. live-stream isolation**: single-step `observe` `phone_screen_frame` binary frames must bind the authenticated `device_id` and matching `request_id` (preventing cross-device spoofing); live preview frames carry a `phone-stream-*` `stream_id` and **no** `request_id`, and frames missing both are rejected outright. Live streams default to `5 fps / 480 px / quality 55` (detail tier `8 fps / 720 px / quality 70`), start only while the desktop preview window is open, skip unchanged pixel frames, and use latest-value dropping plus end-to-end flow control at every hop.
+
 ## Permission model
 
 `RemoteDevicePermissionLevel` has three values, serialized as `read_only` / `approve_only` / `full_control`:
@@ -120,7 +128,8 @@ Implementation and compatibility boundaries:
 - **Pairing transcript binding**: when claiming a pairing over Relay, the transcript hash and ephemeral proof must bind the permission context carried in the `Ready` frame so known devices re-pairing pass transcript verification.
 - **Session event pump lifecycle**: whenever the desktop replaces or disconnects a device's Relay session, it must explicitly abort that session's `GatewayEventTasks` pump so lingering tasks do not keep framing events and causing phantom traffic or heartbeat timeouts.
 - **Traffic quotas and anti-abuse admission**: Relay supports an optional global cumulative traffic quota (`daily` / `weekly` / `monthly` / `total`, with a customizable monthly reset day via `VIBEX_RELAY_TRAFFIC_RESET_DAY` exposed as `limits.trafficResetDay`), global daily caps, per-IP and per-room daily caps, sustained/burst token buckets, and an escalating IP penalty box. When the global quota is exceeded, active connections receive `relay_traffic_limit_exceeded` and close, and new requests return HTTP 503, while `/health` and `/api/info` continue returning `200 OK` with `trafficQuota.exceeded: true`. Clients distinguish the official relay (`official_relay_traffic_limit_exceeded`) from self-hosted Relays (`relay_traffic_limit_exceeded`).
-- **Reconnection resilience and liveness probes**: clients mint a fresh ephemeral `RelayPeerId` on every reconnect attempt; Relay supports same-peer slot takeover and idle half-open socket eviction, and sends server WebSocket Ping probes only to peers advertising the `ws_ping_v1` capability (preserving backward compatibility with older clients), while mobile foreground resume and retry immediately wake the reconnect loop.
+- **Phone live preview policy and idle room timeout**: Relay controls whether phone live preview streams may traverse it via `VIBEX_RELAY_ALLOW_PHONE_LIVE_PREVIEW` (default `true`, exposed in `/api/info` as `features.phoneLivePreview`); `VIBEX_RELAY_ROOM_TTL_MS` acts as an idle timeout measured from active heartbeats so heartbeating PC rooms survive overnight; and Relay RPCs are dispatched asynchronously so slow calls do not block the forwarding loop.
+- **Reconnection resilience and liveness probes**: clients mint a fresh ephemeral `RelayPeerId` on every reconnect attempt; Relay supports same-peer slot takeover and idle half-open or dead socket eviction, and sends server WebSocket Ping probes only to peers advertising the `ws_ping_v1` capability (preserving backward compatibility with older clients), while mobile foreground resume and retry immediately wake the reconnect loop.
 
 Local checks:
 

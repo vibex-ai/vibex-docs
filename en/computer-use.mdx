@@ -45,14 +45,20 @@ Whatever the policy, these always require a per-action decision or are refused o
 
 The approval card names the target application, action class, and reason; destructive and foreground actions also carry a screenshot of the target window. The screenshot is for the card and is never returned as tool content.
 
-## Panel and emergency stop
+## Isolated virtual desktop and preview panel
 
-Open the panel from **Settings → Computer use → Panel**:
+Under **Settings → Computer use**, enable **Isolated virtual desktop** to launch and drive Agent apps on a dedicated virtual desktop without stealing focus or disrupting your main desktop:
 
-- **Window**: a separate window for longer observation.
-- **Floating**: a small strip that stays above other windows where the platform allows it.
+- **Linux**: automatically starts an isolated headless `Xvfb` display (default `1280×800×24`) with a private `cua-driver` socket.
+- **Windows**: creates a dedicated Win32 desktop (`WinSta0\VibexAgentDesktop`) via `CreateDesktopW`, compositing frames and delivering input on the inactive desktop.
+- **macOS**: currently falls back automatically to the non-focus-stealing background input path on the host desktop.
 
-The panel opens by itself when an Agent starts using computer use (**Settings → Computer use → Open automatically**, on by default). It floats without taking the keyboard, so you can keep typing. It is a switch of its own rather than a side effect of the master switch: turn it off when you want the capability without a window appearing. Closing the panel keeps it closed until the next Agent starts, and a refused call never pops one open.
+Open the panel from **Settings → Computer use → Panel** and switch freely between two window modes:
+
+- **Floating (minimalist PiP)**: frameless rounded picture-in-picture window filled edge-to-edge by the live frame; drag anywhere to move, double-click to expand to the full window, and hover the top-right corner for quick controls.
+- **Window (interactive full window)**: single compact top toolbar with **direct mouse click, right-click, scroll wheel, and keyboard input forwarding** straight into the Agent's virtual (or host) desktop; the action log drawer starts collapsed so the screen fills the viewport.
+
+The panel opens by itself when an Agent starts using computer use (**Settings → Computer use → Open automatically**, on by default). It floats as a PiP window without taking the keyboard, so you can keep typing. It is a switch of its own rather than a side effect of the master switch: turn it off when you want the capability without a window appearing. Closing the panel keeps it closed until the next Agent starts, and a refused call never pops one open.
 
 The panel shows what the Agent sees, the current action, and the redacted ledger. Its **emergency stop**:
 
@@ -81,8 +87,8 @@ The computer-use driver is a separate daemon, so Vibex reclaims it when you stop
 | Platform | Status |
 | --- | --- |
 | macOS | Supported; requires Accessibility and Screen Recording. |
-| Windows | Supported; the driver runs as the current user. |
-| Linux X11 | Supported; background input and window capture are available. |
+| Windows | Supported; the driver runs as the current user, with isolated virtual desktop and multi-instance window resolution. |
+| Linux X11 | Supported; background input, window capture, and `Xvfb`-based isolated virtual desktop are available. |
 | Linux Wayland | Experimental; by default only X11 windows are visible. `CUA_DRIVER_RS_ENABLE_WAYLAND=1` enables a graded path; some windows still cannot be driven in the background. |
 | Headless runtime | Unsupported; there is no desktop session to act on. |
 | Remote runtime | Live desktop hop is unsupported; the panel states why. |
