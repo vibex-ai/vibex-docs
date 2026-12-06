@@ -53,7 +53,7 @@ or `relayImage` from `/snippets/release.mdx` and reference them with `{...}`.
   version. The changelog index must still read the current version from the
   snippet.
 
-## Content boundaries
+## Documentation scope
 
 Document released or demonstrably implemented desktop, mobile, Remote v2,
 Relay, Agent, provider, workspace, editor, Git, terminal, preview, settings,
