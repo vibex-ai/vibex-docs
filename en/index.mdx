@@ -19,14 +19,14 @@ The desktop can either **act as the authoritative runtime itself** or **connect 
   <Card title="Start here" icon="rocket" href="/en/quickstart">
     Install the desktop and complete your first Agent task.
   </Card>
-  <Card title="Core concepts" icon="book-open" href="/en/concepts">
-    Projects, workspaces, sessions, runtimes, and providers.
+  <Card title="Vibex Bot (beta)" icon="bot" href="/en/vibex-bot">
+    Autonomous assistant workspace with 3D avatars, persistent memory, multi-bot rooms, and project session custody.
+  </Card>
+  <Card title="Repo Hub (beta)" icon="git-pull-request" href="/en/repo-hub">
+    Manage GitHub, GitLab, Forgejo, and Gitea PRs, Issues, CI Runs, Releases, and Projects V2 in one workbench.
   </Card>
   <Card title="Phone control (Android virtual screen)" icon="smartphone" href="/en/phone-control">
     Let desktop Agents operate a paired Android phone on an isolated virtual display without interrupting your main screen.
-  </Card>
-  <Card title="Vibex TUI" icon="terminal" href="/en/tui">
-    Use the same runtime from a terminal, over SSH, or in tmux.
   </Card>
   <Card title="Providers and gateway" icon="network" href="/en/providers-and-gateway">
     Shared Providers, route groups, and the local model gateway.
@@ -38,25 +38,28 @@ The desktop can either **act as the authoritative runtime itself** or **connect 
 
 ## What you can do with Vibex
 
-- Follow Markdown replies, reasoning, plans, tool calls, process details, attachments, approvals, and elicitation forms in a structured timeline.
-- Compose input with `/` commands and Prompts, `@` files and Agents, `$` Skills, and attachments.
-- Delegate work to child Agents, keep a task open across rounds, follow up, accept or cancel, and track long turns with goals.
+- Follow Markdown replies, reasoning, plans, tool calls, process details, attachments, approvals, elicitation forms, and Agent-rendered **Intelligent UI** surfaces (KPI summaries, expandable tables, blocking confirmation forms, native charts, MCP Apps, pinned views, and sandboxed HTML canvases) in a structured timeline.
+- Compose input with `/` commands and Prompts, `@` files/sessions/Agents/Bots, `$` Skills, predicted next-input suggestions (`Tab` to accept), Helper AI **Prompt Rephraser** (`Cmd/Ctrl+Shift+I`), and attachments.
+- Delegate work to child Agents, keep a task open across rounds, follow up, accept or cancel, track long turns with goals, or open multiple sessions side by side with **ad-hoc split panes** (`Alt`-click, context menu, or drag from the sidebar).
+- Enable **[Vibex Bot (beta)](/en/vibex-bot)**: create autonomous assistants with procedural 3D avatars, persistent memory and dream distillation, multi-bot group rooms, scheduled routines, and Git worktree project session custody.
 - Let Vibex download, upgrade, and uninstall supported Agent runtimes, and configure model Providers per Agent.
 - Fail over across shared Providers, route groups, and the local gateway, with protocol translation.
-- Search, edit, save, rename, and preview files in the file tree and editor.
-- Inspect Git status, diffs, history, and blame; create branches, commit, and push; run parallel tasks in isolated Git worktrees.
+- Multi-select, drag-and-drop, quick-open, search, edit, save, rename, and preview files in the file tree and editor.
+- Inspect Git status, diffs, history, and blame; generate commit messages with Helper AI; handle diverged pulls and conflicts; create branches, commit, and push; run parallel tasks in isolated Git worktrees.
+- Enable **[Repo Hub (beta)](/en/repo-hub)**: reuse locally signed-in `gh`, `glab`, or `tea` across desktop, mobile, Bot, IM channels, and External Control to manage PRs, Issues, CI Runs, Releases, stacked PRs, and GitHub Projects V2.
 - Use a native PTY with ANSI emulation in multiple terminal tabs and splits; scrollback search, vector box-drawing and a bundled Nerd Font keep tables and status icons aligned.
 - Watch pages in the embedded browser and let an Agent read and operate them; with approval, let an Agent operate the local desktop (including an isolated virtual desktop and minimalist PiP floating preview).
 - Enable **[Phone control (Android virtual screen)](/en/phone-control)**: let desktop Agents drive a paired Android phone on an isolated virtual display with built-in Wireless Debugging self-pairing, cellular-only no-Wi-Fi control, screen-off wake, live preview, per-app policies, biometric strong confirmation, and seamless main-screen handoff.
 - Install MCP servers and Skills from in-app markets, write reusable Prompts, and scope each resource per Agent.
 - Queue follow-ups, steer a running turn, schedule a send for later, or let auto-continue carry a turn to completion.
-- Filter usage by time, Agent, Provider, model, project, and session, inspect subscription accounts and quotas across 16 user-visible Agents, and open the interactive Context Map (Treemap / Grid) from the composer token hover card.
-- Search every conversation, import local Agent history, clone sessions and native state across instances for all user-visible Agents, and archive and restore sessions, folders, and session groups in the **Archive Center**.
+- Filter usage by preset or custom date range, Agent, Provider, model, project, and session with cross-instance aggregation, inspect subscription accounts and quotas across 16 user-visible Agents, and open the interactive Context Map (Treemap / Grid) from the composer token hover card.
+- Use **Global search** (`cmd-k`, with `@host` cross-instance filtering) across sessions, Agents, settings, and actions; import local Agent history; clone sessions and native state across instances for all user-visible Agents; and archive and restore sessions, folders, and session groups in the **Archive Center**.
+- Manage local, SSH/WSL, and self-hosted runtimes together in the **multi-instance workbench** with unified **Single / All / Online** sidebar views, desktop-to-desktop `#/pair/` Relay pairing, and cooperative `VIBEX_HOME` handover.
 - Run a session in **terminal mode**, where the Agent's own CLI owns the conversation inside a native PTY; fourteen Agents (including Antigravity) are verified, and native terminal sessions can also be created on connected remote instances.
-- Pair a native Android or iOS mobile app with the desktop, then follow progress, use hold-to-talk voice input, share multiple images and files via system share, use the Android global floating status capsule (**Ask this screen** / **Crop & annotate screen**), answer questions, approve requests, edit files, manage Git/worktrees, and use a native terminal remotely.
+- Pair a native Android or iOS mobile app with the desktop, then follow progress, interact with Intelligent UI cards, use hold-to-talk voice input, share multiple images and files via system share, use the Android global floating status capsule (**Ask this screen** / **Crop & annotate screen**), answer questions, approve requests, edit queued messages and files, manage Git/worktrees/Repo Hub, and use a native terminal remotely.
 - Continue the same sessions in a terminal with the TUI, or through SSH / WSL / a self-hosted runtime.
-- Reach the runtime from a Telegram chat (beta): send prompts, watch streamed answers, and answer approvals with buttons.
-- Enable **[External control](/en/external-control)** (Operator Access) to let external Agents, orchestrators, and CI drive the same runtime safely over HTTP JSON API, Streamable HTTP MCP, MCP stdio, or CLI.
+- Reach the runtime from a Telegram chat (beta): send prompts, watch streamed answers, and answer approvals and Repo Hub outbound approval cards with buttons.
+- Enable **[External control](/en/external-control)** (Operator Access) to let external Agents, orchestrators, and CI drive the same runtime safely over HTTP JSON API, Streamable HTTP MCP, MCP stdio, or CLI (168 unified tools across 27 scopes).
 
 ## Next
 

@@ -1,0 +1,57 @@
+---
+title: "v0.1.15"
+description: "Launches Intelligent UI across desktop, mobile, and TUI, introduces experimental Vibex Bot (beta), brings predicted next-input suggestions, interactive inline tokens, and cross-session search, adds a daily Nightly release channel, and upgrades the file editor, Git conflicts, desktop-to-desktop Relay pairing, and mobile reconnect."
+---
+
+## Highlights
+
+* **Intelligent UI** — Launches declarative cards and interactive surfaces across desktop, mobile, and TUI: Agents can call `vibex_render_ui`, `vibex_update_ui`, and `vibex_render_html` to render KPI summaries, expandable data tables, blocking confirmation and configuration forms, native charts, MCP Apps, pinned views, card quoting, and auto-sized sandboxed HTML canvases directly in the timeline. Desktop renders HTML canvases locally even on remote runtimes; mobile supports adaptive layouts, semantic tones, popup viewing, and Android safe areas. See [Agent sessions](/en/sessions#intelligent-ui).
+* **Vibex Bot (beta)** — Opt in via **Settings → Developer → Experimental features → Vibex Bot (Beta)** to unlock the sidebar **Projects / Bots** switcher and dedicated Bot workspace across desktop and mobile: persistent memory and dream distillation, an IM-first Bot roster with multi-bot group rooms (reply modes and handoff chains), scheduled routines, proactive greetings and daily digests, per-Bot Agent/Provider/Model pickers, a procedural 3D volumetric avatar studio (15 animated presets, custom RGB and monochrome palettes, press-and-drag 3D rotation, and `vibex_bot_update_avatar`), and **project session custody** with automatic Git worktree creation and a docked takeover strip above the composer. See [Vibex Bot (beta)](/en/vibex-bot).
+* **Predicted next-input, interactive inline tokens, and cross-session search** — Added `vibex_predict_input` so Agents can suggest concise next prompts across desktop (inline Tab icon to accept, Backspace to dismiss), TUI, and mobile; upgraded inline token rendering across all three clients with theme-derived colors, interactive icons, and avatar-matched `@bot` badges while keeping bare `@file` mentions safe; and added `vibex_search_session` plus automatic fenced digests of up to three `@`-mentioned conversations in prompts and edit-and-resend flows.
+* **Daily Nightly release channel** — Added the automated daily Nightly pipeline (`vibex-ai/vibex-nightly`), selectable on Stable builds under **Settings → About → Update channel** (**Stable** / **Nightly**), with automatic pre-nightly SQLite backups under `<home>/backups/pre-nightly-*`.
+* **Desktop-to-desktop Relay pairing and cooperative `VIBEX_HOME` handover** — Desktop can now pair with another desktop by pasting `#/pair/` links (`vibex://open/<transport>#/pair/<offer>`) over Direct, Tailnet, or end-to-end encrypted Relay rooms; added cooperative `VIBEX_HOME` ownership handover and attachment (`vibex-server home inspect|yield|ensure-gateway`).
+
+## New features
+
+**Intelligent UI**
+
+* Agents can emit KPI summaries, expandable data tables, blocking configuration/confirmation forms, native charts, MCP Apps, pinned views, card quoting, and sandboxed HTML canvases via `vibex_render_ui`, `vibex_update_ui`, and `vibex_render_html`.
+* Added **Settings → Session → Session extensions → Intelligent UI** (**Off** / **Native only** / **Full**).
+* Desktop HTML canvases auto-size, support direct wheel scrolling, stay warm across session switches, reclaim idle historical tabs, and render locally even when connected to a remote runtime; mobile renders cards and HTML canvases inline with popup viewing and Android safe-area support.
+
+**Vibex Bot (experimental beta)**
+
+* Opt in via **Settings → Developer → Experimental features → Vibex Bot (Beta)** to show the sidebar **Projects / Bots** switcher across desktop and mobile, plus a horizontal animated Bot strip and Bot detail pages on mobile.
+* Includes an IM-first Bot roster, chat stage, contact-sheet inspector, multi-bot group rooms (reply modes and handoff chains), persistent memory editor and dream distillation, scheduled routines, proactive greetings, daily digests, and per-Bot Agent/Provider/Model configuration.
+* Procedural 3D volumetric avatar engine and adoption studio: 15 animated presets, custom RGB and theme-adaptive monochrome palettes, 18-act idle choreography, press-and-drag 3D rotation, and the Bot-only `vibex_bot_update_avatar` tool with inline 3D avatar timeline cards.
+* **Project session custody** with automatic Git worktree creation and a docked takeover strip above the composer; Bot sessions stay isolated from project session `@` mentions and grants.
+
+**Sessions, predicted input, and session search**
+
+* Added `vibex_predict_input` and the **Settings → Session → Predict next input** toggle across desktop (inline Tab icon and Backspace dismissal), TUI, and mobile (expandable accept bar).
+* Upgraded inline token rendering across desktop, mobile, and TUI with theme-derived colors, interactive icons, and `@bot` badges; added `vibex_search_session` and automatic fenced digests of up to three `@`-mentioned conversations in prompts and edit-and-resend flows.
+* Added a **Today's sessions** filter on desktop and mobile, unread counts on the Projects tab, inline double-click project rename, automatic project logo matching, and grouped session extension toggles.
+
+**File editor, Git conflicts, and remote workflows**
+
+* Upgraded the desktop File Panel and Editor workbench with multi-select, drag-and-drop, Quick Open, delete confirmation, directory reveal in the file tree, and direct file opening outside Git repositories.
+* Added **Rebase / Merge** prompts when pulling a diverged branch and **Continue / Abort** controls for active rebase and merge conflicts.
+* Added desktop-to-desktop `#/pair/` offer link pairing over Direct, Tailnet, and Relay; cooperative `VIBEX_HOME` ownership handover and attachment; sidebar folder, project order, and composer queue sync across SSH/headless authority switches; and remote image attachment hydration and inlining.
+* Added inline editing and scheduling for queued messages on mobile with desktop draft sync, automatic queue flushing across desktop and headless hosts, native steering preference for immediate send-now, root/folder/group filing on the new-session home, mid-text completion triggers, and a dedicated locate-current-session button.
+
+## Fixes
+
+* **Mobile reconnect, update URLs, and floating capsule** — Sped up foreground reconnect probes with parallel Direct/Relay dialing and fixed stale drafts and dropped new sessions on background send; updated mobile release-check and About URLs to `vibex-ai/vibex` with hardened APK validation (mobile users on 0.1.14 need one manual APK/IPA install over 0.1.14); stabilized timeline pagination during text selection; and refined the Android floating capsule (auto-restore after fullscreen, long-press to open the active session, and scoped virtual-screen lifecycle).
+* **Desktop rendering and performance** — Fixed Markdown preview viewport height collapse, inline HTML card resize loops and off-screen memory growth, prepaint cache busting, idle Bot NSH CPU spin, 3-second polling spikes, and shared scroll-state deadlocks between activity details and terminal output.
+* **Runtime, MCP, and cross-platform fixes** — Pinned the Claude ACP adapter to `0.117.0`; fixed custom ACP agent visibility, evicted-attachment cleanup, failed runtime-switch recovery, unrequested config-mirror wedging, shared Provider protocol sync overwrites, and OpenCode reasoning variant projection; preserved custom HTTP headers across MCP editor, market install, and native sync, and unwrapped double-encoded JSON arguments in built-in MCP tools; and distinguished Windows directory junctions from symlinks via reparse tags.
+
+## Internal, build, and docs
+
+* Bumped version to `0.1.15`, introduced the automated daily Nightly pipeline (`vibex-ai/vibex-nightly`), and upgraded UI foundations to `gpui-fast` 0.1.22, `gpui-kit` 0.13.0, and `nsh` 0.9.0.
+* Documented cooperative `VIBEX_HOME` ownership handover (`docs/remote/ssh-runtime.md`) and added `vibex-server home inspect|yield|ensure-gateway`.
+
+## Links
+
+* [Full diff on GitHub](https://github.com/vibex-ai/vibex/compare/v0.1.14...v0.1.15)
+* [Previous release: v0.1.14](/en/changelog/v0.1.14)
+* [Back to changelog](/en/changelog)

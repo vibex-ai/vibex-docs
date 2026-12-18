@@ -51,6 +51,7 @@ description: "自託管執行階段、Relay 和桌面端的配置項參考。"
 | `VIBEX_HOME` | `/data` | 執行階段 home：資料庫、Agent 安裝、身份金鑰。 |
 | `VIBEX_DB_PATH` | `$VIBEX_HOME/vibex.db` | 權威 SQLite 路徑。 |
 | `VIBEX_WORKSPACE_ROOTS` | `$VIBEX_HOME` | 逗號分隔的絕對路徑，限定客戶端可選的專案目錄。 |
+| `VIBEX_WORKER_HOME` | `$VIBEX_HOME/compute-worker` | `vibex-server worker` 命令使用的 Compute Worker 狀態與憑據目錄。 |
 | `VIBEX_APPLICATION_ID` | `dev.vibex.server` | home 鎖使用的應用身份。 |
 | `VIBEX_ACQUIRE_HOME_LOCK` | `true` | 已有執行階段佔用該 home 時立即失敗。 |
 

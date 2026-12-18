@@ -44,7 +44,7 @@ docker exec vibex-server vibex-server pairing-code --json
 ## Commands
 
 ```text
-Usage: vibex-server [serve|status|stop|pairing-code|revoke|im|operator|config-check|tui]
+Usage: vibex-server [serve|status|stop|home|pairing-code|revoke|worker|im|operator|config-check|tui]
 
   --agent-delegation-mcp                Agent delegation MCP stdio sidecar
   --browser-mcp                         embedded browser MCP stdio sidecar
@@ -52,11 +52,21 @@ Usage: vibex-server [serve|status|stop|pairing-code|revoke|im|operator|config-ch
   --computer-mcp                        computer-use MCP stdio sidecar
   computer <command>                    drive the desktop of a running runtime
   serve [--no-pairing]                  run the authoritative headless runtime
-  pairing-code [--permission full-control] [--ttl-ms N] [--json]
-                                        mint a one-time code plus its pairing link
+  pairing-code [--permission full-control] [--compute-worker] [--ttl-ms N] [--json]
+                                        mint a one-time code plus its pairing link;
+                                        --compute-worker mints a worker pairing code
   status [--json]                       report runtime state and loopback health
   stop                                  stop the runtime owned by this home
+  home inspect [--json]                 inspect the current VIBEX_HOME owner and gateway state
+  home ensure-gateway [--json]          ensure the owning desktop gateway is reachable without interruption
+  home yield [--force] [--requester NAME] [--timeout-ms N] [--json]
+                                        ask the owning desktop to yield this home for background takeover
   revoke DEVICE_ID [--reason TEXT]      revoke a paired device
+  worker pair (--link LINK | --runtime URL --code CODE) [--name NAME] [--home DIR]
+                                        pair this machine as a Compute Worker for a remote runtime
+  worker run [--home DIR]               run the Compute Worker daemon and execute dispatched jobs
+  worker status [--json]                inspect Compute Worker queue and connection state
+  worker runtimes [--home DIR] [--json] list paired target runtimes
   im list|pair|revoke|bindings|unbind|test|enable|disable
                                         administer IM channels: list, pair, revoke
                                         an identity, read bindings, test, enable
@@ -68,7 +78,7 @@ Usage: vibex-server [serve|status|stop|pairing-code|revoke|im|operator|config-ch
                                         daemon, or hosts the runtime with --local
 ```
 
-With no arguments it behaves like `serve`. `--permission` accepts `read-only`, `approve-only`, or `full-control` (the default is `full-control`). `status --json` is suitable for scripts and container health checks; `stop` only stops this home's runtime and deletes no data.
+With no arguments it behaves like `serve`. `--permission` accepts `read-only`, `approve-only`, or `full-control` (the default is `full-control`) and is mutually exclusive with `--compute-worker`. `status --json` is suitable for scripts and container health checks; `stop` only stops this home's runtime and deletes no data.
 
 The container can also run the TUI directly:
 
@@ -102,6 +112,39 @@ vibex-server operator status --json
 ```
 
 When exposing it behind a reverse proxy such as Caddy, keep the listener on loopback and enable `public_mode` together with exact `allowed_hosts` and `allowed_origins` (or override them via `VIBEX_OPERATOR_*` environment variables). See [External control (Operator Access)](/en/external-control) for the full tool surface, scopes, policies, and client snippets.
+
+## Cooperative `VIBEX_HOME` handover
+
+When both the desktop app and `vibex-server` are installed on the same machine and point at the same `VIBEX_HOME`, use the `home` subcommands to hand over ownership cleanly without database lock conflicts or re-pairing:
+
+```bash
+vibex-server home inspect --json
+vibex-server home ensure-gateway --json
+vibex-server home yield --force --requester ssh-client --timeout-ms 10000 --json
+```
+
+- `home inspect` reports which process owns `VIBEX_HOME` (desktop or headless server), its PID, and its gateway state.
+- `home ensure-gateway` verifies that the owning desktop's Remote v2 gateway is reachable without interrupting running sessions.
+- `home yield` asks the desktop to release `VIBEX_HOME` and its SQLite WAL lock gracefully so `vibex-server` can take over in the background. The SSH remote runtime conflict dialog invokes these same commands; see [SSH and WSL remote runtimes](/en/ssh-runtime).
+
+## Compute Worker
+
+`vibex-server` can pair with a remote authoritative runtime in the **Compute Worker** role so a dedicated build host or GPU machine can run remotely dispatched execution jobs:
+
+```bash
+# 1. Mint a worker pairing code on the authoritative runtime host
+vibex-server pairing-code --compute-worker
+
+# 2. Pair the worker host and start the worker daemon
+vibex-server worker pair --link "vibex://pair#/code/..." --name "gpu-box"
+vibex-server worker run
+
+# 3. Inspect paired runtimes and current queue status
+vibex-server worker runtimes --json
+vibex-server worker status --json
+```
+
+By default, the worker stores its identity and state in `VIBEX_WORKER_HOME` (falling back to `<VIBEX_HOME>/compute-worker`, or overridden via `--home DIR`), isolated from regular client credentials.
 
 ## Deployment shapes
 

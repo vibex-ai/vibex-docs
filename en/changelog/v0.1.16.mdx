@@ -1,0 +1,63 @@
+---
+title: "v0.1.16"
+description: "Introduces Repo Hub (beta) across all surfaces, multi-instance connection pool and unified sidebar views, Helper AI (Prompt Rephraser and Git commit message generation), ad-hoc split panes on desktop, a full NSH UI rebuild for Settings/Usage/Repo Hub/Global Search/Device Pairing, and major Remote/Relay delta-sync performance gains."
+---
+
+<Note>
+  Windows desktop users should install the same-day hotfix release [v0.1.17](/en/changelog/v0.1.17), which includes everything in v0.1.16 and fixes the `gpui-fast-windows 0.1.23` UI repaint freeze.
+</Note>
+
+## Highlights
+
+* **Repo Hub (beta)** — Opt in via **Settings → Developer → Experimental features → Repo Hub (Beta)** to manage GitHub (`gh`), GitLab (`glab`), and Forgejo/Gitea (`tea`) repositories directly inside Vibex. Unifies Pull Requests, Issues, CI Runs with job breakdowns, Releases with assets, GitHub Projects V2 boards, stacked PRs, review timelines and thread replies/resolution, syntax-highlighted PR diff file trees, scheduled pre-review triage, and IM outbound approval cards across desktop, mobile, Bot, IM channels, and External Control (17 new `vibex_forge_*` tools). See [Repo Hub (beta)](/en/repo-hub).
+* **Multi-instance workbench, connection pool, and cross-instance search** — Moved runtime switching into an animated sidebar header popover backed by `RuntimeConnectionPool` with per-runtime background mirrors, offline cache, auto-connect, and instant focal swaps; added unified **Single / All / Online** sidebar views (tabs and grouped modes) with drag reordering, per-instance scroll memory, target instance selection in the new-session footer, three-tier config scope (Client-Local / Instance-Scoped / Cross-Instance), cross-instance Usage aggregation, and `@host` filtering with cross-instance jumps in **Global search**.
+* **Helper AI, Prompt Rephraser, and Git commit message generation** — Added **Settings → Helper AI** (opt-in, off by default, supporting local Model Gateway or saved Provider with a built-in connection test); added the composer **Prompt Rephraser** (`Cmd/Ctrl+Shift+I`, also available in the home composer, with multiline custom instructions, optional `CLAUDE.md` / `AGENTS.md` context, token/attachment preservation, and one-click Undo); and added AI **Git commit message generation** beside the Git commit box.
+* **Ad-hoc split panes on desktop** — Open multiple sessions side by side without creating a persistent group: `Alt`-click a sidebar row, choose **Open in split** (**Split right** / **Split down**), or drag a session row onto the conversation view. Supports drag-and-drop rearrangement, merging back to single view, and closing panes with `Ctrl+Alt+W` (`Cmd+Ctrl+W` on macOS).
+* **Desktop NSH UI rebuild and unified CJK typography fixes** — Rebuilt **Settings** (all 17 sections), **Usage statistics** (adding custom date ranges), **Repo Hub**, **Global search**, **Device pairing**, and the **SSH Home Conflict** dialog on Native Shell (`nsh` 0.10.0), alongside unified CJK bold and italic rendering fixes across desktop, TUI, and mobile.
+
+## New features
+
+**Repo Hub (beta)**
+
+* Reuses locally authenticated forge CLIs (`gh` / `glab` / `tea`) across desktop and mobile with five tabs: **Pull Requests**, **Issues**, **CI Runs**, **Releases**, and **Projects** (GitHub Projects V2).
+* Supports PR and Issue creation/editing, labels and assignees, search and quick filters, review timelines, right inspectors, review thread replies and resolution, syntax-highlighted PR diff file trees, CI run filters and job breakdowns, Release notes and assets, GitHub Projects V2 boards and quick actions, stacked PRs, SWR caching with parallel loading, scheduled pre-review triage, and IM outbound approval cards.
+* Added 17 `vibex_forge_*` tools to External Control (Operator Access, 168 tools total) with built-in safety guardrails (automated PR approval prohibited; merge and close require explicit human approval plus `expectedHeadSha`).
+* Added a compact dismissible Repo Hub card and a resizable commit box in the Git panel.
+
+**Multi-instance workbench and Global search**
+
+* `RuntimeConnectionPool` maintains per-instance background mirrors, offline cache, and auto-reconnect; the animated sidebar header popover supports unified **Single / All / Online** views (tabs and grouped modes), OS-aware runtime icons, drag reordering, per-instance scroll memory, and cross-machine Waiting-for-you badges.
+* Added a target instance picker in the new-session footer, three-tier configuration scope (Client-Local / Instance-Scoped / Cross-Instance), cross-instance Usage aggregation, and `@host` filtering, arrow-key auto-scroll, and left/right scope switching (Sessions / Agents / Settings / Actions) in **Global search**.
+
+**Helper AI and ad-hoc split panes**
+
+* Added **Settings → Helper AI** (`Off` / `Model Gateway` / `Provider`, temperature, max output tokens, timeout, include project context, and **Test connection**).
+* Added **Rephrase draft with Helper AI** (`Cmd/Ctrl+Shift+I`) in the composer and AI **Git commit message generation** beside the Git commit box.
+* Added ad-hoc split panes on the desktop session view (`Alt`-click, context menu, or drag from sidebar), drag-and-drop pane rearrangement, merge back to single view, and `CloseSessionPane` (`Ctrl+Alt+W` / `Cmd+Ctrl+W`).
+
+**Workspace snapshot, Compute Worker, and MCP extensions**
+
+* Added `vibex-workspace-snapshot` local snapshot packing/unpacking and multi-root `PathRewriteMap` rewriting across Vibex timelines and Claude/Codex importers.
+* Introduced the isolated `ComputeWorker` device role with `vibex-server pairing-code --compute-worker`, `vibex-server worker pair|run|status|runtimes`, and `device.exec.status` (state directory `VIBEX_WORKER_HOME` or `<VIBEX_HOME>/compute-worker`).
+* Exposed `vibex_archive_session` / `vibex_unarchive_session` for owned child sessions in Agent-delegation MCP and added optional `sessionRef` support to `vibex_set_session_title`.
+* Added one-click undo for new Bot sessions and home session history switching.
+
+## Performance
+
+* **Remote and Relay pipeline overhaul** — Bounded concurrent remote RPC slots with relay ban backoff; coalesced mobile remote refreshes and narrowed event subscriptions; eliminated desktop remote read amplification; authenticated once per connection with aggregated read audits; introduced versioned session catalogue delta sync (`ListSessionsSince`) with sidebar event payloads so quiet reconnects need a single delta RPC (activates automatically when both client and runtime are on 0.1.16+, falling back safely to full listing across mixed versions); and returned turn RPCs once admitted to eliminate false timeout warnings on mobile.
+
+## Fixes
+
+* **Desktop workbench, Bot, and typography** — Styled the right editor and integrated panel as borderless inset cards and redesigned the empty editor pane as a grouped quick-launcher card; added file-type icons for inline file links on desktop and mobile; added right-click copy path/URL menus on inline Agent tokens and Markdown links and normalized bold/italic bare URLs; improved Bot chat selection copy (`Ctrl/Cmd+C`), per-scope Bot draft persistence, Windows `file:///C:/...` link opening, dark-mode contrast, and slim-to-full composer auto-switching; fixed CJK emphasis and bold rendering across desktop, TUI, and mobile (plus Linux bold CJK font routing and Windows default system UI font resolution); eliminated Linux popover compositor fade lag and exit afterimages; and fixed Antigravity usage and token breakdown accounting.
+* **Runtime, gateway, pairing, and security** — Fixed Model Gateway Responses API streaming `output_item` lifecycle in translated mode for strict clients such as OpenCode; handled Antigravity 400 early close with background continuation takeover and stall detection; fixed Antigravity thinking-suffix model config matching and `FailedUsingPrevious` delegation recovery; cleaned up residual pre-allocated switches and surfaced fork failure reasons when cancelling queued dispatches; restricted the phone control toggle to phone-type devices during pairing; fixed mobile pager dead-zone settling, same-day Nightly release deduplication, and SQLite transient error handling; and resolved 40 open CodeQL security alerts.
+
+## Internal, build, and docs
+
+* Bumped version to `0.1.16`, upgraded UI dependencies to `nsh` 0.10.0, `gpui-kit` 1.0.0, and `gpui-fast` 0.1.23, and completed 10-language copy across Settings and core surfaces.
+
+## Links
+
+* [Full diff on GitHub](https://github.com/vibex-ai/vibex/compare/v0.1.15...v0.1.16)
+* [Previous release: v0.1.15](/en/changelog/v0.1.15)
+* [Next release: v0.1.17](/en/changelog/v0.1.17)
+* [Back to changelog](/en/changelog)

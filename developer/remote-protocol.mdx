@@ -13,8 +13,8 @@ Vibex 有两条形式不同的配对路径，不要混用：
 
 | 路径 | 链接形式 | 有效期 | 由谁生成 |
 | --- | --- | --- | --- |
-| 桌面端 SAS offer | `vibex://open/<transport>#/pair/<base64url-offer>` | 60–120 秒 | 桌面端（配对手机） |
-| 无头运行时配对码 | `vibex://pair#/code/<base64url-payload>` | 默认 5 分钟，最长 30 分钟 | `vibex-server` |
+| 桌面端 SAS offer | `vibex://open/<transport>#/pair/<base64url-offer>` | 60–120 秒 | 桌面端（配对移动端或另一台桌面端） |
+| 无头运行时配对码 | `vibex://pair#/code/<base64url-payload>` | 默认 5 分钟，最长 30 分钟 | `vibex-server`（支持 `--compute-worker` 签发 `ComputeWorker` 角色） |
 
 `<transport>` 取值 `direct`、`tailnet` 或 `self_hosted_relay`。
 
@@ -76,6 +76,9 @@ Vibex 有两条形式不同的配对路径，不要混用：
 
 所有业务操作都经过设备认证、权限和工作区授权。变更使用有界幂等键；文件操作额外使用内容修订 / CAS。
 
+- **版本化目录增量同步（`ListSessionsSince`）**：会话目录维护单调版本并随侧栏事件下发增量载荷，移动端与多实例桌面端按游标拉取增量变更，避免断线重连后重复拉取完整会话列表；游标过期或出现缺口时自动回退到全量同步。
+- **即刻入队型回合 RPC 与并发背压**：`SendMessage` 等回合发送操作在权威端接纳后即刻返回回执（不阻塞等待整轮 Agent 生成结束），后续进度经事件流下发；每条连接使用有界并发槽位限制进行中 RPC 数量，并在收到中继封禁响应时执行指数退避。
+- **单连接单次鉴权与聚合只读审计**：已认证 WebSocket 连接在握手阶段完成设备认证并在连接生命周期内复用授权上下文，同时将高频只读查询审计按时间窗口聚合写入，降低高并发下的 SQLite 写锁竞争。
 - 时间线分页受单页字节预算约束（`REMOTE_TIMELINE_PAGE_MAX_BYTES = 256 KiB`），按回合对齐后的截断上限同样硬性低于 Relay 帧上限，防止超长工具回合触发 `relay_queue_limit`。
 - `fetch_turn_index` 在 `ReadAgentSession` 权限下提供全会话轮次索引；`CreateTerminalSession` 与 `RestartTerminalSession` 负责远端原生终端会话的创建与重启；`ForwardAuthCallback` 将本地浏览器 OAuth 回环回调转发给远端 Agent；`GetSubscriptionQuota` / `ListSubscriptionQuotas` 查询远端实例的订阅配额；`ExportSessionCloneBundle`、`ImportSessionCloneBundle` 与 `UploadSessionCloneArtifactChunk` / `DownloadSessionCloneArtifactChunk` 承载跨实例会话克隆与大产物分片传输；`Operator*` 操作组（如 `OperatorStatus`、`IssueOperatorToken`、`ListOperatorAudit`）管理外部控制令牌与审计日志。
 
@@ -83,12 +86,13 @@ Vibex 有两条形式不同的配对路径，不要混用：
 
 设备授权撤销后，该设备的所有活动连接立即收到 `device_revoked`。运行时关闭时发送 `server_shutdown`，排空监听并释放 socket。
 
-## 反向设备 RPC 与手机虚拟副屏
+## 反向设备 RPC、手机虚拟副屏与 Compute Worker
 
 同一条 Direct 或 Relay v2 加密通道还承载服务端发起的反向设备 RPC（`device_rpc_request` / `device_rpc_response`）、客户端主动上报的 `device_event` 以及 `phone_screen_frame` 二进制帧：
 
 - **能力声明**：支持虚拟副屏的 Android 客户端在 `hello` 中声明 `android_vscreen.v1`；支持实时画面推流时声明 `android_vscreen.stream.v1`；支持稀疏无障碍树本地 OCR 融合时声明 `android_vscreen.ocr.v1`（OCR 识别节点带有 `source: "ocr"`）。
-- **反向 RPC 方法**：涵盖 `device.phone.status`、`list_apps`、`launch_app`、`observe`、`act`、`handoff`、`app_policy_list|set|reset`、`session_end`、`ocr_status` 与 `stream_start|stop`。错误统一返回 `{code, message, retryable}`；当设备最后一条活动套接字断开时，未完成请求立即失败并派发 `phone.device_disconnected`。
+- **手机虚拟副屏反向 RPC**：涵盖 `device.phone.status`、`list_apps`、`launch_app`、`observe`、`act`、`handoff`、`app_policy_list|set|reset`、`session_end`、`ocr_status` 与 `stream_start|stop`。错误统一返回 `{code, message, retryable}`；当设备最后一条活动套接字断开时，未完成请求立即失败并派发 `phone.device_disconnected`。
+- **Compute Worker 反向 RPC**：以 `ComputeWorker` 角色配对的 `vibex-server worker` 节点复用同一反向 RPC 通道处理远端任务派发与状态查询（如 `device.exec.status`）。
 - **静态帧与实时流隔离**：单步 `observe` 产生的 `phone_screen_frame` 二进制帧必须绑定经过认证的 `device_id` 与 `request_id`（防止跨设备伪造）；实时预览帧携带 `phone-stream-*` 前缀的 `stream_id` 且**不带** `request_id`，两者皆无的帧会被直接拒绝。实时流默认 `5 fps / 480 px / quality 55`（高清档 `8 fps / 720 px / quality 70`），仅在桌面预览窗打开时启流、跳过无变化像素帧，并在每一跳采用 latest-value 丢旧保新与端到端流控。
 
 ## 权限模型

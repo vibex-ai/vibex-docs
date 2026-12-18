@@ -44,7 +44,7 @@ docker exec vibex-server vibex-server pairing-code --json
 ## 命令
 
 ```text
-Usage: vibex-server [serve|status|stop|pairing-code|revoke|im|operator|config-check|tui]
+Usage: vibex-server [serve|status|stop|home|pairing-code|revoke|worker|im|operator|config-check|tui]
 
   --agent-delegation-mcp                Agent 委派 MCP stdio sidecar
   --browser-mcp                         內嵌瀏覽器 MCP stdio sidecar
@@ -52,11 +52,20 @@ Usage: vibex-server [serve|status|stop|pairing-code|revoke|im|operator|config-ch
   --computer-mcp                        電腦操作 MCP stdio sidecar
   computer <command>                    透過正在執行的執行階段驅動桌面
   serve [--no-pairing]                  執行權威無頭執行階段
-  pairing-code [--permission full-control] [--ttl-ms N] [--json]
-                                        生成一次性配對碼及其連線串
+  pairing-code [--permission full-control] [--compute-worker] [--ttl-ms N] [--json]
+                                        生成一次性配對碼及其連線串；--compute-worker 簽發工作節點配對碼
   status [--json]                       報告執行階段狀態與回環健康檢查
   stop                                  安全停止由本 home 啟動的執行階段
+  home inspect [--json]                 檢視目前 VIBEX_HOME 的佔用方與閘道狀態
+  home ensure-gateway [--json]          在桌面端已持有該 home 時確保其閘道可用而不中斷工作階段
+  home yield [--force] [--requester NAME] [--timeout-ms N] [--json]
+                                        請求目前持有該 home 的桌面端讓出所有權以便後台接管
   revoke DEVICE_ID [--reason TEXT]      撤銷已配對裝置
+  worker pair (--link LINK | --runtime URL --code CODE) [--name NAME] [--home DIR]
+                                        將本機配對為遠端執行階段的 Compute Worker
+  worker run [--home DIR]               執行 Compute Worker 守護行程並執行遠端派發任務
+  worker status [--json]                檢視 Compute Worker 佇列與連線狀態
+  worker runtimes [--home DIR] [--json] 列出已配對的目標執行階段
   im list|pair|revoke|bindings|unbind|test|enable|disable
                                         管理 IM 頻道：列出、配對、撤銷身分、綁定、測試和啟停
   operator enable|disable|status|endpoint|token|policy|audit|call|mcp-stdio
@@ -66,7 +75,7 @@ Usage: vibex-server [serve|status|stop|pairing-code|revoke|im|operator|config-ch
                                         或用 --local 在本行程內託管執行階段
 ```
 
-不帶引數等同於 `serve`。`--permission` 接受 `read-only`、`approve-only`、`full-control`（預設 `full-control`）。`status --json` 適合指令碼和容器健康檢查；`stop` 只停止這個 home 的執行階段，不會刪除資料。
+不帶引數等同於 `serve`。`--permission` 接受 `read-only`、`approve-only`、`full-control`（預設 `full-control`），與 `--compute-worker` 互斥。`status --json` 適合指令碼和容器健康檢查；`stop` 只停止這個 home 的執行階段，不會刪除資料。
 
 容器裡也可以直接使用 TUI：
 
@@ -100,6 +109,39 @@ vibex-server operator status --json
 ```
 
 如需經反向代理（例如 Caddy）對外發佈，請保持其僅監聽迴環位址並在設定中啟用 `public_mode` 與精確的 `allowed_hosts` / `allowed_origins`（也可用 `VIBEX_OPERATOR_*` 環境變數覆寫）。完整的工具面、權限作用域、策略規則與客戶端接入片段見[外部控制（Operator Access）](/zh-TW/external-control)。
+
+## 協同移交 `VIBEX_HOME`
+
+當同一台機器上同時安裝了桌面端與 `vibex-server`、並指向同一個 `VIBEX_HOME` 時，可以透過 `home` 子命令在兩者之間安全交接所有權，避免資料庫鎖衝突，也無需重新配對已授權裝置：
+
+```bash
+vibex-server home inspect --json
+vibex-server home ensure-gateway --json
+vibex-server home yield --force --requester ssh-client --timeout-ms 10000 --json
+```
+
+- `home inspect` 返回目前 `VIBEX_HOME` 的持有行程類型（桌面端或無頭服務端）、PID 與閘道狀態。
+- `home ensure-gateway` 在桌面端已持有該目錄時確保其 Remote v2 閘道處於可用狀態，不中斷目前工作階段。
+- `home yield` 請求桌面端優雅釋放 `VIBEX_HOME` 與 SQLite WAL 鎖，以便 `vibex-server` 接管為背景常駐執行階段。SSH 遠端執行階段的衝突對話方塊也會直接呼叫這兩條能力，詳見 [SSH 與 WSL 遠端執行階段](/zh-TW/ssh-runtime)。
+
+## Compute Worker
+
+`vibex-server` 可以作為 **Compute Worker** 角色配對到遠端權威執行階段，讓單獨的算力主機、GPU 機器或專用建置機承接遠端派發的命令執行任務：
+
+```bash
+# 1. 在權威執行階段主機上簽發工作節點配對碼
+vibex-server pairing-code --compute-worker
+
+# 2. 在工作節點主機上完成配對並啟動 worker 守護行程
+vibex-server worker pair --link "vibex://pair#/code/..." --name "gpu-box"
+vibex-server worker run
+
+# 3. 檢查已配對執行階段與目前佇列狀態
+vibex-server worker runtimes --json
+vibex-server worker status --json
+```
+
+工作節點預設把自身身份與狀態存放在 `VIBEX_WORKER_HOME`（未設定時回退到 `<VIBEX_HOME>/compute-worker`，或透過 `--home DIR` 指定），與常規客戶端憑據隔離。
 
 ## 部署形態
 ### 只監聽本機（預設）

@@ -98,6 +98,7 @@ When the Agent asks for permission, the channel posts a card with one button per
 - Every button carries a one-shot token: a second tap, an expired card, or a button from another chat is refused, and the first tap wins even if the desktop approves at the same moment.
 - When buttons are unavailable the card also prints a short code, and `/approve <code>` still answers.
 - A question with one boolean field, or one field restricted to a fixed option list, is answered with a button. Several fields, free text, numbers and multi-select send a notice, and the answer happens in Vibex.
+- When [Repo Hub (beta)](/en/repo-hub) is enabled, outbound forge mutations that require human confirmation (such as posting comments, submitting reviews, or merging PRs) can also be delivered as IM approval cards to bound chats for one-tap approval or rejection.
 
 ## Images and documents
 
@@ -174,5 +175,6 @@ Live events reach a channel over a process-local stream with a bounded buffer. W
 ## Related pages
 
 - [Self-hosted headless runtime](/en/self-hosted-server) — long-running deployments and the `vibex-server` commands.
+- [Repo Hub](/en/repo-hub) — GitHub / GitLab PRs, issues, and outbound mutation approval cards.
 - [Agent sessions](/en/sessions) — the session a chat drives.
 - [Privacy and recovery](/en/privacy-and-recovery) — diagnostics and local retention.

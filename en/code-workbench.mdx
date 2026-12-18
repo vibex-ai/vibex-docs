@@ -7,13 +7,13 @@ The code workbench puts the file tree, search, editor, Git diff, and content pre
 
 ## File tree and search
 
-Open the file tree from the **Files** icon in the right sidebar:
+Open the file tree from the **Files** icon in the right sidebar (direct file opening also works in plain folders outside Git repositories):
 
-1. Expand workspace directories, or type a file name to jump straight to it (type-ahead).
-2. Use **Search workspace files** to search by content; you can toggle **Match case**, **Match whole word**, and regular expression mode.
-3. Click a file to open it in a preview tab. Several tabs can sit side by side or in splits.
+1. Expand workspace directories, type a file name to jump straight to it (type-ahead), or press `cmd-p` to open **Quick Open** and fuzzy-find any workspace file.
+2. Use **Search workspace files** (`cmd-shift-f`) to search by content; you can toggle **Match case**, **Match whole word**, and regular expression mode.
+3. Click a file to open it in a preview tab. Several tabs can sit side by side or in splits inside a borderless inset preview card; when no file is open, a grouped quick-launcher card provides direct shortcuts including a **Files** action that focuses file search.
 
-The file tree context menu offers **New File**, **New Folder**, **Cut**, **Copy**, **Paste**, **Copy Relative Path**, **Copy Absolute Path**, **Copy File Name**, **Rename**, **Delete**, and the **Open In** submenu (**Editor** / **Default App** / **Terminal** / **Native Terminal** / **File Manager**). You can also drag and drop files to move them.
+The file tree supports multi-select and drag-and-drop moves. Its context menu offers **New File**, **New Folder**, **Cut**, **Copy**, **Paste**, **Copy Relative Path**, **Copy Absolute Path**, **Copy File Name**, **Rename**, **Delete** (with a delete confirmation dialog), revealing directories in the file tree, and the **Open In** submenu (**Editor** / **Default App** / **Terminal** / **Native Terminal** / **File Manager**).
 
 Search never modifies files on its own. Large files, undecodable content, and paths outside the workspace are rejected by the file service.
 

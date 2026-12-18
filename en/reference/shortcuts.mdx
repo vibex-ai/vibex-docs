@@ -7,28 +7,44 @@ You can view, change, and reset Vibex shortcuts in **Settings → Shortcuts**. C
 
 ## Rebindable shortcuts
 
-These 15 actions can be rebound in Settings:
+These 31 actions can be rebound in **Settings → Shortcuts**:
 
 | Action | Default key | Group |
 | --- | --- | --- |
-| Toggle sidebar | `cmd-b` | Workbench |
-| Toggle preview | `cmd-shift-p` | Workbench |
-| Toggle right rail | `cmd-shift-r` | Workbench |
-| Open runtimes | `cmd-shift-o` | Workbench |
-| Toggle conversation / terminal | `cmd-shift-t` | Composer |
-| Find in conversation | `cmd-f` | Navigation |
+| New session | `cmd-n` | Navigation |
 | Open settings | `cmd-,` | Navigation |
+| Find in conversation | `cmd-f` | Navigation |
 | Global search | `cmd-k` | Navigation |
+| Quick open file | `cmd-p` | Navigation |
+| Focus workspace search | `cmd-shift-f` | Navigation |
 | Navigate back | `alt-left` | Navigation |
 | Navigate forward | `alt-right` | Navigation |
+| Toggle sidebar | `cmd-b` | Workbench |
+| Toggle editor | `cmd-shift-e` | Workbench |
+| Toggle right rail | `cmd-shift-r` | Workbench |
+| Open Runtime Manager | `cmd-shift-o` | Workbench |
+| Split session right | `cmd-\` | Workbench |
+| Split session down | `cmd-shift-\` | Workbench |
+| Focus next session pane | `cmd-alt-right` | Workbench |
+| Focus previous session pane | `cmd-alt-left` | Workbench |
+| Close session pane | `ctrl-alt-w` (`cmd-ctrl-w` on macOS) | Workbench |
+| Toggle conversation / terminal | `cmd-shift-t` | Composer |
+| Rephrase draft with Helper AI | `cmd-shift-i` | Composer |
 | Retry runtime | `cmd-r` | Runtime |
 | Save active file | `cmd-s` | Editor |
 | Go to line in editor | `ctrl-g` | Editor |
+| Open document outline | `cmd-shift-.` | Editor |
+| Toggle line comment | `cmd-/` | Editor |
+| Format active file | `alt-shift-f` | Editor |
+| Zoom editor in | `cmd-=` | Editor |
+| Zoom editor out | `cmd--` | Editor |
+| Reset editor zoom | `cmd-0` | Editor |
+| Send selection to chat | `cmd-l` | Editor |
 | Undo image edit | `cmd-z` / `ctrl-z` | Image editor |
 | Redo image edit | `cmd-shift-z` / `ctrl-shift-z` | Image editor |
 
 <Note>
-  The table uses a `cmd-` prefix, which is the Command key on macOS and the Ctrl key on Windows / Linux. Only the image editor's undo / redo are defined per platform.
+  The table uses a `cmd-` prefix, which is the Command key on macOS and the Ctrl key on Windows / Linux. Closing a session pane and image-editor undo / redo are defined per platform.
 </Note>
 
 **Reset** restores a single default, and **Reset all** clears every custom mapping.
@@ -39,21 +55,26 @@ These shortcuts are fixed behavior:
 
 | Action | Keys | Scope |
 | --- | --- | --- |
-| Close the current preview tab | `cmd-w` | Non-terminal tabs |
+| Accept / dismiss predicted next input | `tab` / `backspace` | Session composer (when the composer is empty and a prediction is shown) |
+| Recall an earlier user message | `up` / `down` | Session composer (Up starts only from an empty composer; typing ends the walk; Down steps back toward the newest and restores your draft past it) |
+| Close the current editor tab | `cmd-w` | Non-terminal tabs |
 | Cycle through tabs | `cmd-tab` / `cmd-shift-tab` | Non-terminal tabs |
 | Switch to the previous / next tab | `cmd-pageup` / `cmd-pagedown` | Non-terminal tabs |
 | Terminal copy / paste / search | `ctrl-shift-c` / `ctrl-shift-v` / `ctrl-shift-f` | Terminal tabs |
 | Tab completion | `tab` / `shift-tab` | Terminal tabs (sent to the shell instead of moving focus) |
-| Recall an earlier user message | `up` / `down` | Session composer (Up starts only from an empty composer; typing ends the walk; Down steps back toward the newest and restores your draft past it) |
+| Switch Global search scope | `left` / `right` | Global search overlay (All / Sessions / Actions / Settings) |
+| Focus Settings search | `/` or `cmd-f` | Settings view |
 | Close an overlay | `escape` | Runtime manager, find bar, Global search (the first press clears the query, the second closes) |
 
 ## Mouse actions
 
 | Action | Effect |
 | --- | --- |
-| Drag a file tab | Reorder it, or drag it to an edge to split |
-| Drag a panel edge | Resize the sidebar / right rail / terminal |
-| Right-click a file tree entry | Open the file actions menu |
+| `Alt`-click a sidebar session, or drag it to an edge of the conversation area | Open multiple sessions side by side in ad-hoc split panes |
+| Drag an editor tab | Reorder it, or drag it to an edge to split |
+| Drag a panel edge | Resize the sidebar / right rail / terminal / Git commit message box |
+| Right-click a file tree entry | Open the file actions menu (open, rename, reveal in system file manager, delete, and so on) |
+| `Cmd/Ctrl`-click or `Shift`-click file tree entries | Multi-select files or folders for batch operations |
 | Right-click a tab | Open the tab actions menu (close, split, pin, and so on) |
 | Drag a file | Move it within the file tree; near an edge it scrolls automatically |
 | Zoom the image editor | Scroll to zoom, drag to pan |
@@ -65,14 +86,15 @@ Vibex has several searches with different scopes. Do not confuse them:
 | Search | Scope | Entry point |
 | --- | --- | --- |
 | **Find in conversation** | The current session timeline | `cmd-f` |
-| **Global search** | All session titles and message bodies, settings entries, and quick actions | The title-bar search icon or `cmd-k` |
-| **Search workspace files** | File contents in the current workspace | The file tree |
+| **Global search** | Session titles and message bodies across all connected instances, quick actions, and settings entries (supports `@host` filtering) | The title-bar search icon or `cmd-k` |
+| **Quick open file** | Fuzzy-jump to any file path in the current workspace | `cmd-p` |
+| **Search workspace files** | Full-text search across files in the current workspace | File tree or `cmd-shift-f` |
 | **Search MCP** / **Search Skills** / **Search Agent** / **Search Providers** / **Search route groups** | The matching Config Center list | The top of each list |
 | **Search commits** | Git commit history | The Commits tab of the Git panel |
-| **Search settings** | Settings options | The top of Settings |
+| **Search settings** | Settings options | The top of Settings (`/` or `cmd-f`) |
 
 <Note>
-  **Global search** is the only cross-type entry point: one query answers over sessions, settings entries, and quick actions at once, and `cmd-k` opens it from anywhere. Session search no longer lives in the sidebar; its trigger moved to the title bar, immediately before the runtime control.
+  **Global search** is the only cross-type entry point: one query searches across All, Sessions, Actions, and Settings at once, supports `@host` instance filtering in the multi-instance workbench, and opens from anywhere with `cmd-k`.
 </Note>
 
 ## Vibex TUI

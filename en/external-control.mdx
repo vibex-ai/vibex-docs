@@ -56,9 +56,9 @@ High-risk and administrative scopes are **excluded** from all default presets an
 
 Each principal can also carry ordered **approval policy rules** matching workspaces, Agents, and permission risk categories (`allow` / `escalate` / `deny`), plus controls for `AlwaysAllowForSession` grants and elicitation decisions.
 
-## Unified tool surface (151 tools)
+## Unified tool surface (168 tools)
 
-All **151 tools** share identical names, JSON schemas, argument validation, policy checks, and audit records across HTTP JSON, Streamable HTTP MCP, and MCP stdio:
+All **168 tools** share identical names, JSON schemas, argument validation, policy checks, and audit records across HTTP JSON, Streamable HTTP MCP, and MCP stdio:
 
 | Domain | Capabilities and key tools |
 | --- | --- |
@@ -66,6 +66,7 @@ All **151 tools** share identical names, JSON schemas, argument validation, poli
 | **Runtime, events, and usage** | List and switch session runtimes (`vibex_list_runtime_options`, `vibex_set_runtime`), cursor-based event polling (`vibex_poll_events`), and usage queries (`vibex_get_usage`). |
 | **Team, delegation, goal, and approvals** | Sub-agent delegation, team snapshots and session trees, task/goal controls, pending approvals (`vibex_list_pending_approvals`), and permission/elicitation resolution (`vibex_resolve_permission`, `vibex_resolve_elicitation`). |
 | **Workspaces, files, and Git** | List workspaces, read/write/search files, create/rename/delete paths, and full Git read/write (`status`, `diff`, `log`, `commit_detail`, `blame`, `list_branches`, `stage`, `unstage`, `discard`, `commit`, `branch_create`, `branch_checkout`, `remote_action`, `merge`, `rebase`, `stash`). |
+| **Repo Hub / Forge (17 tools)** | GitHub and GitLab integration read/write: `vibex_forge_get_status`, `vibex_forge_list_prs`, `vibex_forge_get_pr`, `vibex_forge_get_pr_diff`, `vibex_forge_list_issues`, `vibex_forge_get_issue`, `vibex_forge_list_ci_runs`, `vibex_forge_get_failed_log`, `vibex_forge_stage_review_draft`, `vibex_forge_link_session`, `vibex_forge_post_comment`, `vibex_forge_create_pr`, `vibex_forge_submit_review`, `vibex_forge_create_issue`, `vibex_forge_rerun_ci`, `vibex_forge_merge_pr`, and `vibex_forge_close_pr`. Built-in safety invariants forbid automatic PR approval (`operator_forge_auto_approve_forbidden`) and require explicit human approval, a pinned `expectedHeadSha`, and an `idempotencyKey` for `merge_pr` / `close_pr` (`operator_forge_human_approval_required`). See [Repo Hub](/en/repo-hub). |
 | **Worktrees and projects** | List/snapshot/create/manage worktrees (`vibex_manage_worktree`) and open/delete projects. |
 | **Providers and model routing** | CRUD for shared Providers, secrets, connection tests, model fetching, provider profiles, and model route groups/bindings. |
 | **Agents and auth** | List Agents, add/delete custom ACP Agents, update configs, manage installs, inspect/trigger native auth, and query subscription quotas (`vibex_get_agent_quotas`). |

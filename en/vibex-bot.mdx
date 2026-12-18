@@ -1,0 +1,60 @@
+---
+title: "Vibex Bot (beta)"
+description: "Autonomous assistant workspace across desktop and mobile with procedural 3D avatars, persistent memory, multi-bot group rooms, scheduled routines, and project session custody."
+---
+
+**Vibex Bot** is an autonomous assistant workspace backed by the same authoritative Vibex runtime. Unlike one-off project sessions scoped to a single repository, each Bot has a persistent identity, long-term memory, scheduled routines, and a procedural 3D avatar — able to chat 1-on-1, collaborate in multi-bot group rooms, or take custody of project sessions inside isolated Git worktrees.
+
+<Warning>
+  Vibex Bot is currently an **experimental beta** feature and hidden by default. Enable **Settings → Developer → Experimental features → Vibex Bot (Beta)** on desktop to show the **Projects / Bots** switcher on desktop and mobile.
+</Warning>
+
+## Enable and open
+
+1. On desktop, open **Settings → Developer → Experimental features** and enable **Vibex Bot (Beta)**.
+2. A **Projects / Bots** mode switcher appears in the sidebar; switch to **Bots** to enter the dedicated IM-first workspace built on Native Shell (`nsh`).
+3. On mobile connected to the same runtime, the drawer and top header automatically expose a **horizontal animated Bot strip** and **Bot detail pages**.
+
+The desktop Bot workspace uses a three-column layout: the left roster lists direct Bots and group rooms (with activity and inbox badges), the center pane is the chat stage, and the right contact-sheet inspector shows open approvals/items, managed project sessions, memory, and routines.
+
+## Adoption studio and 3D avatars
+
+When creating a Bot, the **adoption studio** lets you configure its name, role, and look:
+
+- **Procedural 3D volumetric avatars**: choose from 15 animated presets, custom RGB colors, or theme-adaptive monochrome palettes with 18-act idle choreography and press-and-drag 3D rotation.
+- **Per-Bot runtime settings**: assign each Bot its own Agent, provider profile, and model independently of regular project sessions.
+- **In-chat avatar sculpting**: Bots can call the Bot-only `vibex_bot_update_avatar` tool to update their 3D appearance, rendering an inline 3D avatar card in the timeline.
+
+## Persistent memory and dream distillation
+
+Each Bot maintains its own long-term memory in the right inspector's **Memory & DREAM** panel:
+
+- View, edit, or prune saved preferences, project notes, and conventions directly in the **memory editor**.
+- **Dream distillation** periodically condenses raw conversation logs into structured long-term memory so context stays compact across days.
+
+## Multi-bot group rooms and routines
+
+- **Multi-bot group rooms**: add multiple specialist Bots to one shared thread with configurable reply modes (such as **All Bots** or `@`-mention only) and Bot-to-Bot handoff chains.
+- **Scheduled routines**: schedule recurring checks, proactive greetings, or **daily digests** that surface actionable items into your inbox.
+- **Instant optimistic inbox actions**: clicking approve/deny, dismiss, accept suggestion, snooze, status updates (`Done` / `Canceled`), or inbox state changes (`Read` / `Unread` / `Cleared`) updates cards and Inspector open items immediately and rolls back cleanly if a close guard or backend call fails. Approving a permission request clears the direct-chat Bot avatar's blocked state immediately.
+- **Home session switching and undo**: switch across a Bot's historical home sessions, undo newly created sessions in one click, and keep per-session drafts isolated.
+
+## Project session custody
+
+When you want a Bot to drive work inside a code repository, it can take custody of a project session:
+
+- The Bot automatically provisions an isolated **Git worktree** so ongoing work never dirties your primary checkout.
+- While a Bot holds custody, a **docked takeover strip** appears above that project session's composer so you can inspect progress or reclaim manual control at any time.
+- Managed-session status reads `.git` / linked-worktree `HEAD` directly with zero `git status` subprocesses (`current_branch_fast`) and coalesced background refreshes.
+
+## Isolation and safety boundaries
+
+- **Workspace and mention isolation**: Bot home projects stay hidden from regular project pickers, and Bot sessions are isolated from project session `@` mentions and cross-session read grants.
+- **Same approval guardrails**: Bots and their managed project sessions follow the authoritative runtime's permission rules; protected actions wait for your approval in the Bot workspace, project session, or paired mobile client.
+- **Works with Repo Hub**: when [Repo Hub (beta)](/en/repo-hub) is also enabled, Bots can inspect PRs, Issues, and CI runs and assist with pre-review triage while high-impact writes remain human-approved.
+
+## Related pages
+
+- [Agent sessions](/en/sessions) — Regular project sessions, Intelligent UI, and delegation.
+- [Repo Hub (beta)](/en/repo-hub) — Unified PR, Issue, CI, and Release workbench.
+- [Settings](/en/settings#developer) — Enable or disable experimental features.

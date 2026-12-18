@@ -1,11 +1,13 @@
 ---
 title: "Settings"
-description: "Adjust Vibex's interface, workbench, sessions, remote instances, external control, IM channels, terminal, browser, computer use, phone control, and diagnostics."
+description: "Adjust Vibex's interface, workbench, sessions, Helper AI, remote instances, external control, IM channels, terminal, browser, computer use, phone control, and diagnostics."
 ---
 
-Open **Settings** (`cmd-,`) to change the desktop's local preferences. Settings do not replace the Agent, Provider, MCP, or Skill configuration in the Config Center.
+Open **Settings** (`cmd-,`) to change the desktop's local preferences and active instance options. Settings do not replace the Agent, Provider, MCP, or Skill configuration in the Config Center.
 
-The settings modal uses a borderless tonal sidebar with a **Search settings** field at the top (press `/` or `Cmd/Ctrl+F` inside the modal to focus search) that jumps straight to a matching option and highlights its row. While there are unsaved changes, **Undo changes** sits beside the close button in the dialog's top-right corner, so it stays reachable while a long page scrolls.
+Rebuilt on Native Shell (NSH) across **5 groups and 17 sections**, the settings modal uses a borderless tonal sidebar with a **Search settings** field at the top (press `/` or `Cmd/Ctrl+F` inside the modal to focus search) that jumps straight to a matching option and highlights its row. While there are unsaved changes, **Undo changes** sits beside the close button in the dialog's top-right corner, so it stays reachable while a long page scrolls.
+
+In multi-instance mode, settings follow a three-tier config scope: **Client-local** (appearance, shortcuts, and workbench layout apply to this desktop only), **Instance-scoped** (session extensions, Helper AI, External control, IM channels, and terminal belong to the active focal instance), and **Cross-instance** (Usage statistics and Global search aggregate all online instances automatically).
 
 ## Sections
 
@@ -13,20 +15,21 @@ The settings modal uses a borderless tonal sidebar with a **Search settings** fi
 | --- | --- | --- |
 | Basics | **General** | Language, what closing Vibex does, startup, launch at login, **Setup guide**, network proxy, system notifications, Vibex TUI. |
 | Basics | **Appearance** | 36 paired light/dark themes (18 color families), workbench background, window scale, interface and code fonts, motion, contrast. |
-| Basics | **Shortcuts** | View, change, and reset keyboard shortcuts. |
+| Basics | **Shortcuts** | View, change, and reset 31 keyboard shortcuts. |
 | Workspace | **Workbench** | Sidebar view, default new-session location, preview window host, layout memory, Git change count, editor autosave. |
-| Workspace | **Session** | Conversation content width, timeline display, message reactions, **auto-update session title**, message queue, auto-continue, Agent notifications. |
-| Workspace | **Archived sessions** | Archive Center: automatic archiving window, plus restore and permanent delete for archived sessions, folders, and session groups. |
+| Workspace | **Session** | Conversation content width, timeline display, session extensions (message reactions, auto-update session title, predict next input, Intelligent UI), message queue, auto-continue, Agent notifications. |
+| Workspace | **Archived sessions** | Archive Center: search, filters, sorting, session preview, batch restore or delete, and automatic archiving window. |
+| Workspace | **Helper AI** | Lightweight model configuration powering Git AI commit message generation and composer draft rephrasing. |
 | Tools & Control | **Terminal** | Default shell, the starting directory for new terminals, and where a terminal opens. |
 | Tools & Control | **Browser** | Start page, search engine, frame quality, downloads, and login state. |
 | Tools & Control | **Computer use** | Driver installation, system permissions, **isolated virtual desktop**, approval policy, panel, and timeout. |
 | Tools & Control | **Phone control** | **Live preview**, **Relay live preview** policy, and **Preview size** for Android virtual screens. |
-| Connections | **Remote instances** | SSH / WSL remote runtimes, pairing links, paired devices, compatibility, and uninstall. |
+| Connections | **Remote instances** | SSH / WSL remote runtimes, desktop-to-desktop pairing links, paired devices, compatibility, cooperative handover, and uninstall. |
 | Connections | **External control** | Rebuilt around quick connect: toggle the authenticated Operator Access surface for scripts, CLIs, and external MCP clients; manage tokens, policy presets, client snippets, and the audit log. |
 | Connections | **IM channels** (beta) | Appears after the switch under **Developer → Experimental features**: Telegram bots, pairing, session bindings, and reply language. |
 | System | **Data & Diagnostics** | Local storage usage and cleanup, diagnostics and recovery entry points. |
-| System | **Developer** | FPS monitor and the experimental-feature switches. |
-| System | **About** | Brand summary, version, channel, **Software update** (automatic updates and update prompts toggles), release notes, **Contact & feedback**, and license. |
+| System | **Developer** | FPS monitor and experimental-feature switches (IM channels, Vibex Bot, Repo Hub). |
+| System | **About** | Brand summary, version, channel, **Update channel** (Stable / Nightly), **Software update**, release notes, **Contact & feedback**, and license. |
 
 ## General
 
@@ -70,41 +73,15 @@ Fonts are listed from those installed on the system, with a fallback when one is
 | **Autosave** | **Manual** (save shortcut only), **After delay**, or **On focus loss**. |
 | **Autosave delay** | 250–5000 ms, default 1000 ms; shown only for **After delay**. |
 
-## Remote instances
-
-SSH and WSL remote runtimes are **beta**, and the entry is always visible; nothing has to be switched on first, and there is no Developer switch or environment variable.
-
-You can:
-
-- **Add SSH connection**: discover hosts from your SSH config, probe the environment, and start provisioning.
-- **Add WSL runtime**: pick a local WSL2 distro and set its **Runtime port** (default `8765`).
-- **Connect with pairing link**: paste `vibex://pair#/code/...`, or enter an address and numeric pairing code.
-- **Bootstrap SSH**: generate a one-time command for a Linux host without sshd.
-- Watch provisioning progress, diagnostics, logs, and runtime compatibility.
-- Edit host settings in the unified SSH edit dialog, remove a connection, or uninstall the remote runtime. Connected instances also appear in the title-bar remote instance indicator and switcher popover for quick status checks and switching.
-
-See [SSH and WSL remote runtimes](/en/ssh-runtime).
-
-## External control
-
-**External control** (Operator Access) is always visible and disabled by default. When enabled, it exposes an authenticated HTTP API, SSE event stream, and Streamable HTTP MCP endpoint on `127.0.0.1:8766` (configurable) so scripts, CLIs, and external MCP clients can operate the current runtime under explicit policy bounds.
-
-Rebuilt around quick connect, this page lets you:
-
-- Toggle the listener address and port, and configure public mode, `allowed_hosts`, and `allowed_origins`.
-- Issue, inspect, and revoke tokens with `observer` / `operator` / `approver` / `admin` presets or fine-grained scopes, workspace allowlists, and Agent allowlists.
-- Configure approval and elicitation policy actions (allow, deny, or escalate to human confirmation) and rate limits.
-- Copy ready-to-paste client snippets for Claude Code, Codex CLI, Cursor, generic MCP clients, and `curl`.
-- Browse the structured audit log with call outcomes and error codes.
-
-See [External control (Operator Access)](/en/external-control).
-
 ## Session
 
-Controls conversation content width (narrow / standard / full), timeline display (**turn preview rail**, **Agent generation status**, **reasoning display**, **expand reasoning by default**, **command card rendering**, **file edit card rendering**, **Auto-collapse tool calls**), and queue behavior:
+Controls conversation content width (narrow / standard / full), timeline display (**turn preview rail**, **Agent generation status**, **reasoning display**, **expand reasoning by default**, **command card rendering**, **file edit card rendering**, **Auto-collapse tool calls**), session extensions, and queue behavior:
 
-- **Message reactions**: let an Agent add emoji reactions to your messages, on by default. Turning it off stops new reactions while the ones already recorded stay visible; the same switch decides whether the runtime offers the `vibex_react` tool.
-- **Auto-update session title**: let an Agent call `vibex_set_session_title` at the start of each turn to align the session title with your latest message; manually renamed titles are never overwritten.
+- **Session extensions**:
+  - **Message reactions** (on by default): let an Agent call `vibex_react` to add emoji reactions to your messages; turning it off stops new reactions while keeping existing ones visible.
+  - **Auto-update session title**: let an Agent call `vibex_set_session_title` at the start of each turn to align the session title with your latest message; manually renamed titles are never overwritten.
+  - **Predict next input**: let an Agent call `vibex_predict_input` before finishing a turn to suggest a concrete follow-up; press `Tab` to accept or `Backspace` to dismiss.
+  - **Intelligent UI**: choose between **Off**, **Native only** (KPIs, tables, charts, forms, and structured cards), and **Full** (also enables sandboxed HTML canvases).
 - **Queue sending**: automatic or manual.
 - **Message send key**: Enter or Cmd/Ctrl+Enter.
 - **Auto-continue**: let eligible turns advance on their own; stops when input is needed. On by default.
@@ -116,11 +93,27 @@ Controls conversation content width (narrow / standard / full), timeline display
 
 The Archive Center stores archived sessions, folders, and session groups with their full timelines and structure intact, out of the sidebar. This page lets you:
 
-- Set the **automatic archiving** idle window (off, or 1–14 days). It applies per project/folder and archives only idle, settled sessions with no running turn; pinned sessions and delegated children are never archived.
-- Browse archived sessions (each row shows its Agent logo), folders, and session groups, and **Restore** or **Delete** them permanently.
+- Set the **automatic archiving** idle window: **Off**, **7 days**, **14 days**, **30 days**, or **90 days**. Automatic archiving only affects idle, settled sessions with no running turn; pinned sessions and delegated children are never archived.
+- Locate archived items quickly with keyword search, **project filter** (**All projects** or one project), **type filter** (**All** / **Folders** / **Groups** / **Sessions**), and **sort order** (**Archived time** / **Last active** / **Created time**).
+- Click any archived session to inspect it in a **preview modal**, and **Restore** or **Delete** items individually or in batch.
 - **Delete all** archived sessions.
 
 Archiving is reversible; deleting is not. Undo a mistaken archive here.
+
+## Helper AI
+
+**Helper AI** configures a lightweight model shared by workbench drafting helpers—currently [Git AI commit message generation](/en/git) and the [composer prompt rephraser](/en/sessions#the-composer) (`cmd-shift-i`):
+
+| Option | Description |
+| --- | --- |
+| **Model source** | **Off** (default), **Model Gateway** (route through Model Gateway), or **Provider** (pick any configured provider profile and model). |
+| **Temperature** | Controls randomness of generated commit messages and rephrased drafts. |
+| **Max output tokens** | Choose `256`, `512`, `1024`, `2048`, or `4096`. |
+| **Timeout** | Per-request timeout between `5` and `120` seconds. |
+| **Include project context** | Optionally attach `CLAUDE.md` or `AGENTS.md` from the workspace root so generated text matches project conventions. |
+| **Test connection** | Verify that the chosen model and credentials respond cleanly. |
+
+A privacy notice at the top explains that only the current diff or draft (plus optional project conventions) is sent, never the entire repository.
 
 ## Terminal
 
@@ -169,9 +162,44 @@ Controls live-preview streaming and bandwidth policy when viewing a paired Andro
 
 Enabling Phone control requires authorization on both Android (**Settings → Phone control**) and desktop (**Pair mobile → Paired devices**). See [Phone control (Android virtual screen)](/en/phone-control) for the complete walkthrough.
 
+## Remote instances
+
+SSH and WSL remote runtimes are **beta**, and the entry is always visible; nothing has to be switched on first, and there is no Developer switch or environment variable.
+
+You can:
+
+- **Add SSH connection**: discover hosts from your SSH config, probe the environment, and start provisioning; when a remote desktop already shares the same `VIBEX_HOME`, choose between attaching without interrupting or taking over as a background server.
+- **Add WSL runtime**: pick a local WSL2 distro and set its **Runtime port** (default `8765`).
+- **Connect with pairing link**: paste a headless pairing link (`vibex://pair#/code/...`), a desktop-to-desktop pairing link (`vibex://open/<transport>#/pair/<offer>`), or enter an address and numeric pairing code.
+- **Bootstrap SSH**: generate a one-time command for a Linux host without sshd.
+- Watch provisioning progress, diagnostics, logs, and runtime compatibility.
+- Edit host settings in the unified SSH edit dialog, remove a connection, or uninstall the remote runtime. Connected instances also appear in the sidebar header multi-instance switcher, supporting **Single**, **All**, and **Online** views.
+
+See [SSH and WSL remote runtimes](/en/ssh-runtime) and [Remote access and mobile](/en/remote-mobile).
+
+## External control
+
+**External control** (Operator Access) is always visible and disabled by default. When enabled, it exposes an authenticated HTTP API, SSE event stream, and Streamable HTTP MCP endpoint on `127.0.0.1:8766` (configurable) so scripts, CLIs, and external MCP clients can operate the current runtime under explicit policy bounds.
+
+Rebuilt around quick connect, this page lets you:
+
+- Toggle the listener address and port, and configure public mode, `allowed_hosts`, and `allowed_origins`.
+- Issue, inspect, and revoke tokens with `observer` / `operator` / `approver` / `admin` presets or fine-grained scopes, workspace allowlists, and Agent allowlists.
+- Configure approval and elicitation policy actions (allow, deny, or escalate to human confirmation) and rate limits.
+- Copy ready-to-paste client snippets for Claude Code, Codex CLI, Cursor, generic MCP clients, and `curl`.
+- Browse the structured audit log with call outcomes and error codes.
+
+See [External control (Operator Access)](/en/external-control).
+
+## IM channels (beta)
+
+This section is hidden by default. Turn on **IM channels (beta)** under **Settings → Developer → Experimental features** and it appears in the navigation; with the switch off, settings search and the command palette cannot find it either.
+
+The channel list is on the left and the selected channel's settings on the right: create and test a Telegram bot, generate pairing codes, manage paired identities and session bindings, and choose the default session for `/new` and the reply language. The full walkthrough is in [IM channels](/en/im-channels).
+
 ## Shortcuts
 
-Every rebindable shortcut, its default, and its group are listed in the [shortcut reference](/en/reference/shortcuts). Change one here, or **Reset** one / **Reset all**. A conflicting chord is refused with **Shortcut is invalid or already in use**.
+All 31 rebindable shortcuts, their defaults, and their groups are listed in the [shortcut reference](/en/reference/shortcuts). Change one here, or **Reset** one / **Reset all**. A conflicting chord is refused with **Shortcut is invalid or already in use**.
 
 ## Data & Diagnostics
 
@@ -191,29 +219,27 @@ Shows local storage usage (database, sessions, terminals, attachments, diagnosti
   These cleanup actions are **destructive** and cannot be rolled back. Read [Privacy and recovery](/en/privacy-and-recovery) first.
 </Warning>
 
-## IM channels (beta)
-
-This section is hidden by default. Turn on **IM channels (beta)** under **Settings → Developer → Experimental features** and it appears in the navigation; with the switch off, settings search and the command palette cannot find it either.
-
-The channel list is on the left and the selected channel's settings on the right: create and test a Telegram bot, generate pairing codes, manage paired identities and session bindings, and choose the default session for `/new` and the reply language. The full walkthrough is in [IM channels](/en/im-channels).
-
 ## Developer
 
 - **FPS monitor**: show frame rate and repaint information for diagnosing performance. While it is on, one sample a second is recorded to the diagnostics folder.
-- **Experimental features**: currently only **IM channels (beta)**, which reveals the section above.
+- **Experimental features**: manages three beta feature switches:
+  - **IM channels (beta)**: reveals the **IM channels** section in Settings (see [IM channels](/en/im-channels)).
+  - **Vibex Bot (beta)**: enables persistent Bot entities, the sidebar Bot strip, and `@bot` delegation routing (see [Vibex Bot](/en/vibex-bot)).
+  - **Repo Hub (beta)**: enables the title-bar and mobile GitHub PR / Issue / CI control plane (see [Repo Hub](/en/repo-hub)).
 
 ## About
 
 Presents a frameless brand summary with the current **version**, **channel** (Preview / ReleaseCandidate / Stable), platform information, and license, plus:
 
-- **Software update**: update state and actions (**Check now** / **Download update** / **Install update** / **Restart now** / **Open release** / **Retry**), along with the two update preference switches moved from **General**:
+- **Software update**: update state and actions (**Check now** / **Download update** / **Install update** / **Restart now** / **Open release** / **Retry**), along with update preferences:
+  - **Update channel** (shown on Stable builds): switch between **Stable** and **Nightly**. Choosing **Nightly** tracks daily builds from `vibex-ai/vibex-nightly` and automatically creates a pre-nightly SQLite backup under `<home>/backups/pre-nightly-*` before switching.
   - **Automatic updates** (on by default): automatically downloads signed releases so you can install in-app or on quit. On Apple Silicon under Rosetta 2 it detects the host and fetches native `arm64` packages; on Linux installs managed by AUR (`pacman`), Nix, or Flatpak, upgrades are delegated to the package manager.
   - **Update prompts**: controls the title-bar update button and panel while background security checks remain active.
 - **Release notes**: browse published Markdown release notes directly inside the app.
 - **Contact & feedback**: direct links for **Issues & feedback** (GitHub Issues) and **Contact us**, plus a copyable non-sensitive **Environment summary** and **Source code** link.
 
 <Note>
-  Automatic updates only accept the same channel. RC builds see only `-rc.*`; Stable sees only stable versions. A channel never falls through to another. A build without the embedded verification key states plainly that the release signing key is missing.
+  RC builds see only `-rc.*` and never mix with Stable or Nightly; Nightly updates are received only when you opt in to **Nightly** on a Stable build. A build without the embedded verification key states plainly that the release signing key is missing.
 </Note>
 
 When reporting a problem, include the version, channel, platform, and structured error code—not a full log.

@@ -53,7 +53,9 @@ Desktop packages carry a **compile-time channel identity**. Channels can be inst
 | RC | Vibex RC | `desktop-rc` |
 | Stable | Vibex | `desktop-stable` |
 
-Each channel has its own SQLite database and configuration, and the channel is part of the package, so it cannot be changed in the app. Stable and RC data directories are isolated, but you can bring RC work into Stable: open **Settings → Data & Diagnostics → Local storage → Import RC data** and confirm. Vibex snapshots the RC database, migrates and verifies the copy, and swaps it in on the next start; workspaces, sessions and Provider configuration come with it, and the current data is kept if the import fails. The RC install is never modified.
+Each channel has its own SQLite database and configuration. Stable and RC data directories are isolated, but you can bring RC work into Stable: open **Settings → Data & Diagnostics → Local storage → Import RC data** and confirm. Vibex snapshots the RC database, migrates and verifies the copy, and swaps it in on the next start; workspaces, sessions and Provider configuration come with it, and the current data is kept if the import fails. The RC install is never modified.
+
+**Daily Nightly builds**: Stable installs can switch **Settings → About → Update channel** between **Stable** and **Nightly** (published from `vibex-ai/vibex-nightly`). Before updating into Nightly for the first time, Vibex automatically backs up your SQLite database to `<home>/backups/pre-nightly-*` so you can roll back cleanly; if a Nightly build runs forward schema migrations, switching back to an older Stable build requires restoring that backup.
 
 ### Upgrade
 
@@ -67,7 +69,7 @@ The desktop has signed automatic updates, **on by default**. In **Settings → A
 - **Linux external package managers**: Vibex automatically recognizes Arch/AUR (`pacman`), Nix, and Flatpak installs as externally managed instead of attempting to download standalone installers over them — upgrade through your package manager as usual (for example `paru -Syu vibex-bin` or updating the Nix flake). When an external package manager (`pacman`, `apt`, `dnf`, etc.) replaces the running binary on disk, Vibex transitions cleanly to restart-required state and prunes stale update downloads on startup.
 - **Apple Silicon Rosetta 2 detection**: if you previously installed an Intel (`x86_64`) package on an Apple Silicon Mac, both in-app auto-update and managed runtime installers detect `sysctl.proc_translated` and automatically target native `macos-arm64` / `darwin-aarch64` packages.
 
-Only same-channel versions are accepted: an RC build sees only `-rc.*`. If automatic updates are unavailable, install a newer package over the old one.
+RC builds accept only `-rc.*` releases; Stable builds follow stable releases by default and follow daily builds when **Update channel** is set to **Nightly**. If automatic updates are unavailable, install a newer package over the old one.
 
 ## Android
 
@@ -83,6 +85,7 @@ Android has no app store and includes built-in automatic update checks:
 
 - Checks the latest GitHub Release on launch and when returning to the foreground (every 6 hours, retrying after 15 minutes on failure).
 - When a new version is available, a green update button appears beside **Settings** on the pairing screen and drawer, or you can open **Settings → About Vibex** and tap **Check for updates** / **Install update** to download and hand off to the system installer directly.
+- If your installed mobile build is 0.1.14 (which still points its update check at the legacy repository URL), manually download and install the latest APK once from GitHub Releases; automatic in-app update checks resume afterwards.
 - If the new APK has a different signing key, Android refuses the update. RC / Preview releases use the ephemeral `vibex-ci` key when no repository key is configured, so **different RCs may require uninstalling first**; uninstalling clears local pairing credentials.
 
 <Warning>
@@ -108,7 +111,7 @@ Common install paths:
 | **Xcode personal team** | Generate the project with `pnpm build:mobile:ios`, open it in Xcode, select your Apple ID and **Automatically manage signing**, and install to your device. |
 | **TrollStore** | iOS 14.0–16.6.1 and 17.0 only; the client requires iOS 17.0+, so this covers only 17.0. |
 
-As long as you keep the same Apple ID and Bundle ID (`ai.vibex.mobile`), newer versions (including upgrades from the legacy GPUI client) replace the app in place and automatically migrate existing data. The app also checks for updates automatically; because iOS cannot install an unsigned IPA in-app, tapping update or **Settings → About Vibex → Check for updates** opens the GitHub Releases page so you can download and re-sign it.
+As long as you keep the same Apple ID and Bundle ID (`ai.vibex.mobile`), newer versions (including upgrades from the legacy GPUI client) replace the app in place and automatically migrate existing data. The app also checks for updates automatically; because iOS cannot install an unsigned IPA in-app, tapping update or **Settings → About Vibex → Check for updates** opens the GitHub Releases page so you can download and re-sign it. If you are upgrading from 0.1.14, manually install the latest IPA once to switch to the updated release repository URL.
 
 See the [Unsigned iOS install guide](https://github.com/vibex-ai/vibex/blob/main/docs/operations/ios-unsigned-install.md) for the full re-signing and verification steps.
 

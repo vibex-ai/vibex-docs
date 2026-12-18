@@ -56,9 +56,9 @@ description: "通过原生 Operator Access（HTTP JSON API、Streamable HTTP MCP
 
 你可以为每个主体配置有序的 **审批策略规则**（按工作区、Agent 与权限风险级别决定 `allow` / `escalate` / `deny`，以及是否允许 `AlwaysAllowForSession` 会话级授权与询问表单决策）。
 
-## 统一工具面（151 个工具）
+## 统一工具面（168 个工具）
 
-HTTP JSON API、Streamable HTTP MCP 与 MCP stdio 共用同一套 **151 个工具**、JSON Schema、服务端校验、权限检查与审计记录：
+HTTP JSON API、Streamable HTTP MCP 与 MCP stdio 共用同一套 **168 个工具**、JSON Schema、服务端校验、权限检查与审计记录：
 
 | 领域 | 覆盖能力与代表工具 |
 | --- | --- |
@@ -66,6 +66,7 @@ HTTP JSON API、Streamable HTTP MCP 与 MCP stdio 共用同一套 **151 个工�
 | **运行时、事件与用量** | 列出与切换会话运行时（`vibex_list_runtime_options`、`vibex_set_runtime`）、游标事件轮询（`vibex_poll_events`）与用量查询（`vibex_get_usage`）。 |
 | **委派、团队、目标与审批** | 子 Agent 委派、团队快照与会话树、任务与目标控制、待处理审批列表（`vibex_list_pending_approvals`）、权限与询问表单决策（`vibex_resolve_permission`、`vibex_resolve_elicitation`）。 |
 | **工作区、文件与 Git** | 工作区列表、文件读写/搜索/建目录/改名/删除，以及完整 Git 读写（`status` / `diff` / `log` / `commit_detail` / `blame` / `list_branches` / `stage` / `unstage` / `discard` / `commit` / `branch_create` / `branch_checkout` / `remote_action` / `merge` / `rebase` / `stash`）。 |
+| **仓库中心 / Forge（17 个工具）** | GitHub / GitLab 仓库集成读写：`vibex_forge_get_status`、`vibex_forge_list_prs`、`vibex_forge_get_pr`、`vibex_forge_get_pr_diff`、`vibex_forge_list_issues`、`vibex_forge_get_issue`、`vibex_forge_list_ci_runs`、`vibex_forge_get_failed_log`、`vibex_forge_stage_review_draft`、`vibex_forge_link_session`、`vibex_forge_post_comment`、`vibex_forge_create_pr`、`vibex_forge_submit_review`、`vibex_forge_create_issue`、`vibex_forge_rerun_ci`、`vibex_forge_merge_pr`、`vibex_forge_close_pr`。内置硬性安全护栏：禁止自动批准 PR（`operator_forge_auto_approve_forbidden`），`merge_pr` 与 `close_pr` 必须同时携带人工批准标记、固定 `expectedHeadSha` 与 `idempotencyKey`（否则返回 `operator_forge_human_approval_required`）。详见[仓库中心](/repo-hub)。 |
 | **Worktree 与项目** | Worktree 列表/快照/创建/合并/清理（`vibex_manage_worktree`）以及打开与删除项目。 |
 | **供应商与模型路由** | 共享 Provider、密钥变更、连接测试、拉取模型、供应商配置与模型路由组 CRUD 及绑定。 |
 | **Agent 与认证** | Agent 列表、自定义 ACP Agent 增删、配置更新、托管安装管理、原生认证状态/登录/操作与订阅额度查询（`vibex_get_agent_quotas`）。 |

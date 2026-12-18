@@ -1,0 +1,68 @@
+---
+title: "Repo Hub (beta)"
+description: "Manage GitHub, GitLab, Forgejo, and Gitea Pull Requests, Issues, CI Runs, Releases, and GitHub Projects V2 across desktop, mobile, Bot, IM channels, and External Control."
+---
+
+**Repo Hub** brings remote forge collaboration directly inside Vibex. Built on Native Shell (`nsh`), it puts Pull Requests / Merge Requests, Issues, CI Runs, Releases, and GitHub Projects V2 boards into one workbench connected to your Agent sessions, Git panel, Bots, IM channels, and External Control (Operator MCP).
+
+<Warning>
+  Repo Hub is currently an **experimental beta** feature and hidden by default. Enable **Settings → Developer → Experimental features → Repo Hub (Beta)** on desktop to show Repo Hub on desktop and mobile.
+</Warning>
+
+## Prerequisites
+
+Repo Hub reuses the forge CLI already authenticated on the machine running your authoritative runtime — no extra forge tokens are stored by Vibex:
+
+| Forge | CLI required | Sign in |
+| --- | --- | --- |
+| **GitHub** | `gh` | `gh auth login` |
+| **GitLab** | `glab` | `glab auth login` |
+| **Forgejo / Gitea** | `tea` | `tea login add` |
+
+<Note>
+  To view or update **GitHub Projects V2** boards, ensure your `gh` token includes the `project` scope (run `gh auth refresh -s project` once; if missing, Repo Hub shows a setup card with the command directly on the board tab).
+</Note>
+
+## Enable and open
+
+1. On desktop, open **Settings → Developer → Experimental features** and enable **Repo Hub (Beta)**.
+2. Click **Repo Hub** in the sidebar, or jump in from the compact dismissible **Repo Hub card** at the top of the Git panel; switch between the active project and **All Projects**.
+3. On mobile connected to the same runtime, Repo Hub provides full search, workspace switching, review threads, and detail actions.
+
+## Five core tabs
+
+| Tab | What you can do |
+| --- | --- |
+| **Pull Requests** | Search and quick filters, create and edit PRs/MRs, manage labels and assignees, inspect review timelines and the right inspector, reply to and resolve review threads, browse syntax-highlighted PR diff file trees, and navigate **stacked PRs**. |
+| **Issues** | Filter by state, label, or assignee, create and edit issues, manage labels and assignees, and view linked pull requests. |
+| **CI Runs** | Filter workflow runs, inspect job and step breakdowns, fetch failed logs, and re-run CI. |
+| **Releases** | Inspect release metadata, rendered Markdown release notes, and downloadable assets. |
+| **Projects** | View and act on **GitHub Projects V2** boards linked to the repository. |
+
+Repo Hub uses SWR caching, parallel loading, and progressive skeletons to keep workspace and item switches responsive.
+
+## Triage, IM approvals, and cross-surface workflow
+
+- **Scheduled pre-review triage**: run background pre-review triage on a schedule so incoming PR changes and risks are summarized ahead of review.
+- **IM outbound approval cards**: when paired with [IM channels](/en/im-channels), gated forge write actions can send interactive approval cards to your paired chat.
+- **Git panel integration**: the Git panel header displays a compact dismissible Repo Hub card so you can jump straight between local diffs and remote PRs.
+- **Mobile parity**: browse Repo Hub, switch workspaces, filter lists, reply to review threads, and run detail actions directly on iOS and Android.
+
+## External Control (Operator MCP) and safety invariants
+
+External Control (Operator Access) exposes **17 `vibex_forge_*` tools** (see [External Control](/en/external-control#unified-tool-surface-168-tools)) organized into read-first, write-gated, and high-impact tiers:
+
+- **Read**: `vibex_forge_get_status`, `vibex_forge_list_prs`, `vibex_forge_get_pr`, `vibex_forge_get_pr_diff`, `vibex_forge_list_issues`, `vibex_forge_get_issue`, `vibex_forge_list_ci_runs`, `vibex_forge_get_failed_log`.
+- **Draft and write-gated**: `vibex_forge_stage_review_draft`, `vibex_forge_link_session`, `vibex_forge_post_comment`, `vibex_forge_create_pr`, `vibex_forge_submit_review`, `vibex_forge_create_issue`, `vibex_forge_rerun_ci`.
+- **High-impact**: `vibex_forge_merge_pr`, `vibex_forge_close_pr`.
+
+Built-in safety invariants:
+
+- **No automated PR approval**: `vibex_forge_submit_review` forbids automated approvals (`operator_forge_auto_approve_forbidden`); external callers can only submit comment reviews or request human approval.
+- **Human-approved pinned merge and close**: `vibex_forge_merge_pr` and `vibex_forge_close_pr` require explicit `humanApproved: true` and an `idempotencyKey`, and merge also checks `expectedHeadSha` so new commits pushed after review are never merged unexpectedly.
+
+## Related pages
+
+- [Git workflow](/en/git) — Local diff review, commit message generation, conflict controls, and worktrees.
+- [External Control](/en/external-control) — Operator Access tokens, policies, and all 168 unified tools.
+- [IM channels](/en/im-channels) — Receive outbound approval cards and control runs from chat.

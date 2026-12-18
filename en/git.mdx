@@ -26,18 +26,19 @@ The **Commits** tab shows commit history and supports:
   Only the **Commit detail** drawer offers a side-by-side view; the working-tree diff view is still unified only. There is also **no hunk-level staging** — staging works on whole files. There is no stash or tag interface; use the terminal when you need those.
 </Note>
 
-## Branches and commits
+## Branches, commits, and conflict controls
 
-The Git panel toolbar offers **Fetch**, **Pull**, **Push**, **Refresh Git**, branch creation and switching, and a menu of further actions. **Fetch** only updates remote references; **Pull** puts the fetched commits into the current checkout.
+The Git panel toolbar offers **Fetch**, **Pull**, **Push**, **Refresh Git**, branch creation and switching, and a menu of further actions. **Fetch** only updates remote references; **Pull** brings fetched commits into the current checkout. When [Repo Hub (beta)](/en/repo-hub) is enabled, the top of the panel also offers a compact dismissible **Repo Hub card** to jump between local diffs and remote PRs or Issues.
 
 A typical flow:
 
 1. Create or switch a branch.
 2. Read the file diffs.
 3. Run **Stage** or **Unstage** on a file (whole file).
-4. Type a message into the **Commit message** field and commit.
+4. Type a message into the resizable **Commit message** box and commit — or, once you configure a model source in **Settings → Helper AI**, click **Generate commit message** beside the commit box to draft one from recent commit history and selected diffs within a bounded prompt budget.
 5. Use **Amend commit** when you need to append to the previous commit.
-6. **Fetch** updates remote references, **Pull** brings commits into the current branch, and **Push** publishes local commits.
+6. **Fetch** updates remote references, **Pull** brings commits into the current branch (prompting you to choose **Rebase** or **Merge** when the branch has diverged), and **Push** publishes local commits.
+7. If a pull, merge, or rebase hits conflicts, an active conflict banner appears at the top of the panel with **Continue** and **Abort** controls once you resolve conflicted files.
 
 <Warning>
   **Revert**, **Checkout branch**, **Amend commit**, **Push**, **Merge worktree**, and **Discard worktree** all show a confirmation dialog, because they can change existing history or remote state. Confirm the branch, remote, and pending diff first, and create a backup branch when your team's policy requires it.

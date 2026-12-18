@@ -53,7 +53,9 @@ NixOS / Nix 使用者可以直接使用儲存庫根目錄的官方 `flake.nix`�
 | RC | Vibex RC | `desktop-rc` |
 | Stable | Vibex | `desktop-stable` |
 
-每個通道有**獨立的 SQLite 資料庫和配置**。通道由安裝包決定，不能在應用內切換。Stable 與 RC 的資料目錄彼此隔離，但可以把 RC 的工作帶進 Stable：開啟 **設定 → 資料與診斷 → 本地儲存 → 從 RC 版本匯入資料** 並確認。Vibex 會先快照 RC 資料庫、遷移並校驗副本，在下次啟動時換入；工作區、會話和供應商設定會一併帶過來，匯入失敗時保留當前資料。RC 安裝本身不會被修改。
+每個通道有**獨立的 SQLite 資料庫和配置**。Stable 與 RC 的資料目錄彼此隔離，但可以把 RC 的工作帶進 Stable：開啟 **設定 → 資料與診斷 → 本地儲存 → 從 RC 版本匯入資料** 並確認。Vibex 會先快照 RC 資料庫、遷移並校驗副本，在下次啟動時換入；工作區、會話和供應商設定會一併帶過來，匯入失敗時保留當前資料。RC 安裝本身不會被修改。
+
+**每日建置（Nightly）**：Stable 安裝包支援在 **設定 → 關於 → 更新通道** 中於 **Stable** 與 **Nightly**（發佈自 `vibex-ai/vibex-nightly`）之間切換。首次切入 Nightly 升級前，Vibex 會自動把目前 SQLite 資料庫備份到 `<home>/backups/pre-nightly-*`，方便後續回退；在 Nightly 上執行過的資料庫若觸發了架構遷移，切回舊版 Stable 時需使用該備份還原。
 
 ### 升級
 
@@ -67,7 +69,7 @@ NixOS / Nix 使用者可以直接使用儲存庫根目錄的官方 `flake.nix`�
 - **Linux 外部套件管理器辨識**：Vibex 會自動辨識透過 Arch / AUR（`pacman`）、Nix 或 Flatpak 安裝的執行個體，不再嘗試下載獨立安裝包覆蓋它們，繼續透過對應套件管理器升級即可（例如 `paru -Syu vibex-bin` 或更新 Nix flake）；當磁碟上的二進位檔已被外部套件管理器（如 AUR、`apt`、`dnf`）替換升級時，執行中的 Vibex 會自動轉為待重啟狀態並在下次啟動時清理過期下載快取。
 - **Apple Silicon Rosetta 2 辨識**：若此前在 Apple 晶片 Mac 上誤裝了 Intel（`x86_64`）建置，應用內自動更新與託管執行環境安裝器會透過 `sysctl.proc_translated` 辨識宿主機架構並自動切換至原生 `macos-arm64` / `darwin-aarch64` 套件。
 
-只有同通道的版本會被接受：RC 安裝包只看 `-rc.*` 版本。如果自動更新不可用，手動下載新安裝包覆蓋安裝即可。
+RC 安裝包只接受 `-rc.*` 版本；Stable 安裝包預設跟隨穩定版，開啟 **Nightly** 更新通道後跟隨每日建置。如果自動更新不可用，手動下載新安裝包覆蓋安裝即可。
 
 ## Android
 
@@ -83,6 +85,7 @@ Android 客戶端不經過應用商店，內建自動更新檢查：
 
 - 啟動時和回到前景時自動檢查最新 GitHub Release（間隔 6 小時，檢查失敗後 15 分鐘重試）。
 - 發現新版本後，配對頁和抽屜的 **設定** 旁會出現綠色更新按鈕，也可以在 **設定 → 關於 Vibex** 中點擊 **檢查更新** / **安裝更新**，由系統安裝器直接下載並覆蓋安裝。
+- 如果目前安裝的行動端版本是 0.1.14（更新檢查位址仍指向舊儲存庫），請從 GitHub Releases 手動下載一次最新 APK 覆蓋安裝，後續應用內更新即可恢復自動檢查。
 - 如果新 APK 的簽名金鑰與已安裝版本不同，系統會拒絕覆蓋安裝。RC / 預覽在未設定儲存庫金鑰時使用一次性的 `vibex-ci` 金鑰，因此 **不同 RC 之間可能需要先解除安裝再安裝**；解除安裝會清除本機配對憑據。
 
 <Warning>
@@ -108,7 +111,7 @@ iOS 拒絕執行未簽名的程式碼，所以真機 IPA 需要安裝者用自�
 | **Xcode 個人團隊** | 用 `pnpm build:mobile:ios` 生成工程後在 Xcode 中選擇自己的 Apple ID 和 **Automatically manage signing**，直接安裝到真機。 |
 | **TrollStore** | 僅適用於 iOS 14.0–16.6.1 和 17.0；客戶端要求 iOS 17.0+，所以只覆蓋恰好 17.0 的裝置。 |
 
-只要保持同一個 Apple ID 與相同的 Bundle ID（`ai.vibex.mobile`），新版本（包括從舊版 GPUI 客戶端升級）會原地替換並自動遷移原有資料。應用同樣內建自動更新檢查；由於 iOS 無法在應用內直接安裝未簽名 IPA，點擊更新或 **設定 → 關於 Vibex → 檢查更新** 會開啟 GitHub Releases 頁面供下載重簽名。
+只要保持同一個 Apple ID 與相同的 Bundle ID（`ai.vibex.mobile`），新版本（包括從舊版 GPUI 客戶端升級）會原地替換並自動遷移原有資料。應用同樣內建自動更新檢查；由於 iOS 無法在應用內直接安裝未簽名 IPA，點擊更新或 **設定 → 關於 Vibex → 檢查更新** 會開啟 GitHub Releases 頁面供下載重簽名。若目前安裝的是 0.1.14，手動下載一次最新 IPA 覆蓋安裝即可切回新的發佈儲存庫檢查位址。
 
 完整重簽名步驟和校驗方法見 [Unsigned iOS install guide](https://github.com/vibex-ai/vibex/blob/main/docs/operations/ios-unsigned-install.md)。
 

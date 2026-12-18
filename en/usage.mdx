@@ -3,13 +3,13 @@ title: "Usage statistics"
 description: "Inspect usage by time, Agent, project, provider, and model, monitor subscription quotas across 16 Agents, and inspect your session context window with the interactive Context Map."
 ---
 
-**Usage Statistics** shows the Agent usage Vibex has recorded along with native subscription account quotas. It is an observability tool, **not a billing page** — actual prices, quotas, and invoices are still decided by the provider. Vibex records no cost and has no price field.
+**Usage Statistics** is built on Native Shell (NSH) borderless tonal surfaces and shows the Agent usage Vibex has recorded along with native subscription account quotas. It is an observability tool, **not a billing page** — actual prices, quotas, and invoices are still decided by the provider. Vibex records no cost and has no price field.
 
 Entry points: the **Usage Statistics** button in the sidebar, or the token ring on the composer's footer line (hover for a quick inspector, click to open the full dashboard).
 
 ## Choose a time range and filters
 
-The toolbar offers four ranges and picks the bucket size automatically:
+The toolbar offers four preset ranges plus a custom date range and picks the bucket size automatically:
 
 | Range | Meaning | Bucket |
 | --- | --- | --- |
@@ -17,8 +17,9 @@ The toolbar offers four ranges and picks the bucket size automatically:
 | **7 days** | The last seven days. | Day |
 | **30 days** | The last thirty days. | Day |
 | **All** | Every retained record. | Month |
+| **Custom range** | Pick any start and end date. | Auto-bucketed by span |
 
-You can combine five filters: **Agent**, **Model source**, **Model**, **Project**, and **Session**. The breakdown table groups along five dimensions: **Time**, **Agent**, **Project**, **Model provider**, and **Model**. When no records are available the page shows an empty state; it never treats an unknown value as zero.
+You can combine filters: **Agent**, **Model source**, **Model**, **Project**, and **Session**. In multi-instance mode, Usage defaults to **cross-instance aggregation** across all online runtimes with host filtering. The breakdown table groups along five dimensions: **Time**, **Agent**, **Project**, **Model provider**, and **Model**. When no records are available the page shows an empty state; it never treats an unknown value as zero.
 
 <Note>
   The **Project** dimension maps to projects in the sidebar, and one project may contain several workspaces. **Session is a filter only** and cannot be used as a grouping dimension.
@@ -29,8 +30,8 @@ You can combine five filters: **Agent**, **Model source**, **Model**, **Project*
 The dashboard includes a **Subscription accounts & quotas** section that checks native subscription state and quota windows per Agent:
 
 - Covers all **16 user-visible Agents** (switch between **Active** and **All 16**, or click **Refresh** to probe again).
-- Prefers each Agent's official CLI, official JSON-RPC server, or official public balance endpoint (for example, Antigravity prefers the Vibex-managed Antigravity ACP server `/usage`, including business OAuth credentials, falling back to the external `agy` CLI only when unavailable), and never forwards third-party OAuth tokens to private endpoints. When live quota telemetry is unavailable, it falls back honestly to local account state.
-- **Works on remote instances**: when desktop is connected to a remote authoritative runtime, it queries Agent subscription quotas on that remote host and resets cached state cleanly when switching authorities.
+- Prefers each Agent's official CLI, official JSON-RPC server, or official public balance endpoint (for example, Antigravity prefers the Vibex-managed Antigravity ACP server `/usage`, including business OAuth credentials and accurate per-turn input/output/cache token attribution, falling back to the external `agy` CLI only when unavailable), and never forwards third-party OAuth tokens to private endpoints. When live quota telemetry is unavailable, it falls back honestly to local account state.
+- **Works on remote instances**: when desktop is connected to a remote authoritative runtime, it queries Agent subscription quotas on that remote host and resets cached state cleanly when switching instances.
 - Fetch errors surface directly with a **Retry** button instead of being cached as empty.
 
 ## Composer token hover card & interactive Context Map

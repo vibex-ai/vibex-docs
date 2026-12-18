@@ -98,6 +98,7 @@ Agent 请求权限时，频道发一张卡片，按 provider 给出的选项各�
 - 每个按钮带一次性令牌：重复点击、过期卡片、来自别的聊天的按钮都会被拒绝，桌面端同时按下也只算第一次。
 - 按钮不可用时，卡片上还印着短码，`/approve <码>` 仍然能回答问题。
 - 只有一个布尔字段、或一个固定选项列表的提问可以用按钮回答；多字段、自由文本、数字和多选会提示回 Vibex 里回答。
+- 开启[仓库中心（Beta）](/repo-hub)后，需要人工确认的外部写入操作（如发表评论、提交评审或合并 PR）也可以通过 IM 审批卡片投递到已绑定聊天中，一键批准或拒绝。
 
 ## 附件
 
@@ -174,5 +175,6 @@ vibex-server im revoke --channel "Team bot" --principal <id-or-external-id>
 ## 相关页面
 
 - [自托管无头运行时](/self-hosted-server) —— 常驻部署与 `vibex-server` 命令。
+- [仓库中心](/repo-hub) —— GitHub / GitLab PR、Issue 与外发写入审批卡片。
 - [Agent 会话](/sessions) —— 聊天驱动的那个会话。
 - [隐私与恢复](/privacy-and-recovery) —— 诊断数据与本地保留策略。

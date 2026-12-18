@@ -1,0 +1,68 @@
+---
+title: "倉庫中心（Beta）"
+description: "於桌面端、行動端、Bot、IM 頻道與外部控制中統一管理 GitHub、GitLab、Forgejo 與 Gitea 的 PR、議題、CI 執行、發佈版本與 Projects V2。"
+---
+
+**倉庫中心（Repo Hub）** 將遠端程式碼託管平台的協作工作流直接帶進 Vibex。你可以在同一個基於 Native Shell（`nsh`）建置的工作台裡瀏覽與操作 Pull Requests / Merge Requests、議題、CI 執行、發佈版本與 GitHub Projects V2 看板，並與 Agent 工作階段、Git 面板、Bot、IM 頻道和外部控制（Operator MCP）打通。
+
+<Warning>
+  倉庫中心目前處於 **實驗性 Beta** 階段，預設隱藏入口。請先於桌面端開啟 **設定 → 開發者 → 實驗性功能 → 倉庫中心（Beta）**，桌面端與行動端才會顯示倉庫中心入口。
+</Warning>
+
+## 前置需求
+
+倉庫中心直接複用權威執行環境所在主機上已登入的託管平台命令列工具，不要求額外儲存平台金鑰：
+
+| 平台 | 所需 CLI | 登入方式 |
+| --- | --- | --- |
+| **GitHub** | `gh` | `gh auth login` |
+| **GitLab** | `glab` | `glab auth login` |
+| **Forgejo / Gitea** | `tea` | `tea login add` |
+
+<Note>
+  如需於倉庫中心檢視或更新 **GitHub Projects V2** 看板，請確保 `gh` 權杖包含 `project` 權限（執行一次 `gh auth refresh -s project` 即可；權限缺失時，倉庫中心會在看板頁直接顯示設定指引卡片）。
+</Note>
+
+## 啟用與進入
+
+1. 於桌面端開啟 **設定 → 開發者 → 實驗性功能**，開啟 **倉庫中心（Beta）**。
+2. 於側邊欄點擊 **倉庫中心**，或從右側 Git 面板頂部的緊湊 **倉庫中心卡片** 直接跳轉；可於 **目前專案** 與 **全部專案** 範圍間切換。
+3. 於行動端連線同一執行環境後，同樣提供完整的倉庫中心頁面（含搜尋、工作區切換、評審討論串與詳情操作）。
+
+## 五個核心分頁
+
+| 分頁 | 主要能力 |
+| --- | --- |
+| **拉取請求** | 清單搜尋與快捷篩選、建立與編輯 PR/MR、標籤與指派管理、評審時間軸、右側檢查器、評審討論串回覆與解決、帶語法高亮的 PR Diff 檔案樹，以及 **堆疊 PR（Stacked PRs）** 檢視。 |
+| **議題** | 依狀態、標籤與指派搜尋和篩選，建立與編輯 Issue，管理標籤與指派人，以及檢視關聯的拉取請求。 |
+| **CI 執行** | 依狀態篩選工作流執行紀錄，展開檢視 Job 與步驟拆解、拉取失敗日誌，並支援重新執行 CI。 |
+| **發佈版本** | 檢視發佈版本中繼資料、渲染後的 Markdown 發佈說明與附件清單。 |
+| **專案看板** | 檢視並操作倉庫關聯的 **GitHub Projects V2** 看板與快捷操作。 |
+
+倉庫中心採用 SWR 快取、平行載入與漸進式骨架屏，減少切換專案與條目時的等待。
+
+## 自動化、IM 審批與多端協作
+
+- **排程預審分診（Pre-review triage）**：支援依計畫於背景執行 PR 預審分診，將需要關注的變更與風險提前整理出來。
+- **IM 外發審批卡片**：配合[IM 頻道](/zh-TW/im-channels)使用時，涉及寫入操作的託管平台請求可透過 IM 外發審批卡片推送至已配對聊天中確認。
+- **與 Git 面板聯動**：右側 Git 面板頂部提供可收合/展開的緊湊倉庫卡片，方便於審查本機 diff 與建立/檢視 PR 之間直接切換。
+- **行動端對等體驗**：行動端支援瀏覽倉庫中心、切換工作區、搜尋篩選、檢視與回覆評審討論串以及執行詳情操作。
+
+## 外部控制（Operator MCP）與安全邊界
+
+外部控制（Operator Access）為倉庫中心暴露了 **17 個 `vibex_forge_*` 工具**（詳見[外部控制](/zh-TW/external-control#統一工具面168-個工具)），依唯讀、受控寫入與高風險操作分層保護：
+
+- **唯讀工具**：`vibex_forge_get_status`、`vibex_forge_list_prs`、`vibex_forge_get_pr`、`vibex_forge_get_pr_diff`、`vibex_forge_list_issues`、`vibex_forge_get_issue`、`vibex_forge_list_ci_runs`、`vibex_forge_get_failed_log`。
+- **草稿與受控寫入**：`vibex_forge_stage_review_draft`、`vibex_forge_link_session`、`vibex_forge_post_comment`、`vibex_forge_create_pr`、`vibex_forge_submit_review`、`vibex_forge_create_issue`、`vibex_forge_rerun_ci`。
+- **高風險操作**：`vibex_forge_merge_pr`、`vibex_forge_close_pr`。
+
+內建安全不變量：
+
+- **禁止自動核准 PR**：`vibex_forge_submit_review` 拒絕自動提交 Approve 結論（回傳 `operator_forge_auto_approve_forbidden`），僅允許提交評論評審或轉交人工審批。
+- **合併與關閉需人工確認與 SHA 固定**：`vibex_forge_merge_pr` 與 `vibex_forge_close_pr` 必須明確攜帶人工批准標記（`humanApproved: true`）與冪等鍵（`idempotencyKey`），合併時還必須校驗 `expectedHeadSha`，防止評審後有新提交推入時誤合併。
+
+## 相關頁面
+
+- [Git 工作流](/zh-TW/git) —— 本機變更審查、提交訊息產生、衝突處理與 Worktree。
+- [外部控制](/zh-TW/external-control) —— Operator Access 權杖、策略與 168 個統一工具。
+- [IM 頻道](/zh-TW/im-channels) —— 接收外發審批卡片並於聊天中遠端互動。

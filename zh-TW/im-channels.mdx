@@ -98,6 +98,7 @@ Agent 請求權限時，頻道送出一張卡片，按 provider 給出的選項�
 - 每個按鈕帶一次性權杖：重複點擊、過期卡片、來自別的聊天的按鈕都會被拒絕，桌面端同時按下也只算第一次。
 - 按鈕不可用時，卡片上還印著短碼，`/approve <碼>` 仍然能回答問題。
 - 只有一個布林欄位、或一個固定選項清單的提問可以用按鈕回答；多欄位、自由文字、數字和多選會提示回 Vibex 裡回答。
+- 開啟[倉庫中心（Beta）](/zh-TW/repo-hub)後，需要人工確認的外部寫入操作（如發表評論、提交評審或合併 PR）也可以透過 IM 核准卡片投遞到已綁定聊天中，一鍵核准或拒絕。
 
 ## 附件
 
@@ -174,5 +175,6 @@ vibex-server im revoke --channel "Team bot" --principal <id-or-external-id>
 ## 相關頁面
 
 - [自託管無介面執行階段](/zh-TW/self-hosted-server) —— 常駐部署與 `vibex-server` 指令。
+- [倉庫中心](/zh-TW/repo-hub) —— GitHub / GitLab PR、Issue 與外發寫入核准卡片。
 - [Agent 工作階段](/zh-TW/sessions) —— 聊天驅動的那個工作階段。
 - [隱私與恢復](/zh-TW/privacy-and-recovery) —— 診斷資料與本地保留策略。

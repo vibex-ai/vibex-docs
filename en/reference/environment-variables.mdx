@@ -51,6 +51,7 @@ description: "Reference for self-hosted runtime, Relay, and desktop configuratio
 | `VIBEX_HOME` | `/data` | Runtime home: database, Agent installations, identity keys. |
 | `VIBEX_DB_PATH` | `$VIBEX_HOME/vibex.db` | Path to the authoritative SQLite database. |
 | `VIBEX_WORKSPACE_ROOTS` | `$VIBEX_HOME` | Comma-separated absolute paths that limit which project directories clients can choose. |
+| `VIBEX_WORKER_HOME` | `$VIBEX_HOME/compute-worker` | State and credential directory for the `vibex-server worker` Compute Worker daemon. |
 | `VIBEX_APPLICATION_ID` | `dev.vibex.server` | The application identity used for the home lock. |
 | `VIBEX_ACQUIRE_HOME_LOCK` | `true` | Fail immediately when another runtime already holds this home. |
 

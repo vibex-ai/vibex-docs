@@ -1,0 +1,34 @@
+---
+title: "v0.1.17"
+description: "Focused hotfix release on top of 0.1.16: fixes the Windows UI repaint freeze, unifies Linux CJK font fallback and weights, persists remote sidebar session ordering, fixes the desktop Settings language-switch crash, and accelerates Vibex Bot actions and zero-subprocess Git branch reads."
+---
+
+## Highlights
+
+* **Windows UI repaint freeze fixed** — Added a Windows VSync frame-schedule adapter (`PENDING | DEFERRED` state machine matching upstream `longbridge/gpui-fast#268`) so a frame request triggered while a window is hidden on startup, minimized, or DWM-cloaked never wedges `FrameRequest` and freezes rendering until minimize/restore.
+* **Linux CJK fallback and font weight consistency** — Unified Linux CJK fallback resolution around a single locale-preferred multi-weight family via fontconfig (falling back cleanly to bundled `WenQuanYi Micro Hei` when no single family covers both regular and bold) and added intermediate `medium` and `semibold` font queries to eliminate CJK size jumps and vertical bouncing.
+* **Remote sidebar order persistence and Settings language-switch fix** — Preserved user-defined remote session ordering across reconnects and allowed parked desktop sidebar mutations; deferred Settings view refreshes when syncing locale changes to eliminate the re-entrant crash when switching language or undoing edits in **Settings**.
+* **Instant Vibex Bot actions and zero-subprocess Git branch reads** — Bot card actions (approve/deny, dismiss, accept suggestion, snooze, status updates, and inbox state changes) now update cards and Inspector open items optimistically with automatic rollback on failure; approving a permission request clears the direct-chat Bot avatar's blocked state immediately; and Bot managed-session collection now uses a zero-subprocess `.git` / linked-worktree `HEAD` reader with coalesced, `spawn_blocking`-offloaded reads.
+
+## Fixes
+
+* **Windows rendering and wrapper** — Added the Windows VSync frame-schedule adapter to fix repaint freezes; removed a Wayland-only `set_exclusive_edge` call from the Windows wrapper.
+* **Linux font rendering** — Unified Linux CJK fallback family selection and loaded intermediate `medium` and `semibold` weights.
+* **Multi-instance sidebar and state isolation** — Isolated sidebar sync queues and projection caches by runtime; persisted remote sidebar session ordering across reconnects and allowed sidebar mutations while a desktop runtime is parked.
+* **Desktop Settings** — Deferred Settings view refresh during locale sync to prevent crashes on language switch or undo.
+* **Bot state transitions** — Immediately unblocked the direct-chat Bot avatar after permission approval, kept active home sessions in the working state during optimistic Needs-You downgrades, and guarded against stale `NeedsYou` expression flashes.
+
+## Performance
+
+* **Instant Bot card actions with rollback** — Clicking approve/deny, dismiss, accept suggestion, snooze, status updates (`Done` / `Canceled`), or inbox state actions (`Read` / `Unread` / `Cleared`) updates the Bot workspace immediately, suppresses in-flight bounce-backs with per-card isolation, and rolls back cleanly if a close guard or backend call fails.
+* **Zero-subprocess Git branch reads and async offload** — Replaced heavyweight `git status` subprocesses during Bot managed-session collection with a zero-subprocess `.git` / linked-worktree `HEAD` reader (`current_branch_fast`, with parent-directory traversal); coalesced concurrent Bot snapshot refreshes; offloaded synchronous Bot read queries via `spawn_blocking` across native and remote/headless runtimes; and parallelized independent snapshot and detail reads.
+
+## Internal, build, and docs
+
+* Bumped version to `0.1.17`, updated the pinned Nix flake version, and resolved Stage 0 test and view-retention checks.
+
+## Links
+
+* [Full diff on GitHub](https://github.com/vibex-ai/vibex/compare/v0.1.16...v0.1.17)
+* [Previous release: v0.1.16](/en/changelog/v0.1.16)
+* [Back to changelog](/en/changelog)
