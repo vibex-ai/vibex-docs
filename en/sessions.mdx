@@ -30,7 +30,7 @@ Terminal mode hands the session to the Agent's own command-line interface: the c
 | Session row, search, notifications, mobile, TUI | Yes | Yes, on the same row |
 | Credential source | Provider profile or Agent account | **Provider profile only** |
 
-Fourteen Agent CLIs are verified: Claude, Codex, OpenCode, Gemini, Pi, Grok, Cline, Copilot, Cursor, Kimi, CodeBuddy, Devin, Hermes and Antigravity. An Agent with no terminal mode does not show the switch at all.
+**52** built-in and catalog Agent CLIs support native terminal mode (including Claude Code, Codex, OpenCode, Gemini CLI, Pi, Grok, Cline, Copilot, Cursor, Kimi, CodeBuddy, Devin, Hermes, Antigravity, and more). An Agent with no terminal mode does not show the switch at all.
 
 How it behaves:
 
@@ -53,15 +53,25 @@ How it behaves:
 | User and Agent messages | Markdown text, colored interactive inline tokens (with file-type icons and `@bot` badges), images, and attachments. Attachments sit above the bubble (images as thumbnails), and the Agent's emoji reaction sits at the bubble's lower edge. |
 | Reasoning | A reasoning summary you can expand or collapse. |
 | Plan | Todo steps and their progress. |
-| Tool and process details | Tool name, argument summary, process and command description, exit result, and a **{n} process events** count; a viewed image renders as a collapsible preview card with a thumbnail, and clicking opens the full-window preview. |
+| Tool and process details | Tool name, argument summary, process and command description, exit result, on-demand full input/output/diff payloads with live streaming command output, and a **{n} process events** count; a viewed image renders as a collapsible preview card with a thumbnail, and clicking opens the full-window preview. |
+| Subagents and background tasks | Collapsible subagent cards (including Claude subagent attribution and background task lists) and live turn wait reasons above the composer showing active commands or background work. |
 | Intelligent UI | Native structured cards (KPIs, expandable tables, native charts, interactive forms, MCP Apps) and auto-sized sandboxed HTML canvases. |
-| Permission requests | Actions waiting for your approval or denial. |
+| Permission requests | Full commands, exact diffs, and exact adapter-declared permission options waiting for your approval or denial. |
 | Elicitation forms | Typed forms the Agent needs you to fill in. |
 | Delegation | Child Agent or delegated-task state and result. |
 | Goals | Goal phase, statistics, and controls. |
 | Status events | Running, queued, waiting, completed, failed, stopped, and reconnected. |
 
-A turn shows its **Worked for** duration. While generating it shows **Thinking...** or **Waiting for confirmation...**. Settled turns fold; the transcript reads a bounded window and paging older history does not move your place. The **session preview strip** on the right side of desktop is backed by the full-session turn index (`fetch_turn_index`), numbering turns across the entire conversation; clicking an unloaded turn pages older history on demand and scrolls straight to it.
+A turn shows its **Worked for** duration, with smooth streaming reveal motion and damped bottom-follow scrolling. While generating it shows **Thinking...**, **Waiting for confirmation...**, or what background task or command holds the turn open. Settled turns fold; the transcript reads a bounded window and paging older history does not move your place. The **session preview strip** on the right side of desktop is backed by the full-session turn index (`fetch_turn_index`), numbering turns across the entire conversation; clicking an unloaded turn pages older history on demand and scrolls straight to it.
+
+Selecting text in the timeline displays a **selection floating toolbar** offering **Copy**, **Quote**, **Translate** (in-place translation via [Helper AI](/en/settings#helper-ai)), and **Side Chat**.
+
+### Side Chat
+
+When you want to ask a quick follow-up about a snippet or answer without cluttering the main session context or sidebar list, open an independent **Side Chat** tab from the selection floating toolbar or the **Side Chat** button in the right activity bar:
+
+- Side Chat sessions keep their own composer and runtime controls and remain hidden from the main sidebar (and remote mirrored sidebars).
+- `@`-mentions to a Side Chat include its parent session title for clarity, and clicking the right-rail **Side Chat** button collapses or reopens it anytime.
 
 Long turns no longer have a hard two-hour timeout: the runtime keeps waiting for Agent output, process exit, or user cancellation. If a running turn produces no new output for 10 consecutive minutes, desktop shows an idle notice above the composer where you can choose **Stop and continue** or dismiss the notice (any new activity clears it automatically).
 
@@ -73,7 +83,7 @@ Right-click a user message, Agent answer, selection, process row, turn header, i
 
 - **Message reactions** (on by default): lets an Agent call `vibex_react` to attach an emoji to any of your messages at the bubble's lower edge; turning it off stops new reactions while keeping existing ones visible.
 - **Auto-update session title**: lets an Agent call `vibex_set_session_title` at the start of each turn to align the session title with your latest message; manually renamed titles are preserved and never overwritten.
-- **Predict next input**: lets an Agent call `vibex_predict_input` before finishing a turn to suggest a concrete follow-up as ghost text in the composer; press `Tab` to accept or `Backspace` to dismiss.
+- **Predict next input**: lets an Agent call `vibex_predict_input` before finishing a turn to suggest a concrete follow-up as ghost text in the composer; press `Tab` to accept or `Esc` to dismiss.
 - **Intelligent UI**: switches between **Off**, **Native only**, and **Full** to control whether Agents can render native structured cards or sandboxed HTML canvases in the timeline.
 
 When a session is actively using the **embedded browser**, **computer use**, or **Android Phone control**, the corresponding sidebar session row displays active tool icons. While Phone control is active, a **phone control status strip** docks flush above the composer, and timeline frames include tap and swipe gesture markers (see [Phone control (Android virtual screen)](/en/phone-control)).
@@ -107,11 +117,12 @@ A session group collects several sessions under one worktree, useful for several
 
 A group can only contain sessions from one worktree. Use several groups for several worktrees.
 
-### Ad-hoc split panes
+### Ad-hoc split panes (cross-Worktree & Save as group)
 
-You can also view any sessions side by side without creating a session group first:
+You can also view any sessions side by side — **even across different Worktrees** — without creating a session group first:
 
 - `Alt`-click a session row in the sidebar, right-click it and choose **Open in split** (**Split right** / **Split down**), or drag a sidebar session row directly onto the conversation area.
+- Cross-Worktree splits **persist across reloads and reconnects**; click **Save as group** anytime when you want to promote the split into a named session group.
 - Rearrange panes by dragging, split right/down with shortcuts (`cmd-\` / `cmd-shift-\`), move focus between panes (`cmd-alt-left` / `cmd-alt-right`), close the active pane (`ctrl-alt-w`; `cmd-ctrl-w` on macOS), or merge panes back into a single view at any time.
 
 ## The composer
@@ -120,12 +131,13 @@ The composer has two densities: a slim bar, or a full box that grows with the dr
 
 A footer line sits under the input: the session's Agent mark and project name on the left (plus a target instance picker on the new-session page in multi-instance mode), and the message schedule, the terminal and the context-usage ring on the right. All three act on the session rather than the draft. Hovering the context-usage ring opens a three-tab inspector (**Session**, **Context map**, and **Account quota**; see [Usage and quotas](/en/usage)).
 
-The composer includes two built-in drafting assistants:
+The composer includes three built-in assistants:
 
+- **Offline voice dictation**: click the composer microphone button to dictate directly using the local offline speech engine (`transcribe.cpp` + Silero VAD under **Settings → Speech**, auto-downloading the recommended model on first use, or using Local Whisper / Provider STT).
 - **Rephrase draft with Helper AI** (`cmd-shift-i`): polish or structure your current draft in one click using [Helper AI](/en/settings#helper-ai), available in both session and home composers. Supports multiline drafts and optional project context (`CLAUDE.md` / `AGENTS.md`), preserves inline file / Agent / Bot tokens and attachments, and offers one-click **Undo**.
-- **Predict next input**: when **Settings → Session → Predict next input** is on, the Agent's suggested next prompt appears as ghost text; press `Tab` to accept or `Backspace` to dismiss (also supported on mobile and TUI).
+- **Predict next input**: when **Settings → Session → Predict next input** is on, the Agent's suggested next prompt appears as ghost text; press `Tab` to accept or `Esc` to dismiss (also supported on mobile and TUI).
 
-In the run-configuration panel, tuning a thinking level, a conversation mode or a feature toggle keeps the panel open; picking a model closes it. A hand-typed `/name` executes only when the composer menu armed it; otherwise it is sent as ordinary text.
+In the run-configuration panel, tuning a thinking level, a conversation mode or a feature toggle keeps the panel open; picking a model closes it. When a locally managed Agent adapter has an available update, the model picker footer displays an inline update row that refreshes the model catalog in place upon completion. Typed slash commands advertised by the active session (such as Claude Code's built-in commands) execute directly; unadvertised `/name` text is sent as ordinary prompt text.
 
 ## Goals
 
@@ -148,7 +160,7 @@ A delegated task has a lifecycle:
 - **Accept**: confirm the result; a retry resolves to the original acceptance instead of overwriting earlier work.
 - **Cancel**: permanent; it blocks new messages and new child work anywhere under the task.
 - **Follow up**: only a task that actually ran can be followed up; a changed intent is refused.
-- **Child session housekeeping**: a parent Agent can archive or restore owned child sessions via `vibex_archive_session` / `vibex_unarchive_session`, run full-text searches across conversation history via `vibex_search_session`, and update a specific child's title using the optional `sessionRef` parameter in `vibex_set_session_title`.
+- **Child session housekeeping and mid-turn delivery**: a parent Agent can archive or restore owned child sessions via `vibex_archive_session` / `vibex_unarchive_session`, run full-text searches across conversation history via `vibex_search_session`, update a specific child's title using the optional `sessionRef` parameter in `vibex_set_session_title`, and choose mid-turn `delivery` modes (`queue`, `steer`, `steer_or_interrupt`, `interrupt_and_send`) in `vibex_send_message`.
 
 The UI shows:
 
@@ -200,7 +212,7 @@ With **Auto-continue** on, only turns that satisfy session settings and Agent ca
 
 ## Permission requests and elicitation
 
-When an Agent requests the terminal, a file write, browser navigation, computer use, phone control, or another protected capability, the timeline shows the reason and scope—working directory, arguments, environment. The choices are **Allow**, **Deny**, and **Always allow for this session**.
+When an Agent requests the terminal, a file write, browser navigation, computer use, phone control, or another protected capability, the timeline shows the reason, full command, exact diff, and scope (working directory, arguments, environment). Approval cards render the adapter's exact options and return the exact `optionId` you chose without widening permissions; agent-initiated mode changes are validated against the session's mode ceiling before adoption.
 
 An elicitation form asks for structured input. Confirm values and scope before submitting; cancelling returns a cancellation to the Agent, not an implicit approval.
 
@@ -238,7 +250,7 @@ When you configure multiple Vibex runtime instances (for example, your local des
 
 Use **Import sessions** from the sidebar's **More** menu or a project's context menu.
 
-Fourteen sources are supported: **Claude Code**, **Codex**, **OpenCode**, **Gemini CLI**, **Cline**, **Hermes**, **CodeBuddy Code**, **Kimi Code**, **Pi**, **Grok**, **Cursor**, **DeepSeek Harness**, **ZCode**, and **Google Antigravity**.
+**23** sources are supported: **Claude Code**, **Codex**, **OpenCode**, **Gemini CLI**, **Cline**, **Hermes**, **CodeBuddy Code**, **Kimi Code**, **Pi**, **Grok**, **Cursor**, **DeepSeek Harness**, **ZCode**, **Google Antigravity**, **Qwen Code**, **OMP**, **Kimchi**, **Kilo**, **Goose**, **cagent**, **Factory Droid**, **Qoder**, and **Qoder CN**.
 
 1. Vibex scans local history and shows **Scanning local Agent sessions...**.
 2. Select sessions in the preview, grouped by project; filter by Agent or rescan.
@@ -255,7 +267,7 @@ Results are grouped into **Imported**, **Gone**, **Failed**, and similar states.
 When a session completes, fails, or needs input, the authoritative runtime can send a desktop notification. The three kinds can be toggled separately under **Settings → Session → Agent notifications**.
 
 - A session with an unread completion shows a dot in the sidebar, and the **Projects** tab shows the aggregated unread count; opening the session clears the dot and the authoritative timeline wins.
-- The sidebar includes a **Today's sessions** filter to focus on active work from today, inline double-click project renaming, and automatic project logo matching.
+- The sidebar includes **Today's sessions** plus **User / Bot session** filters, inline double-click project renaming, and automatic project logo matching. In multi-instance mode, use `cmd-1`–`cmd-9` to switch between single-instance, Online, and All sidebar scopes.
 - The tray menu offers **New session**, **Config Center**, and **Settings**.
 
 ## Archiving and the Archive Center

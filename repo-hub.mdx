@@ -1,17 +1,13 @@
 ---
-title: "仓库中心（Beta）"
-description: "在桌面端、移动端、Bot、IM 渠道与外部控制中统一管理 GitHub、GitLab、Forgejo 与 Gitea 的 PR、议题、CI 运行、发布版本与 Projects V2。"
+title: "仓库中心"
+description: "在桌面端、移动端、Bot、IM 渠道与外部控制中统一管理 GitHub、GitLab、Forgejo 与 Gitea 的 PR、议题、CI、发布、分支图、Projects V2 与自动化仓库大管家（Repo Steward）。"
 ---
 
-**仓库中心（Repo Hub）** 把远程代码托管平台的协作工作流直接带进 Vibex。你可以在同一个基于 Native Shell（`nsh`）构建的工作台里浏览与操作 Pull Requests / Merge Requests、议题、CI 运行、发布版本与 GitHub Projects V2 看板，并与 Agent 会话、Git 面板、Bot、IM 渠道和外部控制（Operator MCP）打通。
-
-<Warning>
-  仓库中心目前处于 **实验性 Beta** 阶段，默认隐藏入口。先在桌面端打开 **设置 → 开发者 → 实验性功能 → 仓库中心（Beta）**，桌面端与移动端才会显示仓库中心入口。
-</Warning>
+**仓库中心（Repo Hub）** 把远程代码托管平台协作与本地 Git 分支拓扑直接带进 Vibex。你可以在统一的 Native Shell（`nsh`）工作台里管理 Pull Requests / Merge Requests、议题、CI 运行、发布版本、GitHub Projects V2 看板、本地与全部分支提交图，以及基于 Vibex Bot 的 **Repo Steward（仓库大管家）** 自动化托管。
 
 ## 前置要求
 
-仓库中心直接复用权威运行时所在主机上已登录的托管平台命令行工具，不要求额外保存平台密钥：
+仓库中心直接复用权威运行时所在主机上已登录的托管平台命令行工具，**不在 Vibex 内持久保存原始平台密钥**：
 
 | 平台 | 所需 CLI | 登录方式 |
 | --- | --- | --- |
@@ -20,49 +16,60 @@ description: "在桌面端、移动端、Bot、IM 渠道与外部控制中统一
 | **Forgejo / Gitea** | `tea` | `tea login add` |
 
 <Note>
-  如需在仓库中心查看或更新 **GitHub Projects V2** 看板，请确保 `gh` 令牌包含 `project` 权限（执行一次 `gh auth refresh -s project` 即可；权限缺失时，仓库中心会在看板页直接显示配置指引卡片）。
+  - **分支（Branches）** 标签页仅依赖本地 Git 仓库，无需登录远端托管 CLI 即可使用。
+  - 查看或更新 **GitHub Projects V2** 看板时，请确保 `gh` 令牌包含 `project` 权限（执行一次 `gh auth refresh -s project`；权限缺失时看板页会直接展示指引卡片）。
 </Note>
 
 ## 启用与进入
 
-1. 在桌面端打开 **设置 → 开发者 → 实验性功能**，开启 **仓库中心（Beta）**。
-2. 在侧边栏点击 **仓库中心**，或从右侧 Git 面板顶部的紧凑 **仓库中心卡片** 直接跳转；可在 **当前项目** 与 **全部项目** 范围间切换。
-3. 在移动端连接同一运行时后，同样提供完整的仓库中心页面（含搜索、工作区切换、评审讨论串与详情操作）。
+仓库中心已从实验功能正式转正，入口默认可用并由 **设置 → 工作区 → 仓库中心** 管理（可在此控制入口显隐与默认打开的标签页）：
 
-## 五个核心标签页
+- **桌面端**：点击侧栏顶部 **仓库中心**，或从右侧 Git 面板顶部的紧凑 **仓库中心卡片** 直接跳转。顶栏采用响应式布局，提供独立的跨工作区可搜索仓库切换器，并在 **当前项目** 与 **全部项目** 范围间切换。
+- **移动端**：连接同一运行时后，移动端侧栏顶栏直接提供原生 **仓库中心** 入口，精简为 4 个核心标签页（**PR**、**Issues**、**Actions**、**自动化**），支持只读详情、Markdown 渲染与可关闭表单/抽屉。
+
+## 七个核心标签页（桌面端）
 
 | 标签页 | 主要能力 |
 | --- | --- |
 | **拉取请求** | 列表搜索与快捷筛选、创建与编辑 PR/MR、标签与指派管理、评审时间线、右侧检查器、评审讨论串回复与解决、带语法高亮的 PR Diff 文件树，以及 **堆叠 PR（Stacked PRs）** 视图。 |
 | **议题** | 按状态、标签与指派搜索和筛选，创建与编辑 Issue，管理标签和指派人，以及查看关联的拉取请求。 |
-| **CI 运行** | 按状态筛选工作流运行记录，展开查看 Job 与步骤拆解、拉取失败日志，并支持重新运行 CI。 |
-| **发布版本** | 查看发布版本元数据、渲染后的 Markdown 发布说明与附件列表。 |
+| **CI 运行** | 按状态筛选工作流运行记录，展开查看 Job 与步骤拆解、拉取失败日志、识别卡死运行（stuck-CI 指示器）、触发带参数输入的 **Workflow Dispatch**，以及重新运行 CI。 |
+| **发布版本** | 查看发布版本元数据、渲染后的 Markdown 发布说明与附件列表，支持通过 **发布草稿弹窗（Release draft modal）** 起草新版本。 |
 | **项目看板** | 查看并操作仓库关联的 **GitHub Projects V2** 看板与快捷操作。 |
+| **分支** | 纯本地 Git 即可使用的宽画布分支工作台：展示 **本地分支** 与 **全部分支提交拓扑图**、引用徽章，并支持创建、重命名与删除分支。 |
+| **自动化** | **Repo Steward** 实时控制台：绑定负责该仓库的 Bot、配置关注范围与自动化策略、查看运行中的工作流、待审批外发操作，以及预算与 Worker 健康状态。 |
 
 仓库中心采用 SWR 缓存、并行加载与渐进式骨架屏，减少切换项目与条目时的等待。
 
-## 自动化、IM 审批与多端协作
+## 仓库大管家（Repo Steward）
 
-- **定时预审分诊（Pre-review triage）**：支持按计划在后台执行 PR 预审分诊，把需要关注的变更和风险提前整理出来。
-- **IM 外发审批卡片**：配合[IM 频道](/im-channels)使用时，涉及写操作的托管平台请求可以通过 IM 外发审批卡片推送到已配对聊天中确认。
-- **与 Git 面板联动**：右侧 Git 面板顶部提供可收起/展开的紧凑仓库卡片，方便在审查本地 diff 与创建/查看 PR 之间直接切换。
-- **移动端对等体验**：移动端支持浏览仓库中心、切换工作区、搜索筛选、查看与回复评审讨论串以及执行详情操作。
+在 **仓库中心 → 自动化** 中，你可以把一个或多个仓库绑定给指定的 [Vibex Bot](/vibex-bot)，实现受控的 AI 自动化仓库协作：
+
+### 核心能力
+
+- **关注范围（Watch scope）**：除接管整个仓库事件外，还支持 **贡献者（Contributor / `AuthoredByMe`）** 范围，仅围绕你本人参与或提交的 PR / Issue 协同跟进，适合参与开源项目或大型团队仓库。
+- **AI 深度与多模型专家 PR 评审**：Bot 通过专用 Forge 工具（`vibex_forge_get_pr_diff`、`vibex_forge_stage_review_draft` 等）审查变更并结合上下文生成深度评审；支持调用多个不同模型并行给出专家视角并综合成审阅意见。
+- **GitHub Actions CI 抖动分诊与卡死巡检**：自动区分偶发抖动（flake）与真实代码回归、按策略重跑或升级人工处理，并对默认分支与长时间卡死的 CI 运行进行巡检告警。
+- **入站 Webhook 实时驱动**：无头运行时可通过 `vibex-server serve --webhook-bind 127.0.0.1:8788`（或环境变量 `VIBEX_WEBHOOK_BIND`）启动与 Remote v2 网关隔离的独立 Webhook 监听器，接收 `POST /webhooks/github`、`POST /webhooks/gitlab`、`POST /webhooks/forgejo`（及 `GET /webhooks/health`），并配合 `VIBEX_GITHUB_WEBHOOK_SECRET`、`VIBEX_GITLAB_WEBHOOK_TOKEN`、`VIBEX_FORGEJO_WEBHOOK_SECRET` 验签，大幅降低轮询延迟。
+- **声明式仓库策略（`.vibex/steward.yml`）**：可在仓库根目录放置 `.vibex/steward.yml`（或 `.vibex/steward.yaml`）叠加团队级自动化规则（例如将 CI 自动重跑收紧为 `draft_or_ask`）。运行时始终强制执行硬性安全护栏，且用户私有的 `watch_scope` 不会被仓库文件覆盖。
+- **IM 外发审批卡片与 TUI 联动**：涉及写操作的托管平台建议可通过桌面端、移动端、[IM 频道](/im-channels) 与 TUI 的 Needs-You 浮层送达，一键确认或拒绝。
 
 ## 外部控制（Operator MCP）与安全边界
 
-外部控制（Operator Access）为仓库中心暴露了 **17 个 `vibex_forge_*` 工具**（详见[外部控制](/external-control#统一工具面168-个工具)），按只读、受控写入与高风险操作分层保护：
+外部控制（Operator Access）为仓库中心暴露了 **17 个 `vibex_forge_*` 工具**（详见[外部控制](/external-control#统一工具面168-个工具)），Bot 同样在授权仓库内使用对应 Forge 工具集，并受以下硬性安全不变量约束：
 
-- **只读工具**：`vibex_forge_get_status`、`vibex_forge_list_prs`、`vibex_forge_get_pr`、`vibex_forge_get_pr_diff`、`vibex_forge_list_issues`、`vibex_forge_get_issue`、`vibex_forge_list_ci_runs`、`vibex_forge_get_failed_log`。
+- **只读工具**：`vibex_forge_get_status`、`vibex_forge_list_prs`、`vibex_forge_get_pr`、`vibex_forge_get_pr_diff`、`vibex_forge_list_issues`、`vibex_forge_get_issue`、`vibex_forge_list_ci_runs`、`vibex_forge_get_failed_log`（Bot 侧另含标签查询）。
 - **草稿与受控写入**：`vibex_forge_stage_review_draft`、`vibex_forge_link_session`、`vibex_forge_post_comment`、`vibex_forge_create_pr`、`vibex_forge_submit_review`、`vibex_forge_create_issue`、`vibex_forge_rerun_ci`。
 - **高风险操作**：`vibex_forge_merge_pr`、`vibex_forge_close_pr`。
 
-内置安全不变量：
+内置安全不变量（无论在 Operator、Bot 还是 `.vibex/steward.yml` 中均不可绕过）：
 
 - **禁止自动批准 PR**：`vibex_forge_submit_review` 拒绝自动提交 Approve 结论（返回 `operator_forge_auto_approve_forbidden`），只允许提交评论评审或转交人工审批。
 - **合并与关闭需人工确认与 SHA 固定**：`vibex_forge_merge_pr` 与 `vibex_forge_close_pr` 必须显式携带人工批准标记（`humanApproved: true`）与幂等键（`idempotencyKey`），合并时还必须校验 `expectedHeadSha`，防止在评审后有新提交推入时误合并。
 
 ## 相关页面
 
-- [Git 工作流](/git) —— 本地变更审查、提交信息生成、冲突处理与 Worktree。
+- [Vibex Bot](/vibex-bot) —— 配合 Repo Steward 实现自主助手托管。
+- [Git 工作流](/git) —— 本地变更审查、行内 Diff 评审批注、储藏与 Worktree。
 - [外部控制](/external-control) —— Operator Access 令牌、策略与 168 个统一工具。
-- [IM 频道](/im-channels) —— 接收外发审批卡片并在聊天中远程交互。
+- [环境变量参考](/reference/environment-variables#无头运行时-vibex-server) —— 入站 Webhook 监听与密钥配置。

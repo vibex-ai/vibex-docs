@@ -1,6 +1,6 @@
 ---
 title: "Usage statistics"
-description: "Inspect usage by time, Agent, project, provider, and model, monitor subscription quotas across 16 Agents, and inspect your session context window with the interactive Context Map."
+description: "Inspect usage across desktop and mobile by time, Agent, project, provider, and model, monitor subscription quotas across 27 Agents, and inspect your session context window with the interactive Context Map."
 ---
 
 **Usage Statistics** is built on Native Shell (NSH) borderless tonal surfaces and shows the Agent usage Vibex has recorded along with native subscription account quotas. It is an observability tool, **not a billing page** — actual prices, quotas, and invoices are still decided by the provider. Vibex records no cost and has no price field.
@@ -29,8 +29,8 @@ You can combine filters: **Agent**, **Model source**, **Model**, **Project**, an
 
 The dashboard includes a **Subscription accounts & quotas** section that checks native subscription state and quota windows per Agent:
 
-- Covers all **16 user-visible Agents** (switch between **Active** and **All 16**, or click **Refresh** to probe again).
-- Prefers each Agent's official CLI, official JSON-RPC server, or official public balance endpoint (for example, Antigravity prefers the Vibex-managed Antigravity ACP server `/usage`, including business OAuth credentials and accurate per-turn input/output/cache token attribution, falling back to the external `agy` CLI only when unavailable), and never forwards third-party OAuth tokens to private endpoints. When live quota telemetry is unavailable, it falls back honestly to local account state.
+- Covers **27 Agents** that expose native account or subscription telemetry (switch between **Active** and the full list, or click **Refresh** to probe again), backed by live **ACP v1.26** quota telemetry, background quota push, proactive limit notices, and HTTP 402 classification.
+- Prefers each Agent's official CLI, official JSON-RPC server, or official public balance endpoint (for example, Antigravity supports the 1.5.32 unified CLI `usage --json` alongside the managed ACP `/usage` endpoint with accurate per-turn input/output/cache token attribution), and never forwards third-party OAuth tokens to private endpoints. When live quota telemetry is unavailable, it falls back honestly to local account state.
 - **Works on remote instances**: when desktop is connected to a remote authoritative runtime, it queries Agent subscription quotas on that remote host and resets cached state cleanly when switching instances.
 - Fetch errors surface directly with a **Retry** button instead of being cached as empty.
 
@@ -89,7 +89,7 @@ While refreshing, the page keeps the previous result and marks it stale. If load
 
 - Usage and subscription quotas come from Agent executions recorded by the authoritative runtime, adapter reports, and official CLI probes. **The authoritative runtime is the authoritative source of these statistics.**
 - Usage Statistics does **not** read full prompts, file contents, terminal output, or provider keys.
-- **Cross-session usage details, the Context Map, and subscription quotas are desktop-only** — mobile can optionally display the current session's token usage above the composer (off by default; enable under **Settings → Conversation → Token usage**).
+- **Native mobile Usage Statistics**: Mobile includes a full **Usage Statistics** screen (preset ranges, filters, 2×2 KPI grid, Trend/Heatmap/Models charts, token donut, collapsible subscription quota cards, and ranked breakdowns), in addition to optional per-session token counts above the composer (off by default under **Settings → Conversation → Token usage**). The interactive **Context Map** remains desktop-only in the composer hover card.
 - A single query has a row limit (100000 rows); exceeding it returns `agent_usage_query_too_large`.
 
 When you export diagnostics, follow the redaction requirements in [Privacy and recovery](/en/privacy-and-recovery).

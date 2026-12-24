@@ -35,14 +35,26 @@ Vibex 使用 [Agent Client Protocol](https://agentclientprotocol.com/)（ACP）�
 | **由使用者管理** | 該 Agent 不在託管目錄中，Vibex 會使用你 `PATH` 上的命令列程式。 |
 | **已停用** | 已停用，但仍保留配置和會話歷史。 |
 
-Vibex 自帶四個內建預設：**Claude Code**、**Codex**、**ZCode**、**OpenCode**。ACP 目錄另外提供 **Antigravity**、**Cline**、**Codebuddy**、**GitHub Copilot**、**Cursor**、**DeepSeek Harness**、**Devin**、**Gemini CLI**、**Grok Build**、**Hermes**、**Kimi Code**、**Pi** 等整合。其中 **Antigravity** 具備專屬方言與事件豐富化支援，支援 `extra_high` 思考深度，直連模型供應商設定使用 `gemini-api-key` 認證。
+Vibex 現內建並收錄 **59 款內建與目錄 ACP Agent**（包含 **Claude Code**、**Codex**、**ZCode**、**OpenCode** 四個核心內建預設，以及 **Antigravity**、**Cline**、**CodeBuddy**、**GitHub Copilot**、**Cursor**、**DeepSeek Harness**、**Devin**、**Gemini CLI**、**Grok Build**、**Hermes**、**Kimi Code**、**Pi**、**Qwen Code**、**Goose**、**Kilo**、**Factory Droid**、**Qoder**、**OpenHands**、**Mistral Vibe**、**Auggie**、**Trae**、**Fast-Agent**、**Docker Agent** 等共 55 款 ACP 整合），並且支援任意相容 ACP（v1.26）的自訂 Agent。其中 **52 款**支援原生終端機 CLI 模式、**23 款**支援離線本機歷史匯入、**27 款**支援原生帳號與訂閱額度遙測。
 
-### 託管執行階段
+- **Antigravity**：支援 1.5.32 統一 CLI ACP 服務、YOLO 模式、`usage --json` 額度探測、本機歷史匯入、`-xhigh` 思考深度與終端機認證，直連模型供應商設定使用 `gemini-api-key`。
+- **Claude Code**：支援完整 Diff 精準審批、SDK 重試／Hook／限額重設通知、斜線命令直通執行、可摺疊子 Agent 卡片、按需完整工具載荷與串流命令輸出，以及安全自主模式切換。
 
-- **安裝** 會從網路下載並校驗執行階段；安裝過程中不能取消。
-- **檢查更新** 會讀取該 Agent 的釋出通道和固定版本。
+### 零設定啟動掃描與本機 CLI 優先
+
+Vibex 啟動時執行零阻塞的 Tier-0 檔案系統與環境掃描，自動探索本機已安裝的 Agent CLI 與原生登入憑證（擷取你的登入 shell `PATH`），讓你開啟 Vibex 即可直接複用現有工具，無需先強制下載重複副本：
+
+- **執行環境來源偏好**：每個內建 Agent 預設採用 **優先本機 CLI（`PreferUser`）**，當本機存在相容版本時直接複用其安裝與原生設定，缺失時自動回退至 Vibex 託管副本；你也可以於 Agent 詳情頁切換為 **優先託管（`PreferManaged`）** 或 **自訂命令（`CustomCommand`）**，切換後會立即對齊認證上下文並重新整理模型目錄。
+- **不靜默改寫本機套件管理器**：對於本機自管 CLI（Homebrew、npm、uv 等），Vibex 絕不私自執行升級命令，而是在介面中給出可直接複製的對應套件管理器升級指引。
+- **記憶體壓力自適應回收與喚醒自檢**：長時間閒置或記憶體吃緊時自動回收空閒 Agent 行程，系統休眠喚醒後自動複檢認證與連線就緒度。
+
+### 託管執行階段與自動更新
+
+- **安裝** 會從網路下載並校驗執行階段（顯示真實下載與安裝進度）；安裝過程中不能取消。
+- **檢查更新** 會讀取該 Agent 的釋出通道和固定版本；也可於標題列更新面板點擊快速 **檢查更新** 按鈕或 **全部更新（Update all）**，或於輸入框模型選擇器底部直接點擊內嵌更新提示完成升級並原地重新整理模型清單。
+- **自動更新策略**：全域預設策略於 **設定 → 關於 → 託管 Agent 更新** 設定（支援 **僅通知** / **已驗證** / **最新版** 及檢查頻率）；於 **設定中心 → Agent** 的頂部卡片中，你還可以為單個託管 Agent 設定獨立的 **更新策略覆寫**（**跟隨全域** / **僅通知** / **已驗證** / **最新版**）、開啟 **鎖定目前版本（Pin current version）** 暫停檢查與升級，或一鍵 **還原已略過版本**。
 - **升級** 只移動到相容的更新版本。
-- **回滾** 可以把託管安裝退回到 Vibex 為該 Agent 固定的版本；回滾不是“鎖定”，之後仍會繼續跟蹤釋出通道。
+- **回滾** 可以把託管安裝退回到 Vibex 為該 Agent 固定的版本；回滾不是「鎖定」，之後仍會繼續追蹤釋出通道（如需保持版本請開啟 **鎖定目前版本**）。
 - **解除安裝** 會彈出確認對話方塊，刪除託管執行階段和快取版本；會話歷史會保留。
 
 <Warning>
@@ -71,6 +83,7 @@ Vibex 自帶四個內建預設：**Claude Code**、**Codex**、**ZCode**、**Ope
 - **終端機**：Agent 可以請求執行命令。
 - **瀏覽器**：Agent 可以使用內嵌瀏覽器工具。
 - **電腦操作**：Agent 可以使用桌面操作工具（還需要在設定裡安裝驅動並開啟總開關）。
+- **手機控制**：Agent 可以使用已配對 Android 手機的虛擬副屏工具（須於行動端與桌面端同時啟用授權）。
 
 工具開關只決定 Agent 能不能收到這個工具面，不改變會話裡已有的權限核准。關閉工具不會撤銷已經執行的操作。
 

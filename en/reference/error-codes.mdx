@@ -14,6 +14,7 @@ Vibex reports failures as **structured error codes**, shown in the UI as `error 
 | `remote_pairing_link_invalid` | The connection string is malformed, or the address in it is not an allowed local network address. | Use the complete connection string printed by the authority. |
 | `device_revoked` | The device has been revoked. | Pair again. |
 | `resync_required` | A sequence or cursor gap was detected. | Wait for the authority to resynchronize. |
+| `agent_timeline_catch_up_truncated` | Timeline delta during reconnect catch-up exceeded the single replay budget and was truncated. | Reload the session to fetch the full timeline. |
 | `server_shutdown` | The authoritative runtime is shutting down. | Restart it and reconnect. |
 | `permission_denied` | The current device permission level is insufficient. | Re-pair with a higher permission level. |
 
@@ -47,6 +48,7 @@ Vibex reports failures as **structured error codes**, shown in the UI as `error 
 | Error code | Meaning | What to do |
 | --- | --- | --- |
 | `file_external_revision_changed` | The file was modified by an external process when you saved it. | Reload it, then decide how to merge. |
+| `git_stash_oid_mismatch` | The target stash entry now resolves to a different commit OID (for example, another process added or dropped a stash and shifted indices). | Refresh the **Stashes** tab in the Git panel, then re-apply, pop, or drop it. |
 | `office_legacy_format_unsupported` | `doc` / `xls` / `ppt` cannot be rendered. | Open it in the system default application, or convert it to a newer format. |
 
 ## Configuration and imports
@@ -54,9 +56,6 @@ Vibex reports failures as **structured error codes**, shown in the UI as `error 
 | Error code | Meaning | What to do |
 | --- | --- | --- |
 | `provider_native_import_source_missing` | The native configuration source to import from cannot be found. | Confirm the corresponding Agent's configuration file exists. |
-| `automation_graph_version_conflict` | The automation graph was modified by another session. | Reload it, then submit again. |
-| `automation_graph_cycle_unsupported` | The automation graph contains a cycle. | Remove the edges that form the cycle. |
-| `automation_edge_expression_unsupported` | The edge condition expression is not supported. | Use a built-in condition instead. |
 
 ## Usage statistics
 
@@ -157,6 +156,19 @@ Vibex reports failures as **structured error codes**, shown in the UI as `error 
 | `operator_query_token_forbidden` | Passing the token via a URL query parameter is forbidden. | Pass the token via the `Authorization: Bearer` header instead. |
 | `operator_idempotency_payload_conflict` | An existing `idempotency_key` was reused with different arguments. | Keep arguments identical when retrying, or generate a fresh idempotency key for a new call. |
 | `operator_tool_unknown` | The requested tool name does not exist. | Inspect available tools via `tools/list` or `vibex-server operator`. |
+
+## Workspace snapshots, project port, and webhooks
+
+| Error code | Meaning | What to do |
+| --- | --- | --- |
+| `snapshot_schema_unsupported` | The snapshot or manifest schema version is not supported by this runtime. | Upgrade both ends to compatible versions and export again. |
+| `snapshot_path_invalid` / `snapshot_path_case_collision` / `snapshot_path_unrepresentable` / `snapshot_symlink_unsupported` | A snapshot entry has an invalid path, collides on a case-insensitive filesystem, cannot be represented on the target OS, or uses an escaping/unsupported symlink. | Clean up or exclude the offending path, then retry the port or compute job. |
+| `snapshot_chunk_corrupt` / `snapshot_part_corrupt` | A transferred chunk or bundle part failed integrity verification. | Let resumable download retry or start a fresh transfer. |
+| `snapshot_transfer_scope_denied` / `snapshot_transfer_expired` | The caller is not permitted to access this transfer, or the chunk download token expired. | Verify the source instance is online and start the transfer again. |
+| `snapshot_limit_exceeded` / `snapshot_disk_insufficient` | The snapshot exceeds safety size limits, or the destination disk is low on free space. | Exclude large build artifacts and free disk space on the destination. |
+| `snapshot_git_prerequisite_missing` | The destination host lacks `git` or a prerequisite required for Git-backed restoration. | Install Git on the destination host and confirm it is on `PATH`. |
+| `project_port_import_busy` / `project_port_restore_failed` | Another project import is already running for the target path, or local restoration failed. | Wait for the active import to finish, check directory permissions and disk space, then retry. |
+| `webhook_bind_addr_invalid` | The `--webhook-bind` or `VIBEX_WEBHOOK_BIND` address is malformed. | Pass a valid `host:port` bind address (for example `127.0.0.1:8788`). |
 
 ## Status values
 

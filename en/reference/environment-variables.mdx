@@ -42,6 +42,17 @@ description: "Reference for self-hosted runtime, Relay, and desktop configuratio
 | `VIBEX_COMPUTER_VIRTUAL_DESKTOP` | Set to `1` to request an isolated virtual desktop in the computer-use helper on supported platforms (Linux `Xvfb` / Windows dedicated Win32 desktop). |
 | `VIBEX_COMPUTER_VIRTUAL_DESKTOP_DIR` | Directory used to store private driver sockets and state files for the isolated virtual desktop. |
 
+## Speech and Bot SayGo
+
+| Variable | Description |
+| --- | --- |
+| `HF_ENDPOINT` | Optional HuggingFace mirror base URL used to accelerate offline speech-to-text model downloads under **Settings → Speech**. |
+| `VIBEX_TRANSCRIBE_RUNTIME_DIR` | Overrides the local directory used to store offline transcription models and runtime files. |
+| `VIBEX_SPEECH_WORKER_EXE` | Overrides the executable path for the offline speech transcription worker. |
+| `VIBEX_BOT_LIVE_REALTIME_URL` | Overrides the WebSocket endpoint URL for Bot SayGo live voice sessions. |
+| `VIBEX_BOT_LIVE_REALTIME_MODEL` | Overrides the realtime model name used by Bot SayGo live voice sessions. |
+| `VIBEX_BOT_LIVE_REALTIME_PROTOCOL` | Overrides the realtime connection protocol used by Bot SayGo live voice sessions. |
+
 ## Headless runtime `vibex-server`
 
 ### Paths and identity
@@ -92,6 +103,15 @@ description: "Reference for self-hosted runtime, Relay, and desktop configuratio
 | `VIBEX_RATE_LIMIT_WINDOW_MS` | Length of the rate limit window. |
 | `VIBEX_MAX_TRACKED_PEERS` | Capacity cap for the peer tracking table. |
 
+### Forge inbound webhooks
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `VIBEX_WEBHOOK_BIND` | unset (off) | Listen address for the inbound Forge webhook server (equivalent to `--webhook-bind`) that wakes Repo Steward on repository events. |
+| `VIBEX_GITHUB_WEBHOOK_SECRET` | unset | HMAC-SHA256 signing secret used to verify GitHub webhooks. |
+| `VIBEX_GITLAB_WEBHOOK_TOKEN` | unset | Shared token used to verify GitLab `X-Gitlab-Token` headers. |
+| `VIBEX_FORGEJO_WEBHOOK_SECRET` | unset | Signing secret used to verify Forgejo webhooks. |
+
 ## External control (Operator Access)
 
 These variables override the runtime's built-in External control listener or supply defaults for `vibex-server operator` CLI subcommands (see [External control (Operator Access)](/en/external-control)):
@@ -124,7 +144,7 @@ These variables override the runtime's built-in External control listener or sup
 | `VIBEX_RELAY_MAX_CONNECTIONS_PER_ROOM` | `1` | PC connections per room, **fixed at 1**. |
 | `VIBEX_RELAY_MAX_DEVICES_PER_ROOM` | `8` | Devices per room. |
 | `VIBEX_RELAY_MAX_BODY_BYTES` | `1048576` | HTTP request body limit (1 MiB). |
-| `VIBEX_RELAY_MAX_WEBSOCKET_FRAME_BYTES` | `2097152` | Relay WebSocket frame limit (2 MiB); remote timeline pages are clamped to 256 KiB, and peers can negotiate `plaintext_deflate_v1` during handshake to raw-deflate plaintext before encryption. |
+| `VIBEX_RELAY_MAX_WEBSOCKET_FRAME_BYTES` | `2097152` | Relay WebSocket frame limit (2 MiB); remote timeline pages are clamped to 256 KiB, and peers can negotiate `plaintext_deflate_v1` pre-encryption compression plus `relay_binary_v1` raw binary ciphertext framing (direct tunnels also support `frame_deflate_v1`). |
 | `VIBEX_RELAY_RATE_LIMIT_WINDOW_MS` | `1000` | Room request and bandwidth rate-limit window (milliseconds). |
 | `VIBEX_RELAY_MAX_REQUESTS_PER_WINDOW_PER_ROOM` | `120` | Requests per room per window. |
 | `VIBEX_RELAY_MAX_QUEUE_BYTES_PER_CONNECTION` | `4194304` | Queue limit per connection (4 MiB). |

@@ -22,7 +22,8 @@ description: "瀏覽、搜尋、編輯和預覽工作區檔案。"
 - 在編輯器中直接修改文本。
 - 用 **儲存檔案** 儲存當前檔案（`cmd-s`）。
 - 預設開啟自動儲存：停止輸入一段時間（預設 1000 毫秒）後寫回，編輯器或視窗失去焦點時也會寫回；在 **設定 → 工作台** 裡可以改成 **手動**（只用 `cmd-s`）或 **失焦儲存**，並調整空閒延遲。
-- 工具欄可以切換 **soft wrap** 和 **whitespace** 顯示。
+- 工具欄可以切換 **soft wrap**、**whitespace**、**Git Blame** 標註與診斷顯示；編輯器內提供右鍵上下文選單，並支援在 Markdown 編輯時直接從剪貼簿貼上圖片以及分割預覽捲動同步。
+- 右側活動欄還提供 **側聊（Side Chat）** 與停靠的 **電腦操作／手機控制** 預覽分頁入口，方便在不切離目前編輯上下文時直接輔助問答或觀察裝置畫面。
 - 狀態列顯示 `Ln N, Col N`、總行數、語言、編碼（`UTF-8` / `UTF-8 BOM` / `Binary`）、行尾（`LF` / `CRLF` / `Mixed EOL`）和檔案大小。
 - 標題欄狀態顯示 **已修改**（有未儲存改動）、**正在儲存** 或 **已儲存**。
 - 開啟的檔案會在磁碟上被外部修改時自動跟隨變化；如果你有未儲存改動，Vibex 會保留你的緩衝區並提示衝突，而不是靜默覆蓋。
@@ -56,7 +57,7 @@ description: "瀏覽、搜尋、編輯和預覽工作區檔案。"
 
 | 型別 | 副檔名 | 能做什麼 |
 | --- | --- | --- |
-| Markdown | `md` `mdx` `markdown` | 渲染檢視，支援程式碼塊、表格、任務列表、腳註、公式和圖表（Mermaid / PlantUML）。 |
+| Markdown | `md` `mdx` `markdown` | 富文本渲染檢視，支援程式碼塊、表格、任務列表核取方塊、Frontmatter、GitHub Alerts、腳註、LaTeX 數學公式、圖表（Mermaid / PlantUML）與本機 HTML 圖片，支援編輯與預覽分割捲動同步。 |
 | 圖片 | `png` `jpg` `jpeg` `gif` `webp` `svg` `bmp` | 預覽圖片。 |
 | PDF | `pdf` | 原生 PDF 預覽，支援 **Fit width**、50%–200% 縮放和頁碼跳轉。 |
 | Office | `docx` `xlsx` `ods` `pptx` | 只讀內容預覽。 |
@@ -87,7 +88,7 @@ PDF 預覽同樣只讀，不支援搜尋、批註和表單。
 | `.ipynb` | 當作 JSON 文本開啟，不是 Notebook。 |
 
 <Info>
-  語法高亮覆蓋 Rust、TypeScript/TSX、JavaScript、JSON、Markdown、TOML、YAML、Python、Go、Java、CSS、HTML 和 Shell。其它語言以純文本顯示。
+  語法高亮覆蓋 35 種 `tree-sitter` 語言：Astro、Bash/Shell、C、C++、C#、CMake、CSS、Diff、EJS、Elixir、ERB、Go、GraphQL、HTML、Java、JavaScript、JSDoc、Kotlin、Lua、Make、Markdown、PHP、Proto、Python、Ruby、Rust、Scala、SQL、Svelte、Swift、TOML、TSX、TypeScript、YAML 與 Zig（JSON 等其它格式同步支援）。其它未列出的格式以純文字顯示。
 </Info>
 
 ## 圖片編輯

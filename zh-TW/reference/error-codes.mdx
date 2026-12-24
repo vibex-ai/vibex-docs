@@ -14,6 +14,7 @@ Vibex 的失敗以**結構化錯誤碼**返回，介面會顯示為 `錯誤碼: 
 | `remote_pairing_link_invalid` | 連線串格式錯誤，或其中地址不是允許的區域網地址。 | 使用權威端列印的完整連線串。 |
 | `device_revoked` | 裝置已被撤銷。 | 重新配對。 |
 | `resync_required` | 檢測到序號或游標缺口。 | 等待權威端重新同步。 |
+| `agent_timeline_catch_up_truncated` | 斷線追平期間時間線增量超出單次補發預算而被截斷。 | 重新整理目前會話以載入完整時間線。 |
 | `server_shutdown` | 權威執行階段正在關閉。 | 重啟後重連。 |
 | `permission_denied` | 當前裝置權限級別不足。 | 用更高權限級別重新配對。 |
 
@@ -47,6 +48,7 @@ Vibex 的失敗以**結構化錯誤碼**返回，介面會顯示為 `錯誤碼: 
 | 錯誤碼 | 含義 | 處理 |
 | --- | --- | --- |
 | `file_external_revision_changed` | 儲存時檔案已被外部程序修改。 | 重新載入後再決定如何合併。 |
+| `git_stash_oid_mismatch` | 目標暫存項對應的提交物件已變動（例如 stash 清單序號因外部操作偏移）。 | 重新整理 Git 面板的 **暫存** 清單後重新套用、彈出或刪除。 |
 | `office_legacy_format_unsupported` | `doc` / `xls` / `ppt` 無法渲染。 | 用系統預設應用開啟，或轉換為新格式。 |
 
 ## 配置與匯入
@@ -154,6 +156,19 @@ Vibex 的失敗以**結構化錯誤碼**返回，介面會顯示為 `錯誤碼: 
 | `operator_query_token_forbidden` | 嘗試透過 URL 查詢參數傳遞權杖（被禁止）。 | 改用 `Authorization: Bearer` 請求標頭傳遞權杖。 |
 | `operator_idempotency_payload_conflict` | 重複使用了既有的 `idempotency_key` 但請求參數不一致。 | 重試同一操作時保持參數一致，或為新操作產生新的冪等鍵。 |
 | `operator_tool_unknown` | 呼叫了不存在的工具名稱。 | 透過 `tools/list` 或 `vibex-server operator` 檢查可用工具清單。 |
+
+## 工作區快照、專案遷移與 Webhook
+
+| 錯誤碼 | 含義 | 處理 |
+| --- | --- | --- |
+| `snapshot_schema_unsupported` | 快照或清單格式版本不被目前執行環境支援。 | 將兩端升級到相容版本後重新匯出。 |
+| `snapshot_path_invalid` / `snapshot_path_case_collision` / `snapshot_path_unrepresentable` / `snapshot_symlink_unsupported` | 快照條目路徑非法、在大小寫不敏感檔案系統上衝突、在目標平台無法表示，或包含越界／不支援的符號連結。 | 清理異常路徑或排除對應檔案後重試遷移或算力作業。 |
+| `snapshot_chunk_corrupt` / `snapshot_part_corrupt` | 傳輸分塊或封包雜湊校驗失敗。 | 觸發自動續傳或重新發起遷移。 |
+| `snapshot_transfer_scope_denied` / `snapshot_transfer_expired` | 目前身分無權存取該傳輸，或分塊下載權杖已過期。 | 確認來源執行個體在線並重新發起遷移任務。 |
+| `snapshot_limit_exceeded` / `snapshot_disk_insufficient` | 快照體積超過安全上限，或目標磁碟可用空間不足。 | 縮小工作區或忽略大型建置目錄，並清理目標磁碟空間。 |
+| `snapshot_git_prerequisite_missing` | 目標主機缺少執行 Git 還原所需的 `git` 工具或前置條件。 | 在目標主機安裝 Git 並確認其位於 `PATH` 中。 |
+| `project_port_import_busy` / `project_port_restore_failed` | 目標路徑已有正在進行的專案遷移任務，或本機還原步驟失敗。 | 等待目前遷移結束，檢查目錄權限與磁碟空間後重試。 |
+| `webhook_bind_addr_invalid` | `--webhook-bind` 或 `VIBEX_WEBHOOK_BIND` 的監聽位址格式無效。 | 使用合法的 `host:port` 位址（例如 `127.0.0.1:8788`）。 |
 
 ## 狀態值
 

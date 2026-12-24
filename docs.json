@@ -38,7 +38,7 @@
               },
               {
                 "group": "远程开发与自托管服务",
-                "pages": ["remote-mobile", "im-channels", "external-control", "ssh-runtime", "self-hosted-server", "relay", "privacy-and-recovery"]
+                "pages": ["remote-mobile", "im-channels", "external-control", "ssh-runtime", "compute-and-port", "self-hosted-server", "relay", "privacy-and-recovery"]
               },
               {
                 "group": "参考",
@@ -64,7 +64,7 @@
             "groups": [
               {
                 "group": "更新日志",
-                "pages": ["changelog/index", "changelog/v0.1.17", "changelog/v0.1.16", "changelog/v0.1.15", "changelog/v0.1.14", "changelog/v0.1.13", "changelog/v0.1.12", "changelog/v0.1.11", "changelog/v0.1.10", "changelog/v0.1.9", "changelog/v0.1.8", "changelog/v0.1.7", "changelog/v0.1.6", "changelog/v0.1.5", "changelog/v0.1.4", "changelog/v0.1.3", "changelog/v0.1.2", "changelog/v0.1.1", "changelog/v0.1.0", "changelog/v0.1.0-rc.10", "changelog/v0.1.0-rc.9", "changelog/v0.1.0-rc.8", "changelog/v0.1.0-rc.7", "changelog/v0.1.0-rc.6", "changelog/v0.1.0-rc.5", "changelog/v0.1.0-rc.4", "changelog/v0.1.0-rc.3", "changelog/v0.1.0-rc.2"]
+                "pages": ["changelog/index", "changelog/v0.2.0", "changelog/v0.1.17", "changelog/v0.1.16", "changelog/v0.1.15", "changelog/v0.1.14", "changelog/v0.1.13", "changelog/v0.1.12", "changelog/v0.1.11", "changelog/v0.1.10", "changelog/v0.1.9", "changelog/v0.1.8", "changelog/v0.1.7", "changelog/v0.1.6", "changelog/v0.1.5", "changelog/v0.1.4", "changelog/v0.1.3", "changelog/v0.1.2", "changelog/v0.1.1", "changelog/v0.1.0", "changelog/v0.1.0-rc.10", "changelog/v0.1.0-rc.9", "changelog/v0.1.0-rc.8", "changelog/v0.1.0-rc.7", "changelog/v0.1.0-rc.6", "changelog/v0.1.0-rc.5", "changelog/v0.1.0-rc.4", "changelog/v0.1.0-rc.3", "changelog/v0.1.0-rc.2"]
               }
             ]
           }
@@ -97,7 +97,7 @@
               },
               {
                 "group": "遠端開發與自託管服務",
-                "pages": ["zh-TW/remote-mobile", "zh-TW/im-channels", "zh-TW/external-control", "zh-TW/ssh-runtime", "zh-TW/self-hosted-server", "zh-TW/relay", "zh-TW/privacy-and-recovery"]
+                "pages": ["zh-TW/remote-mobile", "zh-TW/im-channels", "zh-TW/external-control", "zh-TW/ssh-runtime", "zh-TW/compute-and-port", "zh-TW/self-hosted-server", "zh-TW/relay", "zh-TW/privacy-and-recovery"]
               },
               {
                 "group": "參考",
@@ -123,7 +123,7 @@
             "groups": [
               {
                 "group": "更新日誌",
-                "pages": ["zh-TW/changelog/index", "zh-TW/changelog/v0.1.17", "zh-TW/changelog/v0.1.16", "zh-TW/changelog/v0.1.15", "zh-TW/changelog/v0.1.14", "zh-TW/changelog/v0.1.13", "zh-TW/changelog/v0.1.12", "zh-TW/changelog/v0.1.11", "zh-TW/changelog/v0.1.10", "zh-TW/changelog/v0.1.9", "zh-TW/changelog/v0.1.8", "zh-TW/changelog/v0.1.7", "zh-TW/changelog/v0.1.6", "zh-TW/changelog/v0.1.5", "zh-TW/changelog/v0.1.4", "zh-TW/changelog/v0.1.3", "zh-TW/changelog/v0.1.2", "zh-TW/changelog/v0.1.1", "zh-TW/changelog/v0.1.0", "zh-TW/changelog/v0.1.0-rc.10", "zh-TW/changelog/v0.1.0-rc.9", "zh-TW/changelog/v0.1.0-rc.8", "zh-TW/changelog/v0.1.0-rc.7", "zh-TW/changelog/v0.1.0-rc.6", "zh-TW/changelog/v0.1.0-rc.5", "zh-TW/changelog/v0.1.0-rc.4", "zh-TW/changelog/v0.1.0-rc.3", "zh-TW/changelog/v0.1.0-rc.2"]
+                "pages": ["zh-TW/changelog/index", "zh-TW/changelog/v0.2.0", "zh-TW/changelog/v0.1.17", "zh-TW/changelog/v0.1.16", "zh-TW/changelog/v0.1.15", "zh-TW/changelog/v0.1.14", "zh-TW/changelog/v0.1.13", "zh-TW/changelog/v0.1.12", "zh-TW/changelog/v0.1.11", "zh-TW/changelog/v0.1.10", "zh-TW/changelog/v0.1.9", "zh-TW/changelog/v0.1.8", "zh-TW/changelog/v0.1.7", "zh-TW/changelog/v0.1.6", "zh-TW/changelog/v0.1.5", "zh-TW/changelog/v0.1.4", "zh-TW/changelog/v0.1.3", "zh-TW/changelog/v0.1.2", "zh-TW/changelog/v0.1.1", "zh-TW/changelog/v0.1.0", "zh-TW/changelog/v0.1.0-rc.10", "zh-TW/changelog/v0.1.0-rc.9", "zh-TW/changelog/v0.1.0-rc.8", "zh-TW/changelog/v0.1.0-rc.7", "zh-TW/changelog/v0.1.0-rc.6", "zh-TW/changelog/v0.1.0-rc.5", "zh-TW/changelog/v0.1.0-rc.4", "zh-TW/changelog/v0.1.0-rc.3", "zh-TW/changelog/v0.1.0-rc.2"]
               }
             ]
           }
@@ -156,7 +156,7 @@
               },
               {
                 "group": "Remote development and self-hosting",
-                "pages": ["en/remote-mobile", "en/im-channels", "en/external-control", "en/ssh-runtime", "en/self-hosted-server", "en/relay", "en/privacy-and-recovery"]
+                "pages": ["en/remote-mobile", "en/im-channels", "en/external-control", "en/ssh-runtime", "en/compute-and-port", "en/self-hosted-server", "en/relay", "en/privacy-and-recovery"]
               },
               {
                 "group": "Reference",
@@ -182,7 +182,7 @@
             "groups": [
               {
                 "group": "Changelog",
-                "pages": ["en/changelog/index", "en/changelog/v0.1.17", "en/changelog/v0.1.16", "en/changelog/v0.1.15", "en/changelog/v0.1.14", "en/changelog/v0.1.13", "en/changelog/v0.1.12", "en/changelog/v0.1.11", "en/changelog/v0.1.10", "en/changelog/v0.1.9", "en/changelog/v0.1.8", "en/changelog/v0.1.7", "en/changelog/v0.1.6", "en/changelog/v0.1.5", "en/changelog/v0.1.4", "en/changelog/v0.1.3", "en/changelog/v0.1.2", "en/changelog/v0.1.1", "en/changelog/v0.1.0", "en/changelog/v0.1.0-rc.10", "en/changelog/v0.1.0-rc.9", "en/changelog/v0.1.0-rc.8", "en/changelog/v0.1.0-rc.7", "en/changelog/v0.1.0-rc.6", "en/changelog/v0.1.0-rc.5", "en/changelog/v0.1.0-rc.4", "en/changelog/v0.1.0-rc.3", "en/changelog/v0.1.0-rc.2"]
+                "pages": ["en/changelog/index", "en/changelog/v0.2.0", "en/changelog/v0.1.17", "en/changelog/v0.1.16", "en/changelog/v0.1.15", "en/changelog/v0.1.14", "en/changelog/v0.1.13", "en/changelog/v0.1.12", "en/changelog/v0.1.11", "en/changelog/v0.1.10", "en/changelog/v0.1.9", "en/changelog/v0.1.8", "en/changelog/v0.1.7", "en/changelog/v0.1.6", "en/changelog/v0.1.5", "en/changelog/v0.1.4", "en/changelog/v0.1.3", "en/changelog/v0.1.2", "en/changelog/v0.1.1", "en/changelog/v0.1.0", "en/changelog/v0.1.0-rc.10", "en/changelog/v0.1.0-rc.9", "en/changelog/v0.1.0-rc.8", "en/changelog/v0.1.0-rc.7", "en/changelog/v0.1.0-rc.6", "en/changelog/v0.1.0-rc.5", "en/changelog/v0.1.0-rc.4", "en/changelog/v0.1.0-rc.3", "en/changelog/v0.1.0-rc.2"]
               }
             ]
           }
@@ -221,6 +221,9 @@
     {"source": "/bots", "destination": "/vibex-bot"},
     {"source": "/forge", "destination": "/repo-hub"},
     {"source": "/forge-hub", "destination": "/repo-hub"},
+    {"source": "/compute-worker", "destination": "/compute-and-port"},
+    {"source": "/compute-workers", "destination": "/compute-and-port"},
+    {"source": "/project-port", "destination": "/compute-and-port"},
     {"source": "/zh-TW/scheduled-automation", "destination": "/zh-TW/config-center"},
     {"source": "/zh-TW/mcp-skills-prompts-hooks", "destination": "/zh-TW/mcp-and-skills"},
     {"source": "/zh-TW/terminal-and-previews", "destination": "/zh-TW/terminal"},
@@ -237,6 +240,9 @@
     {"source": "/zh-TW/bots", "destination": "/zh-TW/vibex-bot"},
     {"source": "/zh-TW/forge", "destination": "/zh-TW/repo-hub"},
     {"source": "/zh-TW/forge-hub", "destination": "/zh-TW/repo-hub"},
+    {"source": "/zh-TW/compute-worker", "destination": "/zh-TW/compute-and-port"},
+    {"source": "/zh-TW/compute-workers", "destination": "/zh-TW/compute-and-port"},
+    {"source": "/zh-TW/project-port", "destination": "/zh-TW/compute-and-port"},
     {"source": "/en/scheduled-automation", "destination": "/en/config-center"},
     {"source": "/en/mcp-skills-prompts-hooks", "destination": "/en/mcp-and-skills"},
     {"source": "/en/terminal-and-previews", "destination": "/en/terminal"},
@@ -252,7 +258,10 @@
     {"source": "/en/bot", "destination": "/en/vibex-bot"},
     {"source": "/en/bots", "destination": "/en/vibex-bot"},
     {"source": "/en/forge", "destination": "/en/repo-hub"},
-    {"source": "/en/forge-hub", "destination": "/en/repo-hub"}
+    {"source": "/en/forge-hub", "destination": "/en/repo-hub"},
+    {"source": "/en/compute-worker", "destination": "/en/compute-and-port"},
+    {"source": "/en/compute-workers", "destination": "/en/compute-and-port"},
+    {"source": "/en/project-port", "destination": "/en/compute-and-port"}
   ],
   "logo": {
     "light": "/logo/light.svg",

@@ -1,0 +1,88 @@
+---
+title: "v0.2.0"
+description: "Milestone release graduating Vibex Bot and Repo Hub from beta, introducing Vibex Bot SayGo and offline speech-to-text, 59 built-in ACP Agents with zero-config scanning, autonomous Repo Steward, rebuilt NSH Config Center and editor/Git upgrades, Project Port and Compute Worker Phase 2, and a full Remote v2 / Relay and mobile overhaul."
+---
+
+## Highlights
+
+* **Vibex Bot graduates from beta with SayGo, Live Stage & offline speech** — **Vibex Bot** moves out of Developer experimental flags into **Settings → Workspace → Bot** (with reorderable **Projects / Bots** sidebar tabs in Workbench settings). Adds **Vibex Bot SayGo** (a frameless floating voice/vision companion pill to talk to your Bot and control your computer), the resizable **Bot Live Stage** (docking Embedded Browser, Computer Use, Phone Control, and interactive **Agent Canvas**), built-in local **Speech-to-Text** (**Settings → Speech**), parallel direct topics (`/btw`, `/reset`), and cross-instance Bot federation. See [Vibex Bot](/en/vibex-bot).
+* **59 built-in ACP Agents, zero-config startup scan & deep Antigravity / Claude Code integration** — Adds 43 new ACP agents (**59 total**, with 52 supporting native terminal CLI mode, 23 supporting offline local history import, and 27 exposing native account/subscription telemetry). Ships zero-config Tier-0 discovery with user-CLI-first resolution and managed fallback, managed Agent auto-updates with per-Agent policies, **ACP v1.26** and **Antigravity 1.5.32** unified CLI support, and deep **Claude Code** integration (#120–#126, #132). See [Agents and provider profiles](/en/agents-and-providers).
+* **Repo Hub graduates from beta with autonomous Repo Steward** — **Repo Hub** moves into **Settings → Workspace → Repo Hub**, adding a local-ready **Branches** commit topology tab, release draft modal, and workflow dispatch inputs. **Repo Steward** brings AI deep and multi-model expert PR review, GitHub Actions CI flake triage and stuck-run patrol, inbound webhooks, declarative `.vibex/steward.yml` policies, and **Contributor** (`AuthoredByMe`) watch scope. See [Repo Hub](/en/repo-hub).
+* **Desktop workbench, editor/Git/Markdown & cross-Worktree split panes** — Unifies **Config Center** and **Usage Statistics** on full-canvas NSH; upgrades editing with `gpui-component` **Git Diff** (inline conflict resolution, find/jump/hunk-apply, and **inline diff review annotations** with direct Agent dispatch), **Git Stash**, **Blame**, diagnostics, 35 `tree-sitter` grammars, and rich **Markdown** (LaTeX, Mermaid, PlantUML, GitHub Alerts, frontmatter, task checkboxes, and HTML images); adds persistent **Cross-Worktree Split Panes** with **Save as group** (#44 / #116) plus a selection floating toolbar with Helper AI translation and **Side Chat**.
+* **Project Port Phase 2 & Compute Worker jobs** — **Project Port** (`project_port.v1`, #46 / #80) imports complete projects (files, Git branches/stashes/worktrees, and path-rewritten sessions) between paired machines with resumable chunked downloads; **Compute Worker** (`compute_exec.jobs.v1`, #45 / #75) exposes `vibex_remote_exec` / `vibex_remote_job` / `vibex_remote_job_cancel` with per-worker opt-in, approval cards, isolated single-root execution, verified wipe receipts (`receipts.jsonl`), and **Settings → Tools & Control → Compute workers**. See [Compute workers and project port](/en/compute-and-port).
+* **Remote v2 / Relay transport overhaul, mobile expansion & `vibex-ai.dev` domain migration** — Overhauls Remote v2 and Relay transport performance (#61) with event replay, direct deflate, binary Relay payloads, event batching, chunked responses, and 5-lane flow pacing; expands Native Mobile with **Full Bot Mode**, multi-Bot **Bot Rooms**, parallel direct topics, native **Config Center**, **Usage Statistics**, 4-tab **Repo Hub**, and disk-backed cold-start cache; migrates official website/docs and default Relay to `vibex-ai.dev` / `relay.vibex-ai.dev` with automatic legacy migration.
+
+## New features
+
+**Vibex Bot SayGo, Live Stage & offline speech**
+
+* **Vibex Bot SayGo** — Detach a Bot into a frameless floating companion pill supporting drag and left/right/top edge-snap collapse, animated floating subtitles beneath the pill, live waveform, takeoff/return flight animations, `Guide` / `CoOp` / `Demonstrate` modes, physical-input yield and confirm pause, click-through annotation overlays, shortcuts (`cmd-shift-l` toggle SayGo, `cmd-shift-m` mute), and optional suppression of auto-opened computer panels during real-screen SayGo (**Settings → Computer use**).
+* **Bot Live Stage** — Adds a resizable right-hand companion stage in desktop Bot sessions hosting Embedded Browser, Computer Use, Phone Control, and interactive **Agent Canvas** HTML surfaces on demand with zero IDE chrome (`CodeWorkbench` stays fully decoupled). Mobile Bot sessions render **Agent Canvas** inline.
+* **Built-in offline Speech-to-Text** — Adds **Settings → Speech** (`cpal` + `transcribe.cpp` v0.6.0 + Silero VAD v6.2) with built-in offline model management (`SenseVoice Small` recommended, plus `Qwen3-ASR 0.6B`, `Parakeet Unified English 0.6B`, and `Whisper Small`, honoring `HF_ENDPOINT`), local Whisper, and Provider STT. Powers composer voice dictation and auto-downloads the recommended model on first SayGo or dictation launch.
+
+**Bot parallel topics, federation & Inspector**
+
+* **Parallel direct topics & MCP tools (#79, #86, #91, #117, #118)** — Run parallel direct topics per Bot with `/btw` context forks, `/reset` lazy context reset with Undo, standby topic pre-warming and atomic claim, real-time auto-titling, archived topic deletion, and main-session MCP tools (`vibex_bot_topic_list|create|rename|archive`).
+* **Cross-instance orchestration & federated rooms** — Adds `vibex-server pairing-code --peer-instance` and `vibex-server peer add|list|remove|pair` to orchestrate workers across paired Vibex runtimes and collaborate in federated multi-Bot Rooms with streaming and ledger tracking.
+* **Inspector, routines & sidebar organization (#113, #114, #127, #128, #129)** — Rebuilds the Bot Inspector with split follow-up/watch and memory cards, local-timezone snooze, deep-linked Needs-You highlights with validated **Open PR** actions, routine execution modes/topic bindings/CRUD tools (`vibex_bot_routine_list|create|update|delete`), atomic `expectedStatus` CAS with read tools (`vibex_bot_item_get|list`), and per-instance custom sidebar groups, inline pin stars, mirrored short tags, and cross-root hover previews.
+
+**59 ACP Agents, zero-config & deep Antigravity / Claude Code integration**
+
+* **59 built-in & catalog Agents with zero-config scanning** — Integrates 43 additional ACP Agents (59 total) with non-blocking Tier-0 startup discovery; defaults to user-installed CLIs (`PreferUser` / `PreferManaged` / `CustomCommand`) with automatic managed fallback and surfaces copyable package-manager upgrade hints without mutating user installations.
+* **Managed Agent auto-updates & per-Agent overrides** — Adds an **Agent updates** card in **Settings → About** (auto-checks, frequency, prompts, OS notifications, `Notify only` / `Verified` / `Latest` auto-update modes), per-Agent policy overrides, **Pin current version**, and skipped-version restore in **Config Center → Agents**, plus a quick **Check updates** button, batch `Update all`, rollback in the title-bar update panel, and an inline model-picker update row.
+* **ACP v1.26 & Antigravity 1.5.32 (#112)** — Upgrades to `agent-client-protocol-schema 1.26.0` (notices, compaction, usage, live quota telemetry, URL elicitation) and Antigravity 1.5.32 unified CLI ACP server (YOLO mode, `usage --json`, local history import, `-xhigh` reasoning effort, and terminal authentication).
+* **Deep Claude Code integration (#120–#126, #132)** — Exact permission option routing with full command and diff previews across Desktop, Mobile, TUI, and IM; Claude SDK retry, hook, usage-limit reset, and multi-model usage events; direct typed slash command routing; collapsible subagent cards, background task holds, and live turn wait reasons; on-demand full tool payloads and live streaming command output; safe adoption of agent-initiated mode changes; and Windows npm `claude` shell-shim fix.
+* **History import, quotas & mid-turn delivery (#119)** — Expands offline local history import from 14 to 23 sources (adding Qwen Code, OMP, Kimchi, Kilo, Goose, cagent, Factory Droid, Qoder, and Qoder CN), native terminal mode to 52 Agents, and background subscription/account telemetry with HTTP 402 classification to 27 Agents; adds `steer`, `steer_or_interrupt`, and `interrupt_and_send` delivery modes to `vibex_send_message`.
+
+**Repo Hub & autonomous Repo Steward**
+
+* **Repo Hub graduation & new views (#99–#101)** — Moves to **Settings → Workspace → Repo Hub**, adds a responsive header and searchable multi-workspace repository switcher, a local-ready **Branches** tab (branch & all-branches commit topology, ref badges, branch create/rename/delete), release draft modal, and workflow dispatch inputs.
+* **Repo Steward (#102)** — Binds a Bot as Repo Steward with Bot Forge MCP tools, AI deep and multi-model expert PR review, GitHub Actions CI flake triage and stuck-run patrol, inbound webhooks via `vibex-server serve --webhook-bind` (`VIBEX_WEBHOOK_BIND`) for GitHub / GitLab / Forgejo, declarative `.vibex/steward.yml` policy overlays with hard runtime guardrails, a live Steward console, and **Contributor** (`AuthoredByMe`) watch scope.
+
+**Desktop workbench, editor/Git/Markdown & cross-Worktree splits**
+
+* **Unified NSH Config Center & Usage Statistics** — Migrates all five Config Center sections (Agents, Providers, MCP, Skills, Prompts, plus Gateway and Route Group modals) to a unified full-canvas NSH workbench on `gpui-fast 0.1.24` / `gpui-kit 1.1.0` / `nsh 0.11.0`, adding spring hover highlights, segmented sliding controls, staggered page reveals, and smooth streaming reveal motion.
+* **Git Diff, review annotations, Stash & Blame** — Migrates workspace and commit diffs to `gpui-component` Diff with inline conflict resolution, find/jump/hunk-apply, and **inline diff review annotations** with direct Agent dispatch; adds a **Stashes** tab in the Git panel (scoped push, `-u` untracked, diff preview, conflict-safe Pop/Apply, Branch, Drop/Clear, OID guard) plus editor context menu, **Blame**, and diagnostics.
+* **Rich Markdown & 35 syntax grammars** — Enables all 35 `tree-sitter` grammars (adding Astro, C/C++/C#, CMake, Elixir, GraphQL, Kotlin, Lua, Make, PHP, Proto, Ruby, Scala, SQL, Svelte, Swift, Zig, and more) and rich Markdown extensions (LaTeX, Mermaid, PlantUML, GitHub Alerts, frontmatter, task checkboxes, local HTML images, split scroll sync, and clipboard image paste).
+* **Cross-Worktree splits, selection translation & Side Chat (#44 / #116)** — Persists ad-hoc splits across Worktrees with **Save as group**; adds a selection floating toolbar (Copy / Quote / **Helper AI translation** / **Side Chat**), adds **Agent CLI** as a Helper AI model source, docks Computer Use (`cua-driver 0.84.0` with in-app upgrade, version pinning, and rollback) and Phone Control previews into the right rail, and lists paired phones with control toggles directly in **Settings → Phone control**.
+
+**Project Port & Compute Worker Phase 2**
+
+* **Project Port (#46 / #80)** — Pulls complete projects (files, Git branches/tags/stashes/managed & external worktrees, and path-rewritten sessions) between paired machines over `project_port.v1` from the sidebar overflow menu (**Import Project from Another Machine…**) or a remote project menu (**Import to This Machine…**), with manifest verification, secret/conflict previews, cross-platform path/symlink validation, and resumable chunked downloads.
+* **Compute Worker jobs (#45 / #75, #97, #110)** — Exposes `vibex_remote_exec`, `vibex_remote_job`, and `vibex_remote_job_cancel` over `compute_exec.jobs.v1` so approved Agent jobs execute on paired Linux/macOS workers in isolated single-root directories with verified wipe receipts (`receipts.jsonl`) and a live **Settings → Tools & Control → Compute workers** dashboard.
+
+**Mobile expansion & official domain migration**
+
+* **Full mobile parity (#103, #105)** — Adds native **Config Center** (5 sections + Gateway telemetry), **Usage Statistics** (Trend/Heatmap/Models charts, token donut, subscription quotas accordion, rankings), 4-tab **Repo Hub** (`PR`, `Issues`, `Actions`, `Automation`), **Full Bot Mode** (collapsible projects dock, desktop-style Bot sidebar, pinned favorites showcase, desktop-synced custom groups, multi-Bot Rooms, parallel direct topics and archived topic deletion, native Markdown across Bot views), user image thumbnails above bubbles, smooth streaming reveal, loading skeletons, and settings/update access directly on connecting and switcher screens.
+* **Official domain & catalog sync** — Migrates website/docs and default official Relay to `vibex-ai.dev` / `https://relay.vibex-ai.dev` with automatic in-place migration from `relay.peatboy.com`, and syncs the bundled `models.dev` catalog (52 providers, 2,160 models).
+
+## Fixes
+
+* **Child process cleanup** — Applies Linux `PR_SET_PDEATHSIG` across ACP, probe, and helper child processes and binds Windows SSH tunnels and WSL keepalive to `KILL_ON_JOB_CLOSE` Job Objects with `CREATE_NO_WINDOW` to prevent orphaned background processes.
+* **Multi-instance & sidebar polish** — Preserves scroll position on cross-instance clicks, eliminates transient loading rows and Projects/Bots switch flashes, syncs unread/Bot custody badges and filtered project session counts across instances, preserves new-session Agent/account selection across authority switches, and wires `cmd-1`–`cmd-9` instance-scope shortcuts.
+* **Predicted input & queue ordering (#87, #95, #104)** — Restricts predicted input dismissal to `Esc` only; stabilizes queued send-now, native steer, and interrupt-and-send ordering and prevents auto-continue races after interrupts.
+* **Agent & auth recovery** — Works around the Antigravity 1.5.32 onboarding WebSocket bug, classifies content safety blocks, hardens background continuation probes, restores `update_steps` rendering, recovers transiently `Unavailable` auth contexts on startup, refreshes catalogs on local/managed preference switches, isolates Linux virtual desktop apps from host Wayland, and surfaces non-fast-forward Git push stderr details.
+* **Bot & SayGo stability** — Eliminates Bot direct/group chat streaming rebuilds and avatar flicker, hides internal system/scheduled messages across UI surfaces, fixes `/btw` UTF-8 slicing and Bot browser Tokio panics, fixes SayGo offline pause deadlocks, VAD noise cancels, Gemini Live auth/resumption, and cross-platform (macOS / Windows / Wayland LayerShell / Hyprland) floating pill dragging and click-through.
+
+## Performance
+
+* **Remote v2 & Relay transport overhaul (#61, #72–#74, #96, #98)** — Ships `event_replay_v1` cursor replay, `frame_deflate_v1` direct deflate, `relay_binary_v1` raw binary Relay payloads (eliminating double base64), `event_batch_v1` event batching, `chunked_response_v1` 512 KiB response chunking, `connection_auth_v1`, and Relay `flow_ack_v1` pacing across 5 priority lanes; adds 1/s per-connection violation dedup and ensures room daily allowance exhaustion never bans an IP; adds disk-backed mobile cold-start caching, recent timeline prefetch, and remote sidebar read-storm suppression.
+* **Desktop rendering & memory management** — Aligns 30 Hz passthrough rendering and `splice_cached` timeline prepaint speedups; adds memory-pressure Agent reaping, wake self-checks, and split/boxed large async futures to prevent Tokio worker stack overflows.
+
+## Upgrading
+
+* **In-place upgrade**: Install **0.2.0** over your previous version on desktop, Android, or iOS; sessions, workspaces, provider profiles, Skills, remote hosts, and drafts stay intact.
+* **Entry point changes**: **Vibex Bot** and **Repo Hub** moved from **Settings → Developer** to **Settings → Workspace**.
+* **Offline speech**: First launch of **SayGo** or composer dictation automatically downloads the recommended local speech model (manageable under **Settings → Speech**).
+* **Compute Worker safety**: Newly paired compute workers remain disabled for Agents until you enable **Allow agents to run jobs** under **Settings → Tools & Control → Compute workers**; use a dedicated OS account per worker.
+* **Upgrade peers together**: `project_port.v1`, `compute_exec.jobs.v1`, and Remote v2 transport optimizations negotiate automatically when both sides run `0.2.0` (older peers fall back safely); `relay.peatboy.com` pairings migrate in place to `relay.vibex-ai.dev`.
+
+## Internal, build, and docs
+
+* Upgraded to `gpui-fast 0.1.24`, `gpui-kit 1.1.0`, `nsh 0.11.0`, `cua-driver 0.84.0`, and `agent-client-protocol-schema 1.26.0`; decoupled headless `vibex-server` from Linux ALSA; added engineering specifications for zero-config Agent harness, Agent auto-updates, Bot SayGo, Bot Live Stage, and Project Port / Compute Worker; bumped version to `0.2.0`.
+
+## Links
+
+* [Full diff on GitHub](https://github.com/vibex-ai/vibex/compare/v0.1.17...v0.2.0)
+* [Previous release: v0.1.17](/en/changelog/v0.1.17)
+* [Back to changelog](/en/changelog)

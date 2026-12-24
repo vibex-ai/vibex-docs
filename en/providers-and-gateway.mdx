@@ -33,7 +33,7 @@ Click **New Provider**. You can:
 2. Choose **Custom** and fill in the name, API address, and models yourself.
 3. Import from an existing CLI configuration: Codex, Claude, or CC Switch. The preview shows which files will be read and which Provider will be created; nothing is silently overwritten.
 
-The flow asks for a source first, then for fields. A preset prefills the protocol, address, key hint, and common models. You can change them, or enrich the Provider from the `models.dev` catalogue.
+The flow asks for a source first, then for fields. A preset prefills the protocol, address, key hint, and common models. You can change them, or enrich the Provider from the bundled `models.dev` catalogue (52 providers, 2,160 models).
 
 ### Provider settings
 
@@ -189,7 +189,7 @@ If the Agent is bound to a route group, the request goes through the local gatew
 - The gateway stores no prompts, response bodies, keys, or account passwords; the ledger carries token and routing metadata only.
 - A route group owns no keys; deleting a Provider does not delete keys.
 - There is no cost, balance, budget, or quota management. Token ceilings are local observations, not a vendor bill.
-- Route groups are authored on the desktop or in the TUI management page; mobile is read-only.
+- Route groups are authored on the desktop or in the TUI management page; mobile Config Center lets you inspect live Gateway telemetry, route groups, and shared Providers, and run live connection tests.
 - Protocol translation covers text, images, tool calls, and streaming. Vendor-specific non-standard fields may be dropped; use **Test** and the request ledger when something fails.
 
 ## Troubleshooting

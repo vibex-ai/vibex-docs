@@ -52,8 +52,8 @@ Tap **Test virtual screen → Test** to open Android Settings inside a local flo
 
 ### 1. Allow desktop Agents to control the paired phone
 
-1. Click **Pair mobile device** in the desktop toolbar and switch to **Paired devices**.
-2. Find your Android phone and turn on **Allow local Agents to operate this Android phone on a virtual screen**.
+1. Open desktop **Settings → Phone control → Paired phones** (or click **Pair mobile device** in the toolbar and switch to **Paired devices**).
+2. Find your Android phone and turn on its **Phone control** switch (under **Settings → Phone control → Paired phones**, you can also rename, delete records, or restore devices).
 3. Open the **runtime configuration** chip in the session composer and confirm Phone control is enabled for the session (Phone control requires the Vibex GUI timeline and is not available in **Native terminal** mode).
 
 ### 2. Docked control strip, sidebar badges, and live preview
@@ -64,8 +64,9 @@ While a session controls a phone, desktop surfaces three live indicators:
 - **Active tool icons in the session sidebar**: Displays active **Browser / Desktop / Phone** tool badges on session rows.
 - **Timeline frames with gesture markers**: Renders screenshots from `phone_observe` / `phone_act` inline with tap, long-press, and swipe markers.
 
-When you open **Phone preview** on desktop, you can switch between two shells:
+When you open **Phone preview** on desktop, you can switch among three shells:
 
+- **Right-rail docked preview**: Docks per session inside the project workbench right rail so you can watch the phone alongside code (hosted inside **Bot Live Stage** in [Vibex Bot](/en/vibex-bot#bot-live-stage) sessions).
 - **Floating PiP window**: A frameless rounded portrait Picture-in-Picture window showing the live virtual screen edge-to-edge. Drag anywhere to move, double-click to expand into the interactive window, and hover the top-right corner for a compact pill (**Expand**, **Stop**, **Close**).
 - **Interactive full window**: Includes a slim single-row toolbar (**Standard** `5 fps / 480 px` vs **Detail** `8 fps / 720 px`, **Stop**, **Float to PiP**) and forwards direct clicks, wheel scrolls, and keyboard input into the phone's virtual screen.
 

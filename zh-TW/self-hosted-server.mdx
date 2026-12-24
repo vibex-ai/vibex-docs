@@ -44,16 +44,21 @@ docker exec vibex-server vibex-server pairing-code --json
 ## 命令
 
 ```text
-Usage: vibex-server [serve|status|stop|home|pairing-code|revoke|worker|im|operator|config-check|tui]
+Usage: vibex-server [serve|status|stop|home|pairing-code|revoke|config-check|tui|worker|peer|im|operator]
 
   --agent-delegation-mcp                Agent 委派 MCP stdio sidecar
   --browser-mcp                         內嵌瀏覽器 MCP stdio sidecar
   --computer-helper                     電腦操作引擎 helper（由執行階段啟動）
   --computer-mcp                        電腦操作 MCP stdio sidecar
   computer <command>                    透過正在執行的執行階段驅動桌面
-  serve [--no-pairing]                  執行權威無頭執行階段
-  pairing-code [--permission full-control] [--compute-worker] [--ttl-ms N] [--json]
-                                        生成一次性配對碼及其連線串；--compute-worker 簽發工作節點配對碼
+  serve [--no-pairing] [--webhook-bind ADDR]
+                                        執行權威無頭執行階段（可選啟用獨立 Forge 入站 Webhook 監聽）
+  pairing-code [--permission full-control] [--ttl-ms N] [--json]
+                                        生成一次性配對碼及其連線串
+  pairing-code --compute-worker [--ttl-ms N] [--json]
+                                        簽發僅供 Compute Worker 使用的配對碼
+  pairing-code --peer-instance [--permission full-control] [--ttl-ms N] [--json]
+                                        簽發供對等 Vibex 執行階段聯邦協作的配對碼
   status [--json]                       報告執行階段狀態與回環健康檢查
   stop                                  安全停止由本 home 啟動的執行階段
   home inspect [--json]                 檢視目前 VIBEX_HOME 的佔用方與閘道狀態
@@ -63,9 +68,15 @@ Usage: vibex-server [serve|status|stop|home|pairing-code|revoke|worker|im|operat
   revoke DEVICE_ID [--reason TEXT]      撤銷已配對裝置
   worker pair (--link LINK | --runtime URL --code CODE) [--name NAME] [--home DIR]
                                         將本機配對為遠端執行階段的 Compute Worker
-  worker run [--home DIR]               執行 Compute Worker 守護行程並執行遠端派發任務
+  worker run [--home DIR]               執行 Compute Worker 守護行程並執行遠端派發作業（Linux/macOS）
   worker status [--json]                檢視 Compute Worker 佇列與連線狀態
   worker runtimes [--home DIR] [--json] 列出已配對的目標執行階段
+  peer add <pairing-link> [--id ID] [--name NAME] [--trust same_owner|restricted_peer] [--json]
+                                        將遠端 Vibex 執行階段註冊為聯邦 PeerInstance
+  peer list [--json]                    列出已註冊的對等 Vibex 實例
+  peer remove <instance_id> [--json]    移除對等實例及其儲存憑據
+  peer pair [--permission full-control] [--ttl-ms N] [--json]
+                                        簽發對等實例配對碼與連結
   im list|pair|revoke|bindings|unbind|test|enable|disable
                                         管理 IM 頻道：列出、配對、撤銷身分、綁定、測試和啟停
   operator enable|disable|status|endpoint|token|policy|audit|call|mcp-stdio
@@ -141,7 +152,12 @@ vibex-server worker runtimes --json
 vibex-server worker status --json
 ```
 
-工作節點預設把自身身份與狀態存放在 `VIBEX_WORKER_HOME`（未設定時回退到 `<VIBEX_HOME>/compute-worker`，或透過 `--home DIR` 指定），與常規客戶端憑據隔離。
+工作節點預設把自身身份與狀態存放在 `VIBEX_WORKER_HOME`（未設定時回退到 `<VIBEX_HOME>/compute-worker`，或透過 `--home DIR` 指定），與常規客戶端憑據隔離。完整的作業工具、審批開關與抹除回執說明見 [運算節點與專案遷移](/zh-TW/compute-and-port)。
+
+## 對等實例聯邦（`peer`）與入站 Webhook
+
+- **跨實例 Bot 聯邦（`vibex-server peer`）**：使用 `vibex-server peer pair` 簽發對等實例配對連結，並於另一台主機執行 `vibex-server peer add <link> --trust same_owner` 註冊為 `PeerInstance`，供 [Vibex Bot](/zh-TW/vibex-bot#多-bot-群聊房間與跨實例聯邦協作) 進行跨機 Worker 編排與聯邦群聊協作。
+- **Forge 入站 Webhook 監聽器**：配合 [Repo Steward](/zh-TW/repo-hub#倉庫大管家repo-steward) 使用時，可透過 `vibex-server serve --webhook-bind 127.0.0.1:8788`（或設定 `VIBEX_WEBHOOK_BIND` 與對應 `VIBEX_GITHUB_WEBHOOK_SECRET` / `VIBEX_GITLAB_WEBHOOK_TOKEN` / `VIBEX_FORGEJO_WEBHOOK_SECRET`）啟動與裝置控制閘道完全隔離的入站 HTTP Webhook 監聽器（`POST /webhooks/github|gitlab|forgejo`、`GET /webhooks/health`，單請求體上限 2 MiB）。
 
 ## 部署形態
 ### 只監聽本機（預設）

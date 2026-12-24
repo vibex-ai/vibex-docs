@@ -14,7 +14,7 @@ It is also the highest-risk tool: the Agent acts on your real desktop and real a
 ## Enable computer use
 
 1. Open **Settings → Computer use**.
-2. Click **Install** to install the desktop driver. The driver runs in its own helper process and owns the operating-system grants.
+2. Click **Install** to install the desktop driver (`cua-driver`, using persistent MCP transport). The driver runs in its own helper process and owns the operating-system grants. When a newer driver version is available, click **Update driver** in-app, **Pin driver version**, or **Rollback** right from this page.
 3. Grant the required permissions in the OS. macOS usually needs **Accessibility** and **Screen Recording**; some systems require a restart.
 4. Turn on the **Computer use** master switch.
 
@@ -49,16 +49,17 @@ The approval card names the target application, action class, and reason; destru
 
 Under **Settings → Computer use**, enable **Isolated virtual desktop** to launch and drive Agent apps on a dedicated virtual desktop without stealing focus or disrupting your main desktop:
 
-- **Linux**: automatically starts an isolated headless `Xvfb` display (default `1280×800×24`) with a private `cua-driver` socket.
+- **Linux**: automatically starts an isolated headless `Xvfb` display (default `1280×800×24`) with a private `cua-driver` socket, isolating virtual-desktop apps and browser profiles from host Wayland.
 - **Windows**: creates a dedicated Win32 desktop (`WinSta0\VibexAgentDesktop`) via `CreateDesktopW`, compositing frames and delivering input on the inactive desktop.
 - **macOS**: currently falls back automatically to the non-focus-stealing background input path on the host desktop.
 
-Open the panel from **Settings → Computer use → Panel** and switch freely between two window modes:
+Open the preview from **Settings → Computer use → Panel** or the session right-rail entry and switch freely among three modes:
 
+- **Right-rail docked preview**: docks per session inside the workbench right rail alongside code and terminals (hosted inside **Bot Live Stage** in Bot sessions).
 - **Floating (minimalist PiP)**: frameless rounded picture-in-picture window filled edge-to-edge by the live frame; drag anywhere to move, double-click to expand to the full window, and hover the top-right corner for quick controls.
 - **Window (interactive full window)**: single compact top toolbar with **direct mouse click, right-click, scroll wheel, and keyboard input forwarding** straight into the Agent's virtual (or host) desktop; the action log drawer starts collapsed so the screen fills the viewport.
 
-The panel opens by itself when an Agent starts using computer use (**Settings → Computer use → Open automatically**, on by default). It floats as a PiP window without taking the keyboard, so you can keep typing. It is a switch of its own rather than a side effect of the master switch: turn it off when you want the capability without a window appearing. Closing the panel keeps it closed until the next Agent starts, and a refused call never pops one open.
+The panel opens by itself when an Agent starts using computer use (**Settings → Computer use → Open automatically**, on by default). When using [Vibex Bot SayGo](/en/vibex-bot#vibex-bot-saygo-voice-desktop-co-pilot) on a real display, you can also turn off **Auto-open during Bot SayGo** so an extra computer panel does not pop open on top. It floats as a PiP window without taking the keyboard, so you can keep typing. It is a switch of its own rather than a side effect of the master switch: turn it off when you want the capability without a window appearing. Closing the panel keeps it closed until the next Agent starts, and a refused call never pops one open.
 
 The panel shows what the Agent sees, the current action, and the redacted ledger. Its **emergency stop**:
 

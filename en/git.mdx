@@ -5,30 +5,38 @@ description: "Inspect, isolate, commit, and deliver code changes in Vibex."
 
 Vibex offers a Git-native review interface. It does not decide when you should commit, and it does not roll the workspace back when you stop an Agent.
 
-Open the Git panel from the **Git** icon in the right sidebar. At the top of the panel are two sub-tabs, **Changes** and **Commits**.
+Open the Git panel from the **Git** icon in the right sidebar. At the top of the panel are three sub-tabs: **Changes**, **Commits**, and **Stashes**.
 
-## Review changes
+## Review changes and inline review annotations
 
-The **Changes** tab shows workspace status and diffs:
+The **Changes** tab shows workspace status and the upgraded `gpui-component` Diff view:
 
 - Files are grouped by status and marked with a single-letter code: `M` modified, `A` added, `D` deleted, `R` renamed, `C` copied, `U` untracked, `!` conflicted.
-- Selecting a file shows a **unified diff** on the right and states whether it is `staged` or `unstaged`.
-- An empty state shows **No Git status**, and no differences shows **No diff**.
+- Selecting a file opens its diff on the right (`staged` or `unstaged`) with **in-diff find**, **hunk jump**, **hunk-level apply**, and **inline conflict resolution**. Clicking anywhere in a multi-file diff header row toggles collapse.
+- **Inline diff review annotations**: Attach review comments directly to diff lines and dispatch them straight to the active Agent session for follow-up fixes.
+- An empty state shows **No Git status**, and no differences shows **No diff**; when the tree is clean but stashes exist, a quick action opens your stashes.
 
 The **Commits** tab shows commit history and supports:
 
 - **Search commits** to search by commit message.
 - **Branch** and author filters (the author picker defaults to **All Users**).
 - Filtering by author date range.
-- Clicking a commit to open the **Commit detail** drawer with the full diff. The drawer truncates its label to 48 characters with the whole subject in a tooltip, clamps the commit body to three lines with a click and keyboard expand toggle, and replaces the header badge with a summary row (changed-file count, total additions and deletions, plus **Side-by-side diff**, **Wrap long lines**, and **Collapse all files** toggles). File rows stand at 36px and every diff row starts with a colour rail.
+- Clicking a commit to open the **Commit detail** drawer with the full diff, including **Side-by-side diff**, **Wrap long lines**, and **Collapse all files** toggles.
 
-<Note>
-  Only the **Commit detail** drawer offers a side-by-side view; the working-tree diff view is still unified only. There is also **no hunk-level staging** — staging works on whole files. There is no stash or tag interface; use the terminal when you need those.
-</Note>
+In addition, the integrated editor supports **Git Blame**, and [Repo Hub → Branches](/en/repo-hub) provides a local-ready wide-canvas **branch commit topology graph** with branch create, rename, and delete actions.
+
+## Stashes
+
+The **Stashes** tab provides a complete native Git Stash workflow:
+
+- **Create a stash**: Push from **Changes** or the **Stashes** toolbar. When a subset of files is checked, scope defaults to **Selected changes (N files)** (`git stash push -- <paths>`); otherwise it defaults to **All changes**, pre-checking **Include untracked (`-u`)** whenever untracked files are targeted.
+- **Search and inspect**: Search stash entries, browse changed files in the bottom drawer, and inspect read-only patch previews on the right.
+- **Restore or branch**: Run **Pop**, **Apply**, or **Branch** (create a branch from a stash). If **Pop** or **Apply** hits conflicts, the stash entry stays intact (matching Git) and **Changes** refreshes with conflict guidance.
+- **Safety guards and cleanup**: **Drop** and **Clear all stashes** require explicit confirmation dialogs. Mutating actions pass `expected_oid` and fail cleanly with `git_stash_oid_mismatch` (refreshing the list) if an external command shifted the stash stack. Stash writes are fenced off during active merges, rebases, or conflict resolution while read-only browsing stays available.
 
 ## Branches, commits, and conflict controls
 
-The Git panel toolbar offers **Fetch**, **Pull**, **Push**, **Refresh Git**, branch creation and switching, and a menu of further actions. **Fetch** only updates remote references; **Pull** brings fetched commits into the current checkout. When [Repo Hub (beta)](/en/repo-hub) is enabled, the top of the panel also offers a compact dismissible **Repo Hub card** to jump between local diffs and remote PRs or Issues.
+The Git panel toolbar offers **Fetch**, **Pull**, **Push**, **Refresh Git**, branch creation and switching, and a menu of further actions. **Fetch** only updates remote references; **Pull** brings fetched commits into the current checkout (non-fast-forward push rejections and upstream mismatches surface detailed stderr). The top of the panel also offers a compact dismissible **Repo Hub card** to jump between local diffs and remote PRs or Issues in [Repo Hub](/en/repo-hub).
 
 A typical flow:
 

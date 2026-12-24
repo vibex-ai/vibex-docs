@@ -1,68 +1,75 @@
 ---
-title: "Repo Hub (beta)"
-description: "Manage GitHub, GitLab, Forgejo, and Gitea Pull Requests, Issues, CI Runs, Releases, and GitHub Projects V2 across desktop, mobile, Bot, IM channels, and External Control."
+title: "Repo Hub"
+description: "Manage GitHub, GitLab, Forgejo, and Gitea pull requests, issues, CI runs, releases, local branch graphs, Projects V2 boards, and autonomous Repo Steward across desktop, mobile, Bot, IM, and External Control."
 ---
 
-**Repo Hub** brings remote forge collaboration directly inside Vibex. Built on Native Shell (`nsh`), it puts Pull Requests / Merge Requests, Issues, CI Runs, Releases, and GitHub Projects V2 boards into one workbench connected to your Agent sessions, Git panel, Bots, IM channels, and External Control (Operator MCP).
-
-<Warning>
-  Repo Hub is currently an **experimental beta** feature and hidden by default. Enable **Settings → Developer → Experimental features → Repo Hub (Beta)** on desktop to show Repo Hub on desktop and mobile.
-</Warning>
+**Repo Hub** brings remote Git hosting workflows and local branch topology directly into Vibex. In one unified Native Shell (`nsh`) workbench, you can review Pull Requests / Merge Requests, track issues, inspect CI runs, draft releases, operate GitHub Projects V2 boards, explore local commit graphs, and team up with a [Vibex Bot](/en/vibex-bot) through **Repo Steward** for autonomous repository workflows.
 
 ## Prerequisites
 
-Repo Hub reuses the forge CLI already authenticated on the machine running your authoritative runtime — no extra forge tokens are stored by Vibex:
+Repo Hub reuses the authenticated forge CLI already installed on the authoritative runtime host and **never persists raw platform tokens** inside Vibex:
 
-| Forge | CLI required | Sign in |
+| Platform | Required CLI | Sign in |
 | --- | --- | --- |
 | **GitHub** | `gh` | `gh auth login` |
 | **GitLab** | `glab` | `glab auth login` |
 | **Forgejo / Gitea** | `tea` | `tea login add` |
 
 <Note>
-  To view or update **GitHub Projects V2** boards, ensure your `gh` token includes the `project` scope (run `gh auth refresh -s project` once; if missing, Repo Hub shows a setup card with the command directly on the board tab).
+  - The **Branches** tab works purely on local Git repositories — no remote forge CLI login is required.
+  - To view or mutate **GitHub Projects V2** boards, ensure your `gh` token includes the `project` scope (`gh auth refresh -s project`; Repo Hub shows an inline setup card whenever the scope is missing).
 </Note>
 
 ## Enable and open
 
-1. On desktop, open **Settings → Developer → Experimental features** and enable **Repo Hub (Beta)**.
-2. Click **Repo Hub** in the sidebar, or jump in from the compact dismissible **Repo Hub card** at the top of the Git panel; switch between the active project and **All Projects**.
-3. On mobile connected to the same runtime, Repo Hub provides full search, workspace switching, review threads, and detail actions.
+Repo Hub has graduated from Developer beta and is available by default under **Settings → Workspace → Repo Hub** (configure visibility and your default tab there):
 
-## Five core tabs
+- **Desktop**: Click **Repo Hub** in the sidebar or jump from the collapsible **Repo Hub card** at the top of the Git panel. A responsive header provides a decoupled, searchable multi-workspace repository switcher plus a **Current project / All projects** scope toggle.
+- **Mobile**: Connected mobile clients expose a streamlined 4-tab native **Repo Hub** (**PR**, **Issues**, **Actions**, **Automation**) with read-only detail views, native Markdown, and closable sheets.
 
-| Tab | What you can do |
+## Seven core tabs (desktop)
+
+| Tab | Capabilities |
 | --- | --- |
-| **Pull Requests** | Search and quick filters, create and edit PRs/MRs, manage labels and assignees, inspect review timelines and the right inspector, reply to and resolve review threads, browse syntax-highlighted PR diff file trees, and navigate **stacked PRs**. |
-| **Issues** | Filter by state, label, or assignee, create and edit issues, manage labels and assignees, and view linked pull requests. |
-| **CI Runs** | Filter workflow runs, inspect job and step breakdowns, fetch failed logs, and re-run CI. |
-| **Releases** | Inspect release metadata, rendered Markdown release notes, and downloadable assets. |
-| **Projects** | View and act on **GitHub Projects V2** boards linked to the repository. |
+| **Pull Requests** | Search and quick filters, create/edit PRs/MRs, labels and assignees, review timeline, inspector, thread replies and resolution, syntax-highlighted PR diff file tree, and **Stacked PRs** view. |
+| **Issues** | Filter by state, label, and assignee; create and edit issues; manage labels and assignees; inspect linked PRs. |
+| **CI Runs** | Filter workflow runs by status, expand jobs and steps, tail failed logs, spot stuck CI indicators, trigger **Workflow Dispatch** with parameter inputs, and rerun CI. |
+| **Releases** | Inspect release metadata, rendered Markdown notes, and assets, plus create drafts via the **Release draft modal**. |
+| **Projects** | View and update linked **GitHub Projects V2** Kanban boards and quick actions. |
+| **Branches** | Local-ready wide-canvas Git workspace showing **Branches** and **All Branches** commit topology, ref badges, and branch create/rename/delete actions. |
+| **Automation** | Live **Repo Steward** console: bind a Bot to the repository, tune watch scope and policy, inspect active workflows, pending outbound approvals, and budget/worker health. |
 
-Repo Hub uses SWR caching, parallel loading, and progressive skeletons to keep workspace and item switches responsive.
+Repo Hub uses SWR caching, parallel fetching, and progressive skeletons to keep switching responsive.
 
-## Triage, IM approvals, and cross-surface workflow
+## Repo Steward
 
-- **Scheduled pre-review triage**: run background pre-review triage on a schedule so incoming PR changes and risks are summarized ahead of review.
-- **IM outbound approval cards**: when paired with [IM channels](/en/im-channels), gated forge write actions can send interactive approval cards to your paired chat.
-- **Git panel integration**: the Git panel header displays a compact dismissible Repo Hub card so you can jump straight between local diffs and remote PRs.
-- **Mobile parity**: browse Repo Hub, switch workspaces, filter lists, reply to review threads, and run detail actions directly on iOS and Android.
+Under **Repo Hub → Automation**, bind a [Vibex Bot](/en/vibex-bot) to put routine repository maintenance on controlled AI autopilot:
+
+### Capabilities
+
+- **Watch scope**: Watch the whole repository or select **Contributor** (`AuthoredByMe`) scope to follow only PRs and issues you authored — ideal for open-source or large team repos.
+- **AI deep & multi-model expert PR review**: Bots inspect diffs with dedicated Forge tools (`vibex_forge_get_pr_diff`, `vibex_forge_stage_review_draft`, and more) for deep reviews, and can invoke multiple models in parallel for synthesized multi-model expert reviews.
+- **GitHub Actions CI flake triage & stuck-run patrol**: Distinguishes flaky runs from regressions, reruns or escalates per policy, and patrols default-branch and stuck CI runs.
+- **Real-time inbound webhooks**: Run `vibex-server serve --webhook-bind 127.0.0.1:8788` (or set `VIBEX_WEBHOOK_BIND`) to expose a dedicated webhook listener isolated from the Remote v2 device gateway (`POST /webhooks/github`, `POST /webhooks/gitlab`, `POST /webhooks/forgejo`, `GET /webhooks/health`), signed with `VIBEX_GITHUB_WEBHOOK_SECRET`, `VIBEX_GITLAB_WEBHOOK_TOKEN`, or `VIBEX_FORGEJO_WEBHOOK_SECRET`.
+- **Declarative `.vibex/steward.yml` policies**: Commit `.vibex/steward.yml` (or `.vibex/steward.yaml`) at the repository root to layer team rules (such as tightening CI auto-reruns to `draft_or_ask`). Hard runtime guardrails always hold, and user-owned `watch_scope` is never overridden by repo files.
+- **Cross-surface approvals**: Outbound write proposals route to desktop, mobile, [IM channels](/en/im-channels), and the TUI Bot Needs-You overlay for one-click approval or rejection.
 
 ## External Control (Operator MCP) and safety invariants
 
-External Control (Operator Access) exposes **17 `vibex_forge_*` tools** (see [External Control](/en/external-control#unified-tool-surface-168-tools)) organized into read-first, write-gated, and high-impact tiers:
+External Control exposes **17 `vibex_forge_*` tools** (see [External Control](/en/external-control#unified-tool-surface-168-tools)), and Bots use matching Forge tools on authorized repositories under hard safety invariants:
 
-- **Read**: `vibex_forge_get_status`, `vibex_forge_list_prs`, `vibex_forge_get_pr`, `vibex_forge_get_pr_diff`, `vibex_forge_list_issues`, `vibex_forge_get_issue`, `vibex_forge_list_ci_runs`, `vibex_forge_get_failed_log`.
-- **Draft and write-gated**: `vibex_forge_stage_review_draft`, `vibex_forge_link_session`, `vibex_forge_post_comment`, `vibex_forge_create_pr`, `vibex_forge_submit_review`, `vibex_forge_create_issue`, `vibex_forge_rerun_ci`.
-- **High-impact**: `vibex_forge_merge_pr`, `vibex_forge_close_pr`.
+- **Read-only**: `vibex_forge_get_status`, `vibex_forge_list_prs`, `vibex_forge_get_pr`, `vibex_forge_get_pr_diff`, `vibex_forge_list_issues`, `vibex_forge_get_issue`, `vibex_forge_list_ci_runs`, `vibex_forge_get_failed_log` (plus label queries for Bots).
+- **Drafts and controlled writes**: `vibex_forge_stage_review_draft`, `vibex_forge_link_session`, `vibex_forge_post_comment`, `vibex_forge_create_pr`, `vibex_forge_submit_review`, `vibex_forge_create_issue`, `vibex_forge_rerun_ci`.
+- **High-risk actions**: `vibex_forge_merge_pr`, `vibex_forge_close_pr`.
 
-Built-in safety invariants:
+Hard safety invariants (enforced across Operator, Bot, and `.vibex/steward.yml`):
 
-- **No automated PR approval**: `vibex_forge_submit_review` forbids automated approvals (`operator_forge_auto_approve_forbidden`); external callers can only submit comment reviews or request human approval.
-- **Human-approved pinned merge and close**: `vibex_forge_merge_pr` and `vibex_forge_close_pr` require explicit `humanApproved: true` and an `idempotencyKey`, and merge also checks `expectedHeadSha` so new commits pushed after review are never merged unexpectedly.
+- **No auto-approving PRs**: `vibex_forge_submit_review` rejects automated `APPROVE` conclusions (`operator_forge_auto_approve_forbidden`), permitting only comment reviews or human handoff.
+- **Human confirmation and SHA pinning for merge/close**: `vibex_forge_merge_pr` and `vibex_forge_close_pr` require explicit `humanApproved: true` and an `idempotencyKey`, and merges must verify `expectedHeadSha` to prevent merging new unreviewed commits.
 
 ## Related pages
 
-- [Git workflow](/en/git) — Local diff review, commit message generation, conflict controls, and worktrees.
-- [External Control](/en/external-control) — Operator Access tokens, policies, and all 168 unified tools.
-- [IM channels](/en/im-channels) — Receive outbound approval cards and control runs from chat.
+- [Vibex Bot](/en/vibex-bot) — Autonomous assistant driving Repo Steward workflows.
+- [Git workflow](/en/git) — Local diff review, inline diff review annotations, stashes, and worktrees.
+- [External Control](/en/external-control) — Operator Access tokens, policies, and 168 unified tools.
+- [Environment variables](/en/reference/environment-variables#headless-runtime-vibex-server) — Inbound webhook listener and secret variables.

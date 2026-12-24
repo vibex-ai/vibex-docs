@@ -1,11 +1,11 @@
 ---
 title: "Settings"
-description: "Adjust Vibex's interface, workbench, sessions, Helper AI, remote instances, external control, IM channels, terminal, browser, computer use, phone control, and diagnostics."
+description: "Adjust Vibex's interface, workbench, sessions, Bot, Helper AI, Repo Hub, speech input, compute workers, remote instances, external control, IM channels, terminal, browser, computer use, phone control, and diagnostics."
 ---
 
 Open **Settings** (`cmd-,`) to change the desktop's local preferences and active instance options. Settings do not replace the Agent, Provider, MCP, or Skill configuration in the Config Center.
 
-Rebuilt on Native Shell (NSH) across **5 groups and 17 sections**, the settings modal uses a borderless tonal sidebar with a **Search settings** field at the top (press `/` or `Cmd/Ctrl+F` inside the modal to focus search) that jumps straight to a matching option and highlights its row. While there are unsaved changes, **Undo changes** sits beside the close button in the dialog's top-right corner, so it stays reachable while a long page scrolls.
+Rebuilt on Native Shell (NSH) across **5 groups and 21 sections**, the settings modal uses a borderless tonal sidebar with a **Search settings** field at the top (press `/` or `Cmd/Ctrl+F` inside the modal to focus search) that jumps straight to a matching option and highlights its row. While there are unsaved changes, **Undo changes** sits beside the close button in the dialog's top-right corner, so it stays reachable while a long page scrolls.
 
 In multi-instance mode, settings follow a three-tier config scope: **Client-local** (appearance, shortcuts, and workbench layout apply to this desktop only), **Instance-scoped** (session extensions, Helper AI, External control, IM channels, and terminal belong to the active focal instance), and **Cross-instance** (Usage statistics and Global search aggregate all online instances automatically).
 
@@ -15,21 +15,25 @@ In multi-instance mode, settings follow a three-tier config scope: **Client-loca
 | --- | --- | --- |
 | Basics | **General** | Language, what closing Vibex does, startup, launch at login, **Setup guide**, network proxy, system notifications, Vibex TUI. |
 | Basics | **Appearance** | 36 paired light/dark themes (18 color families), workbench background, window scale, interface and code fonts, motion, contrast. |
-| Basics | **Shortcuts** | View, change, and reset 31 keyboard shortcuts. |
-| Workspace | **Workbench** | Sidebar view, default new-session location, preview window host, layout memory, Git change count, editor autosave. |
+| Basics | **Shortcuts** | View, change, and reset 33 keyboard shortcuts. |
+| Workspace | **Workbench** | Sidebar view, top navigation order, Projects & Bots tab order, default new-session location, preview window host, layout memory, Git change count, editor autosave. |
 | Workspace | **Session** | Conversation content width, timeline display, session extensions (message reactions, auto-update session title, predict next input, Intelligent UI), message queue, auto-continue, Agent notifications. |
 | Workspace | **Archived sessions** | Archive Center: search, filters, sorting, session preview, batch restore or delete, and automatic archiving window. |
-| Workspace | **Helper AI** | Lightweight model configuration powering Git AI commit message generation and composer draft rephrasing. |
+| Workspace | **Bot** | Enable or disable the Vibex Bot workspace, Bot-created worktree visibility, unread badge, inspector width, and sidebar layout reset. |
+| Workspace | **Helper AI** | Lightweight model configuration powering Git commit messages, composer draft rephrasing, and selection translation (including local Agent CLI accounts). |
+| Workspace | **Repo Hub** | Toggle Repo Hub workspace entry visibility and choose its default tab. |
 | Tools & Control | **Terminal** | Default shell, the starting directory for new terminals, and where a terminal opens. |
 | Tools & Control | **Browser** | Start page, search engine, frame quality, downloads, and login state. |
-| Tools & Control | **Computer use** | Driver installation, system permissions, **isolated virtual desktop**, approval policy, panel, and timeout. |
-| Tools & Control | **Phone control** | **Live preview**, **Relay live preview** policy, and **Preview size** for Android virtual screens. |
+| Tools & Control | **Computer use** | Driver install/upgrade/version pinning/rollback, system permissions, **isolated virtual desktop**, approval policy, SayGo panel behavior, and timeout. |
+| Tools & Control | **Phone control** | **Live preview**, **Relay live preview** policy, **Preview size**, and **Paired phones** list with per-device toggles. |
+| Tools & Control | **Speech** | Enable voice input, pick a recognition engine (Built-in offline / Local Whisper / Provider STT / Off), and manage offline speech models. |
+| Tools & Control | **Compute workers** | Manage paired Compute Workers, toggle per-worker **Allow agents to run jobs**, mint worker pairing codes, and monitor jobs and wipe receipts. |
 | Connections | **Remote instances** | SSH / WSL remote runtimes, desktop-to-desktop pairing links, paired devices, compatibility, cooperative handover, and uninstall. |
 | Connections | **External control** | Rebuilt around quick connect: toggle the authenticated Operator Access surface for scripts, CLIs, and external MCP clients; manage tokens, policy presets, client snippets, and the audit log. |
 | Connections | **IM channels** (beta) | Appears after the switch under **Developer → Experimental features**: Telegram bots, pairing, session bindings, and reply language. |
 | System | **Data & Diagnostics** | Local storage usage and cleanup, diagnostics and recovery entry points. |
-| System | **Developer** | FPS monitor and experimental-feature switches (IM channels, Vibex Bot, Repo Hub). |
-| System | **About** | Brand summary, version, channel, **Update channel** (Stable / Nightly), **Software update**, release notes, **Contact & feedback**, and license. |
+| System | **Developer** | FPS monitor and experimental-feature switch (IM channels). |
+| System | **About** | Brand summary, version, channel, **Update channel** (Stable / Nightly), **Software update**, **Managed Agent updates**, release notes, **Contact & feedback**, and license. |
 
 ## General
 
@@ -63,6 +67,8 @@ Fonts are listed from those installed on the system, with a fallback when one is
 | Option | Description |
 | --- | --- |
 | **Sidebar hierarchy** | **Session view** (group by session) or **Workspace view** (group by workspace). |
+| **Top navigation order** | Reorder the sidebar's top utility entries, with a one-click reset. |
+| **Projects & Bots tab order** | When Bot is enabled, choose **Projects / Bots** or **Bots / Projects**; the first tab is shown by default. |
 | **Default new-session location** | **Current checkout** or **New Worktree**. |
 | **Editor window** | **Embedded** (default) or **separate window**. The preview panel's pop-out and dock buttons write the same setting. |
 | **Remember layout** | Remember the sidebar, preview, right rail, and split layout. |
@@ -80,7 +86,7 @@ Controls conversation content width (narrow / standard / full), timeline display
 - **Session extensions**:
   - **Message reactions** (on by default): let an Agent call `vibex_react` to add emoji reactions to your messages; turning it off stops new reactions while keeping existing ones visible.
   - **Auto-update session title**: let an Agent call `vibex_set_session_title` at the start of each turn to align the session title with your latest message; manually renamed titles are never overwritten.
-  - **Predict next input**: let an Agent call `vibex_predict_input` before finishing a turn to suggest a concrete follow-up; press `Tab` to accept or `Backspace` to dismiss.
+  - **Predict next input**: let an Agent call `vibex_predict_input` before finishing a turn to suggest a concrete follow-up; press `Tab` to accept or `Esc` to dismiss.
   - **Intelligent UI**: choose between **Off**, **Native only** (KPIs, tables, charts, forms, and structured cards), and **Full** (also enables sandboxed HTML canvases).
 - **Queue sending**: automatic or manual.
 - **Message send key**: Enter or Cmd/Ctrl+Enter.
@@ -100,20 +106,33 @@ The Archive Center stores archived sessions, folders, and session groups with th
 
 Archiving is reversible; deleting is not. Undo a mistaken archive here.
 
+## Bot
+
+Controls [Vibex Bot](/en/vibex-bot) workspace availability and sidebar layout:
+
+- **Enable Bot**: Turn the Bot workspace entry on or off at any time.
+- **Show Bot-created worktrees**: Toggle whether worktrees created by Bot-managed sessions appear in the regular sidebar.
+- **Show Bot unread badge**: Toggle the unread count badge on the Bots tab.
+- **Bot inspector width** and **Reset Bot sidebar organization**: Adjust the right-hand inspector width or reset custom sidebar groups and pins.
+
 ## Helper AI
 
-**Helper AI** configures a lightweight model shared by workbench drafting helpers—currently [Git AI commit message generation](/en/git) and the [composer prompt rephraser](/en/sessions#the-composer) (`cmd-shift-i`):
+**Helper AI** configures a lightweight model shared by workbench drafting helpers — [Git AI commit message generation](/en/git), [composer prompt rephrasing](/en/sessions#the-composer) (`cmd-shift-i`), and selection floating-toolbar **AI translation**:
 
 | Option | Description |
 | --- | --- |
-| **Model source** | **Off** (default), **Model Gateway** (route through Model Gateway), or **Provider** (pick any configured provider profile and model). |
-| **Temperature** | Controls randomness of generated commit messages and rephrased drafts. |
+| **Model source** | **Off** (default), **Model Gateway** (route through Model Gateway), **Provider** (pick any configured provider profile and model), or **Agent CLI** (reuse an authenticated local Agent account without configuring a separate API key). |
+| **Temperature** | Controls randomness of generated commit messages, translations, and rephrased drafts. |
 | **Max output tokens** | Choose `256`, `512`, `1024`, `2048`, or `4096`. |
 | **Timeout** | Per-request timeout between `5` and `120` seconds. |
 | **Include project context** | Optionally attach `CLAUDE.md` or `AGENTS.md` from the workspace root so generated text matches project conventions. |
 | **Test connection** | Verify that the chosen model and credentials respond cleanly. |
 
-A privacy notice at the top explains that only the current diff or draft (plus optional project conventions) is sent, never the entire repository.
+A privacy notice at the top explains that only the current diff, draft, or selected text (plus optional project conventions) is sent, never the entire repository.
+
+## Repo Hub
+
+Controls workspace entry visibility and the default tab (**Pull Requests** / **Issues** / **CI Runs** / **Releases** / **Projects** / **Automation**) for [Repo Hub](/en/repo-hub).
 
 ## Terminal
 
@@ -142,11 +161,11 @@ See [Embedded browser](/en/browser).
 
 Computer use is off by default. This page lets you:
 
-- Install and detect the desktop driver.
+- Install, detect, upgrade in-app, **pin driver version**, and **roll back** the desktop driver (`cua-driver`).
 - Review operating-system permissions (Accessibility, Screen Recording).
 - Toggle **Isolated virtual desktop** (runs Agent apps inside Linux `Xvfb` or a dedicated Windows Win32 desktop without disrupting your main desktop).
 - Set the approval policy (**Allow** / **Ask** / **Deny**) and whether the Agent may operate Vibex's own windows.
-- Open the computer-use panel in **Window** (interactive full window) or **Floating** (minimalist PiP) mode, and toggle **Open automatically**.
+- Open the computer-use panel in **Window** (interactive full window) or **Floating** (minimalist PiP) mode, and toggle **Open automatically** and **Auto-open during Bot SayGo** (optionally suppress auto-opened panels during real-screen SayGo).
 - Set the timeout for one desktop call.
 - See the platform's capabilities and the experimental Wayland path.
 
@@ -159,8 +178,27 @@ Controls live-preview streaming and bandwidth policy when viewing a paired Andro
 - **Live preview**: stream real-time frames while the preview window is open (static frames are automatically skipped); when off, view single-step snapshots in the timeline only.
 - **Relay live preview**: choose **Any route** (default, allows live streaming over Relay) or **Direct only** (streams only over LAN / Tailscale direct routes). If the connected Relay disables phone live preview (`VIBEX_RELAY_ALLOW_PHONE_LIVE_PREVIEW=false`), the page notes it and automatically restricts live preview to direct routes.
 - **Preview size**: set the longest-edge pixel budget to balance clarity and bandwidth.
+- **Paired phones**: lists paired Android phones directly at the bottom of the page with online/revoked status, per-device **Phone control** switches, rename, delete record, and restore actions.
 
-Enabling Phone control requires authorization on both Android (**Settings → Phone control**) and desktop (**Pair mobile → Paired devices**). See [Phone control (Android virtual screen)](/en/phone-control) for the complete walkthrough.
+Enabling Phone control requires authorization on both Android (**Settings → Phone control**) and desktop (via **Paired phones** here or **Pair mobile → Paired devices**). See [Phone control (Android virtual screen)](/en/phone-control) for the complete walkthrough.
+
+## Speech
+
+Configures speech-to-text (STT) used by desktop composer dictation and [Vibex Bot SayGo](/en/vibex-bot#vibex-bot-saygo-voice-desktop-co-pilot):
+
+- **Voice input**: Master toggle for speech dictation.
+- **Recognition engine**: Choose **Built-in offline** (default, local `cpal` + `transcribe.cpp` + Silero VAD), **Local Whisper** (custom local Whisper URL), **Provider STT**, or **Off**.
+- **Offline model manager**: Download, monitor progress, or cancel bundled GGUF models — **SenseVoice Small** (recommended, ~253 MB), **Qwen3-ASR 0.6B**, **Parakeet Unified English 0.6B**, and **Whisper Small** (honors `HF_ENDPOINT` mirrors). First launch of SayGo or composer dictation auto-downloads the recommended model before recording starts.
+
+## Compute workers
+
+Manages remote Linux/macOS **Compute Workers** paired to your authoritative runtime:
+
+- Mint one-time worker pairing codes and inspect each worker's platform, version, readiness badge, and running/queued job counts.
+- Toggle **Allow agents to run jobs** per worker (off by default on newly paired workers).
+- Monitor active and settled jobs (packing, approval, uploading, running, wiping, duration, exit code, output size, and verified `receipts.jsonl` wipe receipts) with a **Cancel** button while running.
+
+See [Compute workers and project port](/en/compute-and-port) for pairing and security guidelines.
 
 ## Remote instances
 
@@ -199,7 +237,7 @@ The channel list is on the left and the selected channel's settings on the right
 
 ## Shortcuts
 
-All 31 rebindable shortcuts, their defaults, and their groups are listed in the [shortcut reference](/en/reference/shortcuts). Change one here, or **Reset** one / **Reset all**. A conflicting chord is refused with **Shortcut is invalid or already in use**.
+All 33 rebindable shortcuts, their defaults, and their groups are listed in the [shortcut reference](/en/reference/shortcuts). Change one here, or **Reset** one / **Reset all**. A conflicting chord is refused with **Shortcut is invalid or already in use**.
 
 ## Data & Diagnostics
 
@@ -222,10 +260,12 @@ Shows local storage usage (database, sessions, terminals, attachments, diagnosti
 ## Developer
 
 - **FPS monitor**: show frame rate and repaint information for diagnosing performance. While it is on, one sample a second is recorded to the diagnostics folder.
-- **Experimental features**: manages three beta feature switches:
+- **Experimental features**: manages preview switches still in active beta:
   - **IM channels (beta)**: reveals the **IM channels** section in Settings (see [IM channels](/en/im-channels)).
-  - **Vibex Bot (beta)**: enables persistent Bot entities, the sidebar Bot strip, and `@bot` delegation routing (see [Vibex Bot](/en/vibex-bot)).
-  - **Repo Hub (beta)**: enables the title-bar and mobile GitHub PR / Issue / CI control plane (see [Repo Hub](/en/repo-hub)).
+
+<Note>
+  **Vibex Bot** and **Repo Hub** have graduated from beta and now live under **Settings → Workspace → Bot** and **Settings → Workspace → Repo Hub**.
+</Note>
 
 ## About
 
@@ -235,6 +275,11 @@ Presents a frameless brand summary with the current **version**, **channel** (Pr
   - **Update channel** (shown on Stable builds): switch between **Stable** and **Nightly**. Choosing **Nightly** tracks daily builds from `vibex-ai/vibex-nightly` and automatically creates a pre-nightly SQLite backup under `<home>/backups/pre-nightly-*` before switching.
   - **Automatic updates** (on by default): automatically downloads signed releases so you can install in-app or on quit. On Apple Silicon under Rosetta 2 it detects the host and fetches native `arm64` packages; on Linux installs managed by AUR (`pacman`), Nix, or Flatpak, upgrades are delegated to the package manager.
   - **Update prompts**: controls the title-bar update button and panel while background security checks remain active.
+- **Managed Agent updates**: controls background update checks for local Vibex-managed Agents (never mutates user-managed CLIs):
+  - **Automatic update checks** and **Check frequency** (Every 6 hours / Every 12 hours / Daily / Weekly);
+  - **Update prompts** and **System notifications** (off by default, aggregated per check cycle);
+  - **Agent automatic updates** mode: **Notify only**, **Verified** (auto-updates only to Vibex-verified pins), or **Latest**; per-Agent overrides and version pinning live under **Config Center → Agents**;
+  - Click **Check now** to run an immediate check.
 - **Release notes**: browse published Markdown release notes directly inside the app.
 - **Contact & feedback**: direct links for **Issues & feedback** (GitHub Issues) and **Contact us**, plus a copyable non-sensitive **Environment summary** and **Source code** link.
 

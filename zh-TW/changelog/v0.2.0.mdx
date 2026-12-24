@@ -1,0 +1,88 @@
+---
+title: "v0.2.0"
+description: "里程碑版本：Vibex Bot 與倉庫中心正式轉正，推出 Vibex Bot SayGo 與內建離線語音轉寫、59 款內建 ACP Agent 與零設定掃描、Repo Steward 自動化倉庫大管家、全新 NSH 設定中心與編輯器／Git 升級、Project Port 與 Compute Worker 遠端作業，以及 Remote v2 / Relay 與行動端全鏈路重構。"
+---
+
+## 亮點
+
+* **Vibex Bot 告別實驗態，推出 SayGo、即時舞台與離線語音** — **Vibex Bot** 從開發者實驗開關轉正並遷入 **設定 → 工作區 → Bot**（支援於工作台設定中自訂側欄 **專案 / Bots** 標籤順序）。新增 **Vibex Bot SayGo** 無邊框懸浮伴隨膠囊（與 Bot 語音對話直接操控電腦）、統一承載內嵌瀏覽器／電腦操作／手機虛擬副屏／互動式 **Agent Canvas** 的 **Bot Live Stage**、內建本機 **離線語音轉寫（STT）**（**設定 → 語音輸入**）、並行私聊話題（`/btw`、`/reset`）與跨實例 Bot 聯邦協作。詳見 [Vibex Bot](/zh-TW/vibex-bot)。
+* **內建 ACP Agent 擴至 59 款，落地零設定掃描與深度 Antigravity / Claude Code 整合** — 新增 43 款 ACP Agent（總計 **59 款**，其中 52 款支援原生終端機 CLI 模式、23 款支援離線歷史匯入、27 款支援原生帳號與訂閱額度遙測），首次啟動執行零阻塞 Tier-0 掃描並預設優先複用本機 CLI（支援託管自動回退），上線託管 Agent 自動更新與策略覆寫，升級至 **ACP v1.26** 與 **Antigravity 1.5.32** 統一 CLI，並交付深度 **Claude Code** 整合（#120–#126、#132）。詳見 [Agent 與供應商設定](/zh-TW/agents-and-providers)。
+* **倉庫中心正式轉正，推出自動化倉庫大管家（Repo Steward）** — **倉庫中心** 遷入 **設定 → 工作區 → 倉庫中心**，新增純本機 Git 可用的 **分支（Branches）** 拓撲圖、Release 草稿彈窗與 Workflow Dispatch 參數輸入；**Repo Steward** 支援 AI 深度與多模型專家 PR 評審、GitHub Actions CI 抖動分診與卡死巡檢、入站 Webhook、宣告式 `.vibex/steward.yml` 策略與 **貢獻者（`AuthoredByMe`）** 關注範圍。詳見 [倉庫中心](/zh-TW/repo-hub)。
+* **桌面工作台、編輯器／Git／Markdown 與跨 Worktree 分割全面升級** — 推出基於 NSH 重繪的統一全畫布 **設定中心** 與 **用量統計**；編輯器升級至 `gpui-component` **Git Diff**（行內衝突解決、尋找／跳轉／單塊套用、可直派 Agent 的 **行內 Diff 評審批註**）、**Git 儲藏（Stashes）**、**Blame**、診斷、35 種 `tree-sitter` 語法醒目提示與 **富 Markdown**（LaTeX、Mermaid、PlantUML、GitHub Alerts、Frontmatter、任務清單、HTML 圖片）；新增持久化 **跨 Worktree 臨時分割** 與 **儲存為分組**（#44 / #116），以及選區懸浮工具列（輔助 AI 翻譯與獨立 **側聊 Side Chat**）。
+* **Project Port 第二階段與 Compute Worker 遠端運算作業** — **Project Port**（`project_port.v1`，#46 / #80）支援跨配對裝置匯入完整專案（檔案、Git 分支／儲藏／Worktree 與自動路徑重寫的工作階段）並支援斷點續傳；**Compute Worker**（`compute_exec.jobs.v1`，#45 / #75）開放 `vibex_remote_exec` / `vibex_remote_job` / `vibex_remote_job_cancel`，提供依節點人工授權、審批卡片、單根目錄隔離、經驗證的抹除回執（`receipts.jsonl`）與 **設定 → 工具與控制 → 運算節點** 即時面板。詳見 [運算節點與專案遷移](/zh-TW/compute-and-port)。
+* **Remote v2 / Relay 傳輸重構、行動端全線擴充與 `vibex-ai.dev` 網域遷移** — 完成 Remote v2 與 Relay 傳輸效能重構（#61），引入游標重播、直連 deflate 壓縮、原生二進位中繼訊框、事件合批、回應分片與 5 級優先權流量視窗；行動端新增 **完整 Bot 模式**、多 Bot 群聊室、並行私聊話題、**設定中心**、**用量統計**、四分頁 **倉庫中心** 與本機磁碟快取冷啟動；官網、文件與預設官方 Relay 遷移至 `vibex-ai.dev` / `relay.vibex-ai.dev` 並自動原地遷移舊配對。
+
+## 新功能
+
+**Vibex Bot SayGo、即時舞台與離線語音**
+
+* **Vibex Bot SayGo** — 啟動 SayGo 後將 Bot 化身為無邊框懸浮伴隨膠囊，支援拖曳與左／右／頂貼邊摺疊、膠囊下方動畫懸浮字幕、即時語音波紋、起飛／歸位飛行動畫、`Guide` / `CoOp` / `Demonstrate` 模式、實體輸入自動禮讓與確認暫停、點擊穿透批註層、快速切換（`cmd-shift-l`）與靜音（`cmd-shift-m`），以及真實螢幕 SayGo 時於 **設定 → 電腦操作** 中可選抑制自動彈出電腦面板。
+* **Bot Live Stage（即時舞台）** — 桌面端 Bot 對話右側新增可拖曳調整寬度的統一伴隨舞台，按需承載內嵌瀏覽器、電腦操作、手機虛擬副屏與互動式 **Agent Canvas** HTML 畫布，不混入任何專案 IDE 邊欄或編輯器介面；行動端 Bot 工作階段同步支援內嵌 **Agent Canvas**。
+* **內建離線語音轉寫（STT）** — 新增 **設定 → 語音輸入**（`cpal` + `transcribe.cpp` v0.6.0 + Silero VAD v6.2），提供內建離線模型管理（推薦 `SenseVoice Small`，另含 `Qwen3-ASR 0.6B`、`Parakeet Unified English 0.6B`、`Whisper Small`，支援 `HF_ENDPOINT` 鏡像）、本機 Whisper 與服務商 STT；支援輸入框聽寫，首次啟動 SayGo 或聽寫時自動下載推薦模型並等待安裝完成後再錄音。
+
+**Bot 並行話題、跨實例聯邦與檢查器升級**
+
+* **並行私聊話題與工具（#79、#86、#91、#117、#118）** — 支援同一 Bot 下開設多個並行私聊話題，支援 `/btw` 上下文分叉、帶傳送前復原的 `/reset` 懶重設、隱藏待命話題預熱與原子認領、話題即時自動命名、已封存話題刪除，以及主工作階段 MCP 話題工具（`vibex_bot_topic_list|create|rename|archive`）。
+* **跨實例 Worker 編排與聯邦群聊室** — 新增 `vibex-server pairing-code --peer-instance` 與 `vibex-server peer add|list|remove|pair` 命令列能力，支援跨已配對實例排程 Bot Worker、檢視跨機帳本並於聯邦多 Bot 群聊室中串流協作。
+* **檢查器、例行任務與側欄組織（#113、#114、#127、#128、#129）** — 重構右側檢查器與記憶拆卡、拆出跟進與待處理監聽卡、修復本機時區稍後提醒、於 Needs-You 托盤支援深鏈定位醒目提示與 **開啟 PR** 校驗操作；支援例行任務執行模式、話題綁定與 `vibex_bot_routine_list|create|update|delete` 工具；為 `BotItem` 引入原子 `expectedStatus` CAS 樂觀鎖與唯讀查詢工具（`vibex_bot_item_get|list`）；Bot 側欄支援依實例隔離的自訂分組、內嵌星標置頂、短標籤鏡像與跨根懸停預覽卡。
+
+**59 款 ACP Agent、零設定與深度 Antigravity / Claude Code 整合**
+
+* **59 款內建與目錄 Agent 及零設定掃描** — 一次接入 43 款新 ACP Agent（共 59 款），首次啟動執行零子行程 Tier-0 憑證與環境探索；預設優先使用本機已安裝 CLI（`PreferUser` / `PreferManaged` / `CustomCommand`）並於缺失時自動回退至託管副本，為本機管理 CLI 提供可複製的套件管理器升級指引而不靜默改寫。
+* **託管 Agent 自動更新與策略覆寫** — 於 **設定 → 關於** 中新增託管 Agent 更新設定（自動檢查、檢查頻率、更新提示、系統通知、自動更新策略 `僅通知 / 已驗證 / 最新版`）；於 **設定中心 → Agent** 支援逐 Agent 覆寫策略、**鎖定目前版本** 與還原已略過版本；標題列更新浮層新增快速 **檢查更新** 按鈕、批次升級與回滾，輸入框模型選擇器於存在適配更新時提供內嵌更新列。
+* **ACP v1.26 與 Antigravity 1.5.32 深度整合（#112）** — 升級至 `agent-client-protocol-schema 1.26.0`，支援協定通知、壓縮、用量、即時配額遙測與 URL 詢問；支援 Antigravity 1.5.32 統一 CLI ACP 服務、YOLO 模式、`usage --json` 額度探測、本機歷史匯入、`-xhigh` 思考深度與終端機認證。
+* **深度 Claude Code 整合（#120–#126、#132）** — 權限審批卡顯示完整命令與精確 Diff 並嚴格依使用者所選 `optionId` 回傳（涵蓋桌面、行動、TUI 與 IM）；接入 Claude SDK 重試、Hook、限額重設時間與全模型用量事件；支援直通執行工作階段宣告的斜線命令；推出可摺疊 Claude 子 Agent 卡片、背景任務駐留與即時等待原因顯示；工具呼叫旁路保留完整輸入／輸出／Diff 與串流命令輸出；安全採納並記錄 Agent 自主模式切換；修復 Windows 上 npm `claude` 殼層指令碼相容問題。
+* **本機歷史匯入、配額與中途投遞（#119）** — 本機歷史匯入由 14 個來源擴至 23 個（新增 Qwen Code、OMP、Kimchi、Kilo、Goose、cagent、Factory Droid、Qoder、Qoder CN）；原生終端機模式支援擴充至 52 款 Agent；背景即時配額推送與 HTTP 402 限額分類涵蓋 27 款 Agent；`vibex_send_message` 新增 `steer`、`steer_or_interrupt` 與 `interrupt_and_send` 投遞模式。
+
+**倉庫中心（Repo Hub）與自動化倉庫大管家（Repo Steward）**
+
+* **倉庫中心轉正與新檢視（#99–#101）** — 遷入 **設定 → 工作區 → 倉庫中心**；頂列響應式自適應並新增跨工作區可搜尋倉庫切換器；新增純本機 Git 可用的 **分支（Branches）** 分頁（本機分支與全部分支提交拓撲、引用徽章及分支建立／重新命名／刪除）；新增 Release 草稿彈窗與 Workflow Dispatch 參數表單。
+* **Repo Steward 自動化（#102）** — 綁定 Bot 擔任倉庫大管家，開放 Bot Forge 工具集；支援 AI 深度 PR 評審與多模型專家聯合評審；上線 GitHub Actions CI 抖動分診、工作流程操作與預設分支卡死 CI 巡檢；支援透過 `vibex-server serve --webhook-bind`（`VIBEX_WEBHOOK_BIND`）接收 GitHub / GitLab / Forgejo 即時入站 Webhook；支援倉庫根目錄 `.vibex/steward.yml` 宣告式策略疊加（受執行階段護欄約束，禁止自動核准或無人工確認合併）；新增即時控制台與 **貢獻者（`AuthoredByMe`）** 關注範圍。
+
+**桌面工作台、編輯器／Git／Markdown 與跨 Worktree 分割**
+
+* **統一 NSH 設定中心與用量中心** — 將設定中心全部五個主分區（Agents、Providers、MCP、Skills、Prompts，含 Gateway 與路由組彈窗）統一遷至全畫布 NSH 工作台；同步基於 `gpui-fast 0.1.24` / `gpui-kit 1.1.0` / `nsh 0.11.0` 引入彈簧懸停醒目提示、統一分段滑動控制項、頁面錯落入場動效與流暢串流文字漸顯。
+* **Git Diff、評審批註、Stash 與 Blame** — 工作區與提交 Diff 遷至 `gpui-component` Diff，支援行內衝突解決、尋找／跳轉／單塊套用，以及直接派發給 Agent 處理的 **行內 Diff 評審批註**；Git 面板新增 **儲藏（Stashes）** 分頁（支援依勾選檔案範圍建立儲藏、`-u` 包含未追蹤檔案、檢視 Diff、Pop/Apply 衝突保護、建立分支、Drop/Clear 與 OID 併發校驗）；編輯器新增右鍵選單、**Blame** 與診斷顯示。
+* **富 Markdown 與 35 種語法醒目提示** — 啟用全部 35 種 `tree-sitter` 語法醒目提示（新增 Astro、C/C++/C#、CMake、Elixir、GraphQL、Kotlin、Lua、Make、PHP、Proto、Ruby、Scala、SQL、Svelte、Swift、Zig 等）；Markdown 預覽與編輯支援 LaTeX 公式、Mermaid、PlantUML、GitHub Alerts、Frontmatter、任務核取方塊、本機 HTML 圖片載入、分割捲動同步與剪貼簿圖片貼上。
+* **跨 Worktree 臨時分割、選區翻譯與側聊（#44 / #116）** — 臨時分割支援跨 Worktree 並排持久化並提供 **儲存為分組**；選取對話或文件文字彈出懸浮工具列（複製／引用／**輔助 AI 翻譯**／**側聊 Side Chat**），側聊工作階段停靠於右側工作台獨立進行且不污染主側欄；輔助 AI 新增 **本機 Agent（Agent CLI）** 模型來源；電腦操作（適配 `cua-driver 0.84.0`，支援應用程式內升級、版本鎖定與回滾）與手機控制預覽新增右側欄停靠入口；**設定 → 手機控制** 直接列出已配對手機及控制開關。
+
+**Project Port 與 Compute Worker 第二階段**
+
+* **Project Port（#46 / #80）** — 於側欄更多選單（**從其他裝置匯入專案…**）或遠端專案右鍵選單（**匯入到本機…**）中，基於 `project_port.v1` 從已配對裝置拉取完整專案（工作區檔案、Git 全部分支／標籤／儲藏／託管與外部 Worktree，以及自動重寫路徑的工作階段），提供清單校驗、敏感檔案與衝突預覽、跨平台檔名／符號連結檢查及斷點續傳分片下載。
+* **Compute Worker 遠端運算作業（#45 / #75、#97、#110）** — 基於 `compute_exec.jobs.v1` 開放 `vibex_remote_exec`、`vibex_remote_job` 與 `vibex_remote_job_cancel`，Agent 經人工審批後可於已配對的 Linux/macOS 運算節點上在隔離單根目錄執行建置／測試作業；作業結束後強制清理行程組並產生經驗證的抹除回執（`receipts.jsonl`）；新增 **設定 → 工具與控制 → 運算節點** 面板集中管理節點健康、**允許 Agent 執行作業** 開關（預設關閉）與作業佇列。
+
+**行動端擴充與官方網域遷移**
+
+* **行動端全線能力補齊（#103、#105）** — 原生行動端新增 **設定中心**（Agents / Providers / MCP / Skills / Prompts 五分區與閘道狀態）、**用量統計**（趨勢／熱力圖／模型佔比三模式圖表、Token 圓環、摺疊式訂閱額度與排行）、精簡四分頁 **倉庫中心**（PR / Issues / Actions / 自動化）、**完整 Bot 模式**（可收合專案停靠區、桌面風格 Bot 側欄、置頂收藏展示、自訂分組桌面同步、多 Bot 群聊室、並行私聊話題與已封存話題刪除、全介面原生 Markdown 渲染）、使用者圖片縮圖直顯、流暢串流漸顯與骨架屏，並於連線頁與切換頁直接提供設定與更新入口。
+* **官方網域與預設 Relay 遷移** — 官網與文件遷移至 `vibex-ai.dev`，預設官方 Relay 遷移至 `https://relay.vibex-ai.dev`，既有 `relay.peatboy.com` 配對會於升級後自動原地遷移；同步內建 `models.dev` 目錄（52 家供應商、2,160 個模型）。
+
+## 修復
+
+* **子行程與系統清理** — 於 Linux 全部 ACP 子行程、探測與輔助行程統一掛載 `PR_SET_PDEATHSIG`，於 Windows 為 SSH 隧道與 WSL 保活綁定 `KILL_ON_JOB_CLOSE` Job Object 並補齊 `CREATE_NO_WINDOW`，徹底消除主行程退出後的孤兒殘留行程。
+* **多實例與側欄穩定性** — 修復跨實例點擊工作階段捲動位置跳變、鏡像專案短暫載入閃爍、切換工作區／Bots 分頁閃爍、側欄篩選計數與未讀／Bot 託管角標同步，以及新增工作階段切換權威端時遺失 Agent／帳號選擇的問題；於側欄全域支援 `cmd-1`–`cmd-9` 實例範圍快捷鍵。
+* **預測輸入與佇列排序（#87、#95、#104）** — 將下一步預測輸入的忽略鍵收緊為僅 `Esc`（避免 `Backspace` 誤消）；加固佇列立即傳送、原生 steer 與打斷重發排序，修復遭中斷回合尚未完全結束前誤觸發自動繼續或提前派發佇列的競態。
+* **Agent 與認證復原** — 修復 Antigravity 1.5.32 首次引導 WebSocket 相容問題、內容安全攔截錯誤分類、思考／壓縮暫停期間誤判背景續跑以及 `update_steps` 計畫渲染；支援啟動自檢自動復原瞬時 `Unavailable` 認證上下文並於切換本機／託管執行環境偏好後立即重新整理目錄；隔離 Linux 虛擬桌面應用與瀏覽器設定檔免受宿主 Wayland 干擾；修復 Git 非快轉推送與上游分支不符報錯提示。
+* **Bot 與 SayGo 穩定性** — 消除 Bot 私聊與群聊串流重繪與頭像閃爍、隱藏介面中的內部系統／例行訊息、修復 `/btw` UTF-8 邊界切分 panic、Bot 瀏覽器 Tokio panic、SayGo 離線暫停死鎖與 VAD 雜訊誤取消、Gemini Live 鑑權標頭與斷線復原，以及跨多平台（macOS / Windows / Wayland LayerShell / Hyprland）懸浮膠囊拖曳與點擊穿透問題。
+
+## 效能
+
+* **Remote v2 與 Relay 傳輸層全鏈路重構（#61、#72–#74、#96、#98）** — 落地 `event_replay_v1` 斷線游標重播、`frame_deflate_v1` 直連壓縮、`relay_binary_v1` 原生二進位中繼載荷（消除雙重 base64 開銷）、`event_batch_v1` 事件合批、`chunked_response_v1` 512 KiB 回應分片、`connection_auth_v1` 免重複鑑權，以及 Relay `flow_ack_v1` 流量視窗與 5 級優先權車道；改進 Relay 單連線 1 次／秒違規去重並避免房間日配額耗盡誤傷 IP 封鎖；行動端落地磁碟快取極速冷啟動與近期時間線預取，抑制遠端側欄讀取風暴。
+* **桌面端渲染與記憶體治理** — 對齊 30 Hz 透傳動畫節拍、隔離時間線／側欄／輸入框版面熱點與 `splice_cached` 預繪提速；引入記憶體壓力自適應 Agent 行程回收與喚醒自檢，拆分裝箱超大 async future 防止 Tokio worker 堆疊溢位。
+
+## 升級說明
+
+* **原地升級**：桌面端、Android 與 iOS 直接覆蓋安裝即可，工作階段、工作區、供應商設定、Skills、遠端主機與草稿完整保留。
+* **入口變更**：**Vibex Bot** 與 **倉庫中心** 已從 **設定 → 開發者** 遷至 **設定 → 工作區** 獨立管理。
+* **離線語音模型**：首次使用 **SayGo** 或輸入框語音聽寫會自動下載推薦的離線語音模型（可於 **設定 → 語音輸入** 中管理）。
+* **運算節點安全**：新配對的 Compute Worker 預設禁止 Agent 執行作業，需於 **設定 → 工具與控制 → 運算節點** 手動開啟 **允許 Agent 執行作業**；建議為每個節點使用獨立系統帳號。
+* **建議同步升級各端**：`project_port.v1`、`compute_exec.jobs.v1` 與 Remote v2 傳輸最佳化會於兩端均為 `0.2.0` 時自動協商啟用，跨舊版本自動安全降級；`relay.peatboy.com` 配對會自動遷移至 `relay.vibex-ai.dev`。
+
+## 內部、建置與文件
+
+* 升級至 `gpui-fast 0.1.24`、`gpui-kit 1.1.0`、`nsh 0.11.0`、`cua-driver 0.84.0` 與 `agent-client-protocol-schema 1.26.0`；解耦無頭伺服端與 Linux ALSA 相依；新增零設定 Agent、Agent 自動更新、Bot SayGo、Bot Live Stage 與 Project Port / Compute Worker 工程規範文件；版本號升至 `0.2.0`。
+
+## 相關連結
+
+* [在 GitHub 上查看完整差異](https://github.com/vibex-ai/vibex/compare/v0.1.17...v0.2.0)
+* [上一版本：v0.1.17](/zh-TW/changelog/v0.1.17)
+* [返回更新日誌](/zh-TW/changelog)

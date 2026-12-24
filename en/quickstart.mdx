@@ -26,9 +26,9 @@ You can skip any step to jump straight into the workbench, and existing installa
 
 If you skipped setup or want to add another Agent later, click **Add Agent** on **Start something new** (or open **Config Center**):
 
-1. Find the Agent in the **Agents** list. Built-in presets include **Claude Code**, **Codex**, **ZCode**, and **OpenCode**, plus a dozen ACP integrations.
+1. Find the Agent in the **Agents** list. Vibex includes **Claude Code**, **Codex**, **ZCode**, and **OpenCode** as 4 core presets plus 55 catalog Agents (59 total), and automatically discovers locally installed CLIs on startup with zero configuration.
 2. Click **+** on the right to add it. The row then shows an enable switch.
-3. If the Agent is managed by Vibex and not installed, the card shows **Install**. Click it to download and verify the runtime; it cannot be cancelled midway, and the button becomes **Check for updates** when done.
+3. When a local CLI is already installed, Vibex prefers it by default (`PreferUser`); if missing and the Agent is managed by Vibex, the card shows **Install** to download and verify the managed runtime (once installed, you can click **Check for updates** or let automatic managed updates keep it current).
 4. If the row says **User-managed**, the Agent is not in the managed directory and Vibex uses the command on your `PATH`—install it yourself first.
 
 Then open the **Native credentials** card to sign in (`Sign in` / `Open sign-in terminal`), or add your own address, key, and models under **Model provider configuration**.

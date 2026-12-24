@@ -93,12 +93,12 @@ Telegram publishes the table as the bot's command menu. Where a command takes a 
 
 ## Approvals and questions
 
-When the Agent asks for permission, the channel posts a card with one button per option the provider named: **Approve**, **Always allow**, and **Deny**.
+When the Agent asks for permission, the channel posts a card with one button per exact option the adapter declared (never guessing by kind or widening scope):
 
 - Every button carries a one-shot token: a second tap, an expired card, or a button from another chat is refused, and the first tap wins even if the desktop approves at the same moment.
 - When buttons are unavailable the card also prints a short code, and `/approve <code>` still answers.
 - A question with one boolean field, or one field restricted to a fixed option list, is answered with a button. Several fields, free text, numbers and multi-select send a notice, and the answer happens in Vibex.
-- When [Repo Hub (beta)](/en/repo-hub) is enabled, outbound forge mutations that require human confirmation (such as posting comments, submitting reviews, or merging PRs) can also be delivered as IM approval cards to bound chats for one-tap approval or rejection.
+- Together with [Repo Hub](/en/repo-hub) and Repo Steward, outbound forge mutations that require human confirmation (such as posting comments, submitting reviews, or merging PRs) can also be delivered as IM approval cards to bound chats for one-tap approval or rejection.
 
 ## Images and documents
 

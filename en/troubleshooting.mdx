@@ -35,6 +35,7 @@ Vibex reports failures as structured error codes, shown in the UI as `error code
 | Error code | Meaning | What to do |
 | --- | --- | --- |
 | `file_external_revision_changed` | The file was modified by an external process when you saved it. | Reload the file, then decide how to merge. |
+| `git_stash_oid_mismatch` | The target stash entry now resolves to a different commit OID (stash indices shifted). | Refresh the **Stashes** tab in the Git panel, then re-apply, pop, or drop it. |
 | `office_legacy_format_unsupported` | This Office format (`doc` / `xls` / `ppt`) cannot be rendered. | Open it in the system default application, or convert it to `docx` / `xlsx` / `pptx` first. |
 
 ### Configuration and releases
@@ -42,7 +43,6 @@ Vibex reports failures as structured error codes, shown in the UI as `error code
 | Error code | Meaning | What to do |
 | --- | --- | --- |
 | `provider_native_import_source_missing` | The native configuration source to import from cannot be found. | Confirm the corresponding Agent's configuration file exists. |
-| `automation_graph_version_conflict` | The automation graph was modified by another session. | Reload it, then submit again. |
 | `release_channel_override_rejected` | An attempt was made to switch the release channel at runtime. | The channel is determined by the installer; install the build for the channel you want. |
 
 If your problem is not in these tables, include the **complete error code string** in your issue—it is the key to diagnosing the problem.
@@ -183,6 +183,21 @@ See [SSH and WSL remote runtimes](/en/ssh-runtime#troubleshooting).
 | Install is unavailable | The entry was removed, or the runtime has no market capability. | Reload; try another entry or import manually. |
 | A Skill install is refused | The document is too large, the file list is invalid, or the target Agent refuses it. | Read the reason in the preview; shrink the Skill or change Agents. |
 | The Agent does not load it after install | It is not enabled under **Agent enablement**. | Turn on the Agent's switch and restart the session. |
+
+## Speech and Bot SayGo
+
+| Symptom | Likely cause | What to do |
+| --- | --- | --- |
+| Offline speech model download is slow or fails | The default HuggingFace upstream is unreachable or bypassing your proxy. | Verify proxy rules under **Settings → Network**, or set `HF_ENDPOINT` to a reachable mirror and retry under **Settings → Speech**. |
+| Dictation records silence or returns empty text | Microphone permission was not granted, or the offline model has not finished downloading. | Grant microphone access in OS settings and verify the model is ready in **Settings → Speech**. |
+| Bot SayGo cannot connect | Realtime voice settings are incomplete or a custom endpoint override is unreachable. | Review Bot SayGo configuration under **Settings → Workspace → Bot** and check any `VIBEX_BOT_LIVE_REALTIME_*` overrides. |
+
+## Compute Workers and Project Port
+
+| Symptom | Likely cause | What to do |
+| --- | --- | --- |
+| A paired Compute Worker never receives jobs | Agent job dispatch is disabled per worker by default for safety. | Open **Settings → Tools & Control → Compute workers** and explicitly enable **Allow agents to run jobs** for that worker. |
+| Snapshot export or import fails with `snapshot_*` | Secret scanning flagged a file, a path or case collision occurred, size limits were exceeded, or `git` is missing on the destination. | Clean up flagged secrets or build outputs, verify free disk space and `git` on the destination host, and see [Error codes](/en/reference/error-codes#workspace-snapshots-project-port-and-webhooks). |
 
 ## Submitting diagnostics
 

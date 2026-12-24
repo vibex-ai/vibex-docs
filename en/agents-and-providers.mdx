@@ -35,14 +35,26 @@ The list is grouped by state: enabled, added but disabled, and not yet added. Th
 | **User-managed** | The Agent is not in the managed directory; Vibex uses the command on your `PATH`. |
 | **Disabled** | Configuration and session history are kept, but the Agent is not offered. |
 
-Vibex ships four built-in presets: **Claude Code**, **Codex**, **ZCode**, and **OpenCode**. The ACP catalog also includes **Antigravity**, **Cline**, **Codebuddy**, **GitHub Copilot**, **Cursor**, **DeepSeek Harness**, **Devin**, **Gemini CLI**, **Grok Build**, **Hermes**, **Kimi Code**, **Pi**, and more. Among them, **Antigravity** provides dedicated dialect and event-enrichment support, supports `extra_high` thinking depth, and uses `gemini-api-key` authentication for direct model provider profiles.
+Vibex ships **59 built-in and catalog ACP Agents** out of the box — four built-in presets (**Claude Code**, **Codex**, **ZCode**, **OpenCode**) plus 55 catalog integrations (including **Antigravity**, **Cline**, **CodeBuddy**, **GitHub Copilot**, **Cursor**, **DeepSeek Harness**, **Devin**, **Gemini CLI**, **Grok Build**, **Hermes**, **Kimi Code**, **Pi**, **Qwen Code**, **Goose**, **Kilo**, **Factory Droid**, **Qoder**, **OpenHands**, **Mistral Vibe**, **Auggie**, **Trae**, **Fast-Agent**, **Docker Agent**, and more) — and works with any ACP v1.26-compatible custom Agent. Across the catalog, **52** support native terminal CLI mode, **23** support offline local session history import, and **27** expose native account or subscription telemetry.
 
-### Managed runtimes
+- **Antigravity**: Supports the 1.5.32 unified CLI ACP server, YOLO mode, `usage --json` quota telemetry, local history import, `-xhigh` reasoning effort, and terminal authentication, using `gemini-api-key` for direct model provider profiles.
+- **Claude Code**: Deep integration with exact full-diff approvals, SDK retries/hooks/usage-limit reset notices, direct typed slash commands, collapsible subagent cards, on-demand full tool payloads with live streaming command output, and safe agent-initiated mode adoption.
 
-- **Install** downloads and verifies the runtime; it cannot be cancelled midway.
-- **Check for updates** reads the Agent's release channel and pinned version.
+### Zero-config startup scan and user-CLI preference
+
+On startup, Vibex runs a non-blocking Tier-0 filesystem and environment scan (capturing your login-shell `PATH`) to discover locally installed Agent CLIs and native credentials with zero upfront setup:
+
+- **Per-Agent runtime preference**: Built-in Agents default to **Prefer user CLI (`PreferUser`)**, reusing your compatible local installation and native config with automatic fallback to a Vibex-managed copy when absent. You can switch any Agent to **Prefer managed (`PreferManaged`)** or **Custom command (`CustomCommand`)** in its detail view; switching immediately re-aligns auth contexts and refreshes its model catalog.
+- **Never mutates user package managers**: Vibex never runs `brew upgrade`, `npm install -g`, or `uv tool upgrade` behind your back — for user-managed CLIs it surfaces a copyable upgrade command instead.
+- **Adaptive reaping and wake self-checks**: Idle Agent processes are reaped under memory pressure, and readiness self-checks re-verify authentication after system wake.
+
+### Managed runtimes and automatic updates
+
+- **Install** downloads and verifies the runtime with real download/install progress; it cannot be cancelled midway.
+- **Check for updates** reads the Agent's release channel and pinned version. You can also trigger checks from the title-bar update panel (with quick **Check updates**, **Update all**, and rollback) or from the inline update prompt inside the composer's model picker (which refreshes the model catalog in place).
+- **Automatic update policies**: Configure global defaults under **Settings → About → Managed Agent updates** (**Notify only** / **Verified** / **Latest**, plus check frequency). Inside **Config Center → Agents**, each managed Agent also offers a per-Agent **Update policy** override (**Follow global** / **Notify only** / **Verified** / **Latest**), a **Pin current version** switch to pause checks and updates, and a one-click **Restore** action for any skipped version.
 - **Upgrade** moves only to a compatible release.
-- **Roll back** returns the managed install to the version Vibex pins for that Agent. A rollback is not a hold: the Agent keeps tracking its channel afterwards.
+- **Roll back** returns the managed install to the version Vibex pins for that Agent. A rollback is not a hold: enable **Pin current version** if you want to stay on that release.
 - **Uninstall** asks for confirmation, removes the managed runtime and cached versions, and keeps session history.
 
 <Warning>
@@ -71,6 +83,7 @@ Each Agent's built-in tool panels can be toggled from the Agent list. Enabled to
 - **Terminal**: the Agent may request command execution.
 - **Browser**: the Agent may use the embedded browser tools.
 - **Computer use**: the Agent may use desktop tools (the driver must also be installed and the master switch on).
+- **Phone control**: the Agent may operate a paired Android phone's virtual screen (requires authorization on both phone and desktop).
 
 A tool switch decides whether the Agent receives that tool surface; it does not change existing permission approvals. Turning a tool off does not undo actions already performed.
 

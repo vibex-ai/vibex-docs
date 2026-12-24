@@ -19,17 +19,17 @@ Vibex 採用**權威執行階段 + 型別化投影**的結構：
   <Card title="從這裡開始" icon="rocket" href="/zh-TW/quickstart">
     安裝桌面端並完成第一次 Agent 任務。
   </Card>
-  <Card title="Vibex Bot（Beta）" icon="bot" href="/zh-TW/vibex-bot">
-    附帶 3D 頭像、持久記憶、多 Bot 房間與專案工作階段託管的自主助手工作區。
+  <Card title="Vibex Bot" icon="bot" href="/zh-TW/vibex-bot">
+    具備 3D 頭像、SayGo 語音操控電腦、Live Stage 即時舞台、並行話題、持久記憶與跨實例聯邦的自主助手工作區。
   </Card>
-  <Card title="倉庫中心（Beta）" icon="git-pull-request" href="/zh-TW/repo-hub">
-    於統一工作台管理 GitHub / GitLab / Forgejo / Gitea 的 PR、議題、CI、發佈與 Projects V2。
+  <Card title="倉庫中心" icon="git-pull-request" href="/zh-TW/repo-hub">
+    管理 GitHub / GitLab / Forgejo / Gitea 的 PR、議題、CI、發佈、分支圖、Projects V2 與 Repo Steward 自動化。
+  </Card>
+  <Card title="運算節點與專案遷移" icon="server" href="/zh-TW/compute-and-port">
+    於已配對的 Compute Worker 執行遠端建置作業，並透過 Project Port 跨裝置遷移完整專案。
   </Card>
   <Card title="手機控制（Android 虛擬副屏）" icon="smartphone" href="/zh-TW/phone-control">
     讓桌面端 Agent 在獨立虛擬副屏中操作已配對 Android 手機，不打擾主螢幕。
-  </Card>
-  <Card title="供應商與閘道器" icon="network" href="/zh-TW/providers-and-gateway">
-    共享 Provider、路由組和本機模型閘道。
   </Card>
   <Card title="更新日誌" icon="history" href="/zh-TW/changelog">
     檢視各版本的新功能、修復與內部改動。
@@ -39,24 +39,24 @@ Vibex 採用**權威執行階段 + 型別化投影**的結構：
 ## 你可以用 Vibex 做什麼
 
 - 在結構化時間軸中檢視 Markdown 回覆、推理、計劃、工具呼叫、程序詳情、附件、核准、詢問表單，以及由 Agent 渲染的 **智慧 UI**（KPI 指標卡、可展開表格、阻塞確認表單、原生圖表、MCP Apps、釘選檢視與沙盒 HTML 畫布）。
-- 用 `/` 命令與 Prompt、`@` 檔案／工作階段／Agent／Bot、`$` 技能、下一步輸入預測（`Tab` 採納）、輔助 AI **提示詞潤飾**（`Cmd/Ctrl+Shift+I`）與附件組織輸入框的內容。
-- 把任務委派給子 Agent，保持任務開啟、追加跟進、接受或取消，用目標追蹤長回合，或透過 **臨時分割**（`Alt` 點擊、右鍵或拖曳側邊欄工作階段）並排推進多個工作階段。
-- 開啟 **[Vibex Bot（Beta）](/zh-TW/vibex-bot)**：建立具備程序化 3D 頭像、持久記憶與夢境蒸餾、多 Bot 群聊房間、排程例程與 Git worktree 專案工作階段託管的自主助手。
-- 讓 Vibex 自己下載、升級和解除安裝受支援的 Agent 執行階段，並按 Agent 配置模型供應商。
+- 用 `/` 命令與 Prompt、`@` 檔案／工作階段／Agent／Bot、`$` 技能、內建離線語音聽寫、下一步輸入預測（`Tab` 採納／`Esc` 忽略）、輔助 AI **提示詞潤飾**（`Cmd/Ctrl+Shift+I`）與附件組織輸入框的內容；選取對話或文件文字可一鍵 **輔助 AI 翻譯** 或開啟右側獨立 **側聊（Side Chat）**。
+- 把任務委派給子 Agent，保持任務開啟、追加跟進、接受或取消，用目標追蹤長回合，或透過持久化 **跨 Worktree 臨時分割**（`Alt` 點擊、右鍵或拖曳側邊欄工作階段，並支援 **儲存為分組**）並排推進多個工作階段。
+- 使用 **[Vibex Bot](/zh-TW/vibex-bot)**：建立具備程序化 3D 頭像、**SayGo** 懸浮伴隨語音桌面操控、**Bot Live Stage** 即時舞台、並行私聊話題（`/btw`、`/reset`）、持久記憶與夢境蒸餾、跨實例聯邦群聊房間、排程例程與 Git worktree 專案工作階段託管的自主助手。
+- 零設定接入 **59 款內建與目錄 ACP Agent**（支援首次啟動零阻塞掃描、本機 CLI 優先與託管自動回退、託管 Agent 自動更新，以及深度 Antigravity / Claude Code 整合），並按 Agent 設定模型供應商。
 - 在共享 Provider、路由組和本機閘道之間做故障轉移和協定轉換。
-- 在檔案樹和編輯器中多選、拖放、快速開啟、搜尋、編輯、儲存、重新命名和預覽檔案。
-- 檢視 Git 狀態、差異、歷史和 blame，用輔助 AI 產生提交訊息，處理分岔拉取與衝突，建立分支並提交或推送改動；用隔離的 Git worktree 並行推進多個任務。
-- 開啟 **[倉庫中心（Beta）](/zh-TW/repo-hub)**：複用本機已登入的 `gh` / `glab` / `tea`，在桌面端、行動端、Bot、IM 與外部控制中管理 PR、議題、CI 執行、發佈版本、堆疊 PR 與 GitHub Projects V2。
+- 在檔案樹和編輯器中多選、拖放、快速開啟、搜尋、編輯、儲存、重新命名和預覽檔案，涵蓋 35 種 `tree-sitter` 語法醒目提示、Blame、診斷與富 Markdown（LaTeX、Mermaid、PlantUML、GitHub Alerts、Frontmatter、任務清單與本機 HTML 圖片）。
+- 檢視 Git 狀態、差異（支援行內衝突解決、尋找／跳轉／單塊套用與可直派 Agent 的 **行內 Diff 評審批註**）、**儲藏（Stashes）**、歷史和 blame，用輔助 AI 產生提交訊息，建立分支並提交或推送改動；用隔離的 Git worktree 並行推進多個任務。
+- 使用 **[倉庫中心](/zh-TW/repo-hub)**：複用本機已登入的 `gh` / `glab` / `tea`，在桌面端、行動端、Bot、IM 與外部控制中管理 PR、議題、CI 執行、發佈版本、堆疊 PR、GitHub Projects V2 與純本機 **分支** 提交圖，並結合 **Repo Steward** 實現 AI 深度／多模型專家 PR 評審、CI 抖動分診與入站 Webhook 自動化。
 - 使用帶 ANSI 模擬的原生 PTY，在多個終端機標籤和分屏中執行專案命令；回滾搜尋、向量製表字元和 Nerd Font 讓表格與狀態圖示對齊。
-- 在內嵌瀏覽器裡檢視頁面，讓 Agent 讀取和操作它；在批准後讓 Agent 操作本機桌面（支援獨立虛擬桌面與極簡浮動 PiP 預覽）。
+- 在內嵌瀏覽器裡檢視頁面，讓 Agent 讀取和操作它；在批准後讓 Agent 操作本機桌面（支援獨立虛擬桌面、右側欄停靠預覽與極簡浮動 PiP 預覽）。
 - 開啟 **[手機控制（Android 虛擬副屏）](/zh-TW/phone-control)**：讓桌面端 Agent 在隔離虛擬副屏中驅動已配對的 Android 手機，支援無線除錯自配對、無 Wi-Fi 純流量控制、鎖屏喚醒、即時預覽、分應用策略、生物辨識強確認與主螢幕無縫接力。
 - 從應用內市場安裝 MCP 伺服器和 Skill，編寫可複用 Prompt，並按 Agent 限定作用域。
 - 把訊息排進佇列、引導執行中的回合、安排稍後傳送，或讓自動繼續推進回合。
-- 按預設或自訂日期區間、Agent、供應商、模型、專案和工作階段篩選用量，支援跨實例彙總統計，檢視 16 款使用者可見 Agent 的訂閱帳戶與額度，並在輸入框 Token 懸停卡中開啟互動式上下文地圖（Treemap / 網格）。
-- 透過 **全域搜尋**（`cmd-k`，支援 `@host` 跨實例過濾）跨工作階段、Agent、設定項與快捷操作檢索；匯入本機 Agent 歷史，跨實例複製全部使用者可見 Agent 的原生工作階段狀態與組織，在 **封存中心** 歸檔並恢復工作階段、資料夾與群組。
-- 使用 **多實例工作台** 於統一的 **單實例 / 全部 / 線上** 側邊欄同時管理本機、SSH / WSL 與自託管執行環境（支援桌面間 `#/pair/` 跨裝置 Relay 配對與協作式 `VIBEX_HOME` 交接）。
-- 讓工作階段以 **終端模式** 執行：對話交給 Agent 自己的 CLI，在原生 PTY 裡進行，已驗證十四款 Agent（含 Antigravity），並支援在遠端執行個體上直接建立原生終端機工作階段。
-- 把桌面工作階段安全地配對到 Android / iOS 原生行動端，在手機上檢視進度、互動智慧 UI 卡片、語音輸入、系統分享多圖／多檔案、使用 Android 全域懸浮狀態膠囊（問這一屏／框選截圖標註）、回覆問題、處理核准、編輯佇列與檔案、管理 Git/worktree/倉庫中心和使用原生終端機。
+- 於桌面端與行動端依時間區間、Agent、供應商、模型、專案和工作階段檢視用量，支援跨實例彙總統計、27 款 Agent 的訂閱帳戶與即時額度遙測，並在桌面端輸入框 Token 懸停卡中開啟互動式上下文地圖（Treemap / 網格）。
+- 透過 **全域搜尋**（`cmd-k`，支援 `@host` 跨實例過濾）跨工作階段、Agent、設定項與快捷操作檢索；支援 23 個來源的本機 Agent 歷史匯入，跨實例複製原生工作階段狀態與組織，在 **封存中心** 歸檔並恢復工作階段、資料夾與群組。
+- 使用 **多實例工作台** 於統一的 **單實例 / 全部 / 線上** 側邊欄同時管理本機、SSH / WSL 與自託管執行環境（支援 `cmd-1`–`cmd-9` 快速切換、桌面間 `#/pair/` 跨裝置 Relay 配對、協作式 `VIBEX_HOME` 交接），並配合 **[運算節點與專案遷移](/zh-TW/compute-and-port)** 在遠端 Compute Worker 上執行建置作業或跨裝置匯入完整專案。
+- 讓工作階段以 **終端模式** 執行：對話交給 Agent 自己的 CLI，在原生 PTY 裡進行，已支援 **52 款** 內建 Agent，並支援在遠端執行個體上直接建立原生終端機工作階段。
+- 把桌面工作階段安全地配對到 Android / iOS 原生行動端，在手機上檢視進度、使用原生 **設定中心／用量統計／倉庫中心／完整 Bot 模式**、互動智慧 UI 卡片與 Agent Canvas、語音輸入、系統分享多圖／多檔案、使用 Android 全域懸浮狀態膠囊（問這一屏／框選截圖標註）、回覆問題、處理核准、編輯佇列與檔案、管理 Git/worktree 和使用原生終端機。
 - 在終端機裡用 TUI 繼續同一批工作階段，或透過 SSH / WSL / 自託管執行階段從任意裝置繼續工作。
 - 把 Telegram 聊天接到執行階段（Beta）：在聊天裡送提示詞、看串流回答、用按鈕回答核准與倉庫中心外發審批卡片。
 - 啟用 **[外部控制](/zh-TW/external-control)**（Operator Access）：透過 HTTP JSON API、Streamable HTTP MCP、MCP stdio 或 CLI 讓外部 Agent、編排器與 CI 安全操控同一個執行環境（168 個統一工具、27 項細粒度權限）。

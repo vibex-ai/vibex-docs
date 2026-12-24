@@ -1,0 +1,94 @@
+---
+title: "Compute workers and project port"
+description: "Run approved Agent build and test jobs on paired remote Compute Workers, and transfer complete projects between machines with Project Port."
+---
+
+Vibex builds two cross-machine workflows on a shared workspace snapshot contract (`vibex-workspace-snapshot.v1`):
+
+- **Compute Worker**: Pair a Linux or macOS build box, GPU host, or workstation with your authoritative runtime so Agents can offload approved build, test, or compilation commands into an isolated remote directory and receive a verified wipe receipt when the job finishes.
+- **Project Port**: Pull an entire project — workspace files, Git branches/tags/stashes/worktrees, and path-rewritten Agent sessions — between two paired Vibex machines over `project_port.v1` with secret/conflict previews and resumable chunked downloads.
+
+Both features travel over your existing Remote v2 end-to-end encrypted connection (Direct, Tailnet, or Relay) and negotiate automatically when both peers support them.
+
+## Compute Workers
+
+A Compute Worker pairs as a restricted device role against your authoritative runtime: the worker initiates one outbound authenticated Remote v2 connection and receives jobs over reverse device RPCs (`device.exec.*`). It does **not** need inbound public ports and does not permanently retain your source code.
+
+<Warning>
+  Newly paired Compute Workers start **disabled** for Agents. Enable **Allow agents to run jobs** per worker under **Settings → Tools & Control → Compute workers**, and run each worker under a dedicated OS user account (never root, and separate from your personal home directory).
+</Warning>
+
+### 1. Pair and run a worker
+
+1. Mint a one-time worker pairing code on your authoritative runtime (either from **Settings → Tools & Control → Compute workers** on desktop or via CLI):
+
+   ```bash
+   vibex-server pairing-code --compute-worker
+   ```
+
+2. Pair and start the worker daemon on the Linux or macOS compute host (native Windows hosts do not execute worker jobs yet):
+
+   ```bash
+   vibex-server worker pair --link "vibex://pair#/code/..." --name "gpu-box"
+   vibex-server worker run
+   ```
+
+3. Inspect paired runtimes and reported worker status at any time:
+
+   ```bash
+   vibex-server worker runtimes --json
+   vibex-server worker status --json
+   ```
+
+Worker identity and state live in `VIBEX_WORKER_HOME` (defaulting to `<VIBEX_HOME>/compute-worker`, or `--home DIR`). Concurrency and resource limits are configured in `<worker home>/compute-worker.json`.
+
+### 2. Enable and monitor on desktop
+
+Open **Settings → Tools & Control → Compute workers**:
+
+- **Paired workers**: Displays platform, version, health badge (**Ready for jobs** / **Not taking jobs** / **Update needed** / **Offline** / **Revoked**), running/queued counts, and the per-worker **Allow agents to run jobs** switch.
+- **Job dashboard**: Tracks each job's live state (**Packing** → **Awaiting approval** → **Uploading** → **Queued** → **Preparing** → **Running** → **Wiping** → terminal), elapsed duration, exit code, and output size; click **Cancel** while running to kill the remote process group, and inspect the verified wipe receipt once settled.
+
+### 3. Agent tools and safety invariants
+
+Once a worker is opted in, Agents can call three tools inside the runtime's normal approval boundary:
+
+| Tool | Purpose |
+| --- | --- |
+| `vibex_remote_exec` | Packs an incremental workspace snapshot and submits a command job to a paired worker. |
+| `vibex_remote_job` | Polls job state, reads stdout/stderr incrementally by offset, or downloads declared build artifacts. |
+| `vibex_remote_job_cancel` | Terminates the remote process group and triggers workspace cleanup. |
+
+Key safety guarantees:
+
+- **Approval cards**: Remote executions present an approval card showing the target worker, command, file scope, and any secret-scan findings.
+- **Secret scanning**: Packing scans untracked and explicitly included ignored files (both filename patterns like `.env*`, `*.pem`, `id_*`, `credentials*.json` and secret content patterns) and reports only rule ID, path, and line number — never values. Ignored files with findings are blocked unless the call sets `allowSecretFiles: true` **and** you approve it.
+- **Isolated single-root execution**: The worker materializes files into a dedicated lease directory, runs commands in their own process group (plus a Linux cgroup v2 scope when available), blocks symlink escapes, and spills output into a bounded ring buffer.
+- **Verified wipe receipts (`receipts.jsonl`)**: On release, timeout, cancel, startup crash sweep, or device revocation, the worker kills the process group (`SIGTERM` → `SIGKILL`), recursively deletes the job directory without following symlinks, verifies absence, and appends a `WipeReceipt` to `receipts.jsonl`.
+
+## Project Port
+
+**Project Port** transfers an entire project from a paired machine onto your local machine without manual `git bundle` steps, copying dirty files by hand, or losing Agent session history.
+
+### What transfers
+
+- **Workspace files**: Tracked edits, untracked files, deletions of tracked files, and optionally matched ignored files — transferred byte-for-byte (bypassing `core.autocrlf` / EOL rewrites) while preserving executable bits.
+- **Complete Git state**: All branches, tags, stashes (with messages), staging index trees, and the primary checkout plus managed and external Git worktrees; source repository `refs/` are never mutated.
+- **Path-rewritten Agent sessions**: Project sessions and native state are exported and rewritten to match the destination path (including Windows drive-letter ↔ POSIX path conversion).
+
+### How to import a project
+
+1. Make sure both machines are paired and online (see [Cloud and remote development](/en/remote-mobile) or [SSH and WSL remote runtimes](/en/ssh-runtime)).
+2. Open the Project Port dialog on desktop from either entry point:
+   - Sidebar overflow menu → **Import Project from Another Machine…**; or
+   - Right-click a remote project in the multi-instance sidebar → **Import to This Machine…**.
+3. **Review manifest and warnings**: The dialog fetches the snapshot manifest and previews free-disk checks (receiver requires at least 2× declared size), **secret findings** (exclude per file), and cross-platform path validation (case collisions, APFS normalization collisions, Windows reserved names, or symlink skip handling when symlink privilege is unavailable).
+4. **Resumable chunked transfer**: Parts stream in chunks with per-chunk and per-part SHA-256 verification. If the connection drops or you pause, resuming picks up from the persisted chunk bitmap without re-downloading completed chunks.
+5. **Restore and open**: After verification, Vibex restores files, Git refs/stashes/worktrees, and sessions, then registers and opens the project locally.
+
+## Related pages
+
+- [Self-hosted headless runtime](/en/self-hosted-server) — `vibex-server worker` and `pairing-code --compute-worker` CLI reference.
+- [Settings](/en/settings#compute-workers) — Manage paired compute workers and active jobs.
+- [Projects and workspaces](/en/workspaces) — Local checkouts, Git worktrees, and cross-instance session cloning.
+- [Error codes](/en/reference/error-codes#workspace-snapshots-and-project-port) — `snapshot_*` and `project_port_*` error reference.

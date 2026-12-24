@@ -22,7 +22,8 @@ description: "浏览、搜索、编辑和预览工作区文件。"
 - 在编辑器中直接修改文本。
 - 用 **保存文件** 保存当前文件（`cmd-s`）。
 - 默认开启自动保存：停止输入一段时间（默认 1000 毫秒）后写回，编辑器或窗口失去焦点时也会写回；在 **设置 → 工作台** 里可以改成 **手动**（只用 `cmd-s`）或 **失焦保存**，并调整空闲延迟。
-- 工具栏可以切换 **soft wrap** 和 **whitespace** 显示。
+- 工具栏可以切换 **soft wrap**、**whitespace**、**Git Blame** 标注与诊断显示；编辑器内提供右键上下文菜单，并支持在 Markdown 编辑时直接从剪贴板粘贴图片以及分屏预览滚动同步。
+- 右侧活动栏还提供 **侧聊（Side Chat）** 与停靠的 **电脑操作 / 手机控制** 预览标签入口，方便在不切离当前编辑上下文时直接辅助问答或观察设备画面。
 - 状态栏显示 `Ln N, Col N`、总行数、语言、编码（`UTF-8` / `UTF-8 BOM` / `Binary`）、行尾（`LF` / `CRLF` / `Mixed EOL`）和文件大小。
 - 标题栏状态显示 **已修改**（有未保存改动）、**正在保存** 或 **已保存**。
 - 打开的文件会在磁盘上被外部修改时自动跟随变化；如果你有未保存改动，Vibex 会保留你的缓冲区并提示冲突，而不是静默覆盖。
@@ -56,7 +57,7 @@ description: "浏览、搜索、编辑和预览工作区文件。"
 
 | 类型 | 扩展名 | 能做什么 |
 | --- | --- | --- |
-| Markdown | `md` `mdx` `markdown` | 渲染视图，支持代码块、表格、任务列表、脚注、公式和图表（Mermaid / PlantUML）。 |
+| Markdown | `md` `mdx` `markdown` | 富文本渲染视图，支持代码块、表格、任务列表复选框、Frontmatter、GitHub Alerts、脚注、LaTeX 数学公式、图表（Mermaid / PlantUML）与本地 HTML 图片，支持编辑与预览分屏滚动同步。 |
 | 图片 | `png` `jpg` `jpeg` `gif` `webp` `svg` `bmp` | 预览图片。 |
 | PDF | `pdf` | 原生 PDF 预览，支持 **Fit width**、50%–200% 缩放和页码跳转。 |
 | Office | `docx` `xlsx` `ods` `pptx` | 只读内容预览。 |
@@ -87,7 +88,7 @@ PDF 预览同样只读，不支持搜索、批注和表单。
 | `.ipynb` | 当作 JSON 文本打开，不是 Notebook。 |
 
 <Info>
-  语法高亮覆盖 Rust、TypeScript/TSX、JavaScript、JSON、Markdown、TOML、YAML、Python、Go、Java、CSS、HTML 和 Shell。其它语言以纯文本显示。
+  语法高亮覆盖 35 种 `tree-sitter` 语言：Astro、Bash/Shell、C、C++、C#、CMake、CSS、Diff、EJS、Elixir、ERB、Go、GraphQL、HTML、Java、JavaScript、JSDoc、Kotlin、Lua、Make、Markdown、PHP、Proto、Python、Ruby、Rust、Scala、SQL、Svelte、Swift、TOML、TSX、TypeScript、YAML 与 Zig（JSON 等其它格式同步支持）。其它未列出的格式以纯文本显示。
 </Info>
 
 ## 图片编辑

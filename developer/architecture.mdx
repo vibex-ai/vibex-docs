@@ -47,14 +47,20 @@ flowchart LR
 | `crates/agent-acp` | ACP 适配器、目录与运行时探测。 |
 | `crates/agent-claude` / `crates/agent-codex` | 两个内建 Agent 的专用适配。 |
 | `crates/fs` / `crates/git` / `crates/terminal` / `crates/content` | 文件、Git、PTY 与内容预览服务。 |
-| `crates/browser` / `crates/computer` | 内嵌浏览器与电脑操作：运行时持有进程、权限、审计和工具面。 |
+| `crates/browser` / `crates/computer` / `crates/phone` | 内嵌浏览器、电脑操作与 Android 虚拟副屏控制：运行时持有进程、设备租约、权限、审计和工具面。 |
+| `crates/bot` | Vibex Bot 编排引擎、并行直接话题、Routines、Bot Rooms 与跨实例联邦协作。 |
+| `crates/forge` | Repo Hub 与 Repo Steward：GitHub / GitLab / Forgejo 仓库同步、AI PR 评审、CI 巡检与入站 Webhook 接入。 |
+| `crates/speech` / `crates/realtime` | 本地离线语音转写模型管理与 Bot SayGo 实时双向语音对话引擎。 |
+| `crates/workspace-snapshot` | 工作区安全快照、密钥扫描、分块打包与还原（供 Compute Worker 与 Project Port 共用）。 |
 | `crates/im-channel` | IM 频道桥接（Telegram 等）：将外部聊天消息、审批与流式回复接入同一权威运行时。 |
 | `crates/operator` | 外部控制（Operator Access）HTTP / SSE / Streamable HTTP MCP 服务端、令牌鉴权、策略引擎与 stdio 桥接。 |
-| `crates/model-gateway` / `crates/model-catalog` | 本地模型网关、路由策略、协议转换与模型目录。 |
-| `crates/remote` / `crates/relay` | Remote v2 网关与 Relay 契约（含 E2EE 帧压缩与流量配额类型）。 |
+| `crates/model-gateway` / `crates/model-catalog` | 本地模型网关、路由策略、协议转换与内嵌模型目录。 |
+| `crates/remote` / `crates/relay` | Remote v2 网关与 Relay 契约（含 E2EE 压缩、二进制分帧、事件重放、5 通道流控与流量配额类型）。 |
 | `crates/config-switch` | 配置导入导出、原生配置改写与密钥存储。 |
 | `crates/backup` / `crates/diagnostics` | 备份恢复与脱敏诊断。 |
 | `crates/app-update` | 签名自动更新。 |
+| `crates/vibex-nsh-ui` / `crates/vibex-bot-ui` / `crates/vibex-forge-ui` / `crates/vibex-management-ui` / `crates/vibex-settings-ui` / `crates/vibex-usage-ui` / `crates/vibex-topbar-ui` | 基于 Native Shell（`nsh`）的跨端共享 UI 视图模块（Bot、Repo Hub、配置中心、设置、用量统计与顶栏）。 |
+| `crates/vibex-brands` / `crates/vibex-locale` | 共享品牌资源、Agent 目录元数据与多语言文案。 |
 | `crates/vibex-mobile-ui` / `crates/vibex-mobile-pairing` | 基于 Native Shell（`nsh`）的移动端共享界面层（不依赖 GPUI）与平台无关配对、凭据存储。 |
 | `crates/vibex-terminal-ui` / `crates/vibex-tui` | PTY 与终端仿真，以及 TUI 的界面状态机（不含 seat 解析）。 |
 | `apps/desktop` | 原生桌面工作台（GPUI）；内嵌运行时。 |

@@ -47,14 +47,20 @@ The key point is that **one `DesktopRuntime` core has two frontends**: `apps/des
 | `crates/agent-acp` | ACP adapters, catalogs, and runtime probing. |
 | `crates/agent-claude` / `crates/agent-codex` | Dedicated adaptation for the two built-in Agents. |
 | `crates/fs` / `crates/git` / `crates/terminal` / `crates/content` | File, Git, PTY, and content preview services. |
-| `crates/browser` / `crates/computer` | Embedded browser and computer use: the runtime owns processes, permissions, audit, and the tool surface. |
+| `crates/browser` / `crates/computer` / `crates/phone` | Embedded browser, computer use, and Android virtual-screen phone control: the runtime owns processes, device leases, permissions, audit, and the tool surface. |
+| `crates/bot` | Vibex Bot orchestrator, parallel direct topics, routines, Bot Rooms, and cross-instance peer federation. |
+| `crates/forge` | Repo Hub and Repo Steward: GitHub / GitLab / Forgejo sync, AI PR reviews, CI triage, and inbound webhook ingestion. |
+| `crates/speech` / `crates/realtime` | Local offline speech transcription runtime and the Bot SayGo bidirectional realtime voice engine. |
+| `crates/workspace-snapshot` | Safe workspace snapshots, secret scanning, chunked bundling, and restoration shared by Compute Workers and Project Port. |
 | `crates/im-channel` | IM channel bridges (Telegram, etc.): connects external chat messages, approvals, and streamed replies to the same authoritative runtime. |
 | `crates/operator` | External control (Operator Access) HTTP / SSE / Streamable HTTP MCP server, token authentication, policy engine, and stdio bridge. |
-| `crates/model-gateway` / `crates/model-catalog` | Local model gateway, routing policy, protocol translation, and model catalog. |
-| `crates/remote` / `crates/relay` | The Remote v2 gateway and Relay contracts (including E2EE frame compression and traffic quota types). |
+| `crates/model-gateway` / `crates/model-catalog` | Local model gateway, routing policy, protocol translation, and bundled model catalog. |
+| `crates/remote` / `crates/relay` | The Remote v2 gateway and Relay contracts (including E2EE compression, binary framing, event replay, 5-lane flow control, and traffic quota types). |
 | `crates/config-switch` | Configuration import and export, native config rewriting, and secret storage. |
 | `crates/backup` / `crates/diagnostics` | Backup and restore, plus redacted diagnostics. |
 | `crates/app-update` | Signed automatic updates. |
+| `crates/vibex-nsh-ui` / `crates/vibex-bot-ui` / `crates/vibex-forge-ui` / `crates/vibex-management-ui` / `crates/vibex-settings-ui` / `crates/vibex-usage-ui` / `crates/vibex-topbar-ui` | Native Shell (`nsh`)-based shared cross-platform UI modules covering Bot, Repo Hub, Config Center, Settings, Usage, and the top bar. |
+| `crates/vibex-brands` / `crates/vibex-locale` | Shared brand assets, Agent catalog metadata, and localization resources. |
 | `crates/vibex-mobile-ui` / `crates/vibex-mobile-pairing` | Native Shell (`nsh`)-based shared mobile UI layer (no GPUI dependency) plus platform-independent pairing and credential storage. |
 | `crates/vibex-terminal-ui` / `crates/vibex-tui` | PTY and terminal emulation, plus the TUI's interface state machine (no seat resolution). |
 | `apps/desktop` | The native desktop workbench (GPUI); embeds the runtime. |

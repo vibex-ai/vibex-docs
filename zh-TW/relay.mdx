@@ -3,11 +3,11 @@ title: "自託管 Relay"
 description: "部署只轉送端對端加密訊框的中繼服務。"
 ---
 
-Relay 是一個**零知識房間路由器**。當 PC 和配對裝置無法直連時，它們各自與 Relay 建立全雙工 WebSocket（`/ws`），Remote v2 的控制、RPC、事件和二進位訊框在裝置與 PC 之間以端對端加密傳輸（對端還可在握手時協商 `plaintext_deflate_v1` 對加密前的明文信封做 raw-deflate 壓縮，Relay 始終只轉送不透明密文）。
+Relay 是一個**零知識房間路由器**。當 PC 和配對裝置無法直連時，它們各自與 Relay 建立全雙工 WebSocket（`/ws`），Remote v2 的控制、RPC、事件和二進位訊框在裝置與 PC 之間以端對端加密傳輸（對端還可在握手時協商 `plaintext_deflate_v1` 對加密前的明文信封做 raw-deflate 壓縮、協商 `relay_binary_v1` 以原生二進位載荷消除雙重 base64 開銷，並透過 `flow_ack_v1` 於 5 級優先權車道間做流量視窗控制；Relay 始終只轉送不透明密文）。
 
 Relay **不**解密、解壓、授權、儲存或記錄任何業務資料，也不提供行動端 Web UI 或業務 API。
 
-桌面端配對預設使用**內建 Relay**：官方源固定在 `vibex-core` 中，不需要填寫位址，也不會被誤認為可設定端點。只有你想自己掌控中繼、官方中繼達到流量限額，或內建源在你的網路不可達時，才需要部署這裡的自託管 Relay。
+桌面端配對預設使用**內建 Relay**：官方源固定在 `vibex-core` 中（現為 `https://relay.vibex-ai.dev`，原有 `relay.peatboy.com` 配對會自動原地遷移），不需要填寫位址，也不會被誤認為可設定端點。只有你想自己掌控中繼、官方中繼達到流量限額，或內建源在你的網路不可達時，才需要部署這裡的自託管 Relay。
 
 <Note>
   Relay 只負責轉送。想在一台伺服器上真正託管會話和 Agent，請使用[自託管無頭執行環境](/zh-TW/self-hosted-server)。
@@ -124,7 +124,7 @@ VIBEX_RELAY_TRAFFIC_STATE_PATH=/var/lib/vibex-relay/traffic-quota.json
 
 - **雙層日上限與隔離配額**：可同時設定全域每日上限 `VIBEX_RELAY_MAX_DAILY_TRAFFIC_BYTES`（防止單日刷爆月度配額），以及按單 IP（`VIBEX_RELAY_MAX_TRAFFIC_BYTES_PER_IP_PER_DAY`）和按單房間（`VIBEX_RELAY_MAX_TRAFFIC_BYTES_PER_ROOM_PER_DAY`）的每日流量上限。
 - **持續速率 + 突發權杖桶**：透過 `VIBEX_RELAY_SUSTAINED_BYTES_PER_SEC_PER_ROOM` / `VIBEX_RELAY_BURST_BYTES_PER_ROOM` 與 `VIBEX_RELAY_SUSTAINED_BYTES_PER_SEC_PER_IP` / `VIBEX_RELAY_BURST_BYTES_PER_IP` 限制單一房間或單一 IP 的持續中繼頻寬，同時放行合理的短時突發傳輸。
-- **遞進式 IP 懲罰（Penalty Box）**：當某個 IP 在 `VIBEX_RELAY_IP_PENALTY_WINDOW_MS`（預設 `300000` ms）內觸發的限流或違規次數達到 `VIBEX_RELAY_IP_PENALTY_THRESHOLD` 時，會以 `VIBEX_RELAY_IP_BAN_BASE_MS`（預設 `600000` ms）起步並指數退避封鎖，最高至 `VIBEX_RELAY_IP_BAN_MAX_MS`（預設 `86400000` ms）。
+- **遞進式 IP 懲罰（Penalty Box）**：當某個 IP 在 `VIBEX_RELAY_IP_PENALTY_WINDOW_MS`（預設 `300000` ms）內觸發的限流或違規次數達到 `VIBEX_RELAY_IP_PENALTY_THRESHOLD` 時，會以 `VIBEX_RELAY_IP_BAN_BASE_MS`（預設 `600000` ms）起步並指數退避封鎖，最高至 `VIBEX_RELAY_IP_BAN_MAX_MS`（預設 `86400000` ms）。同一條 WebSocket 連線的違規依最多每秒計一次去重，且單一房間的日配額耗盡（`VIBEX_RELAY_MAX_TRAFFIC_BYTES_PER_ROOM_PER_DAY`）絕不會作為單 IP 違規誤傷整網封鎖。
 - **手機即時畫面預覽開關與流控**：預設允許經 Relay 推送 Android 手機控制即時畫面（`VIBEX_RELAY_ALLOW_PHONE_LIVE_PREVIEW=true`），並配合端對端流控防止佇列飢餓；如需節省中繼頻寬，可將其設為 `false`（桌面端會在 **設定 → 手機控制** 中提示並自動限制為僅直連可用，單步截圖與操作不受影響）。
 - **連線活性與重連接管**：`VIBEX_RELAY_ROOM_TTL_MS` 按最近活躍心跳計算空閒逾時，保持心跳的 PC 房間可穩定跨夜存活；Relay 會向宣告 `ws_ping_v1` 能力的用戶端傳送服務端 WebSocket Ping 探測，及時驅逐靜默半開或離線連線；同一對端斷網後迅速重連時支援無縫接管舊槽位，減少網路切換後的重連抖動。
 

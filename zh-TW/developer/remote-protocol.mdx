@@ -14,7 +14,7 @@ Vibex 有兩條形式不同的配對路徑，不要混用：
 | 路徑 | 連結形式 | 有效期 | 由誰生成 |
 | --- | --- | --- | --- |
 | 桌面端 SAS offer | `vibex://open/<transport>#/pair/<base64url-offer>` | 60–120 秒 | 桌面端（配對行動端或另一臺桌面端） |
-| 無頭執行階段配對碼 | `vibex://pair#/code/<base64url-payload>` | 預設 5 分鐘，最長 30 分鐘 | `vibex-server`（支援 `--compute-worker` 簽發 `ComputeWorker` 角色） |
+| 無頭執行階段配對碼 | `vibex://pair#/code/<base64url-payload>` | 預設 5 分鐘，最長 30 分鐘 | `vibex-server`（支援 `--compute-worker` 簽發 `ComputeWorker` 角色，以及 `--peer-instance` 簽發對等執行個體聯邦配對碼） |
 
 `<transport>` 取值 `direct`、`tailnet` 或 `self_hosted_relay`。
 
@@ -77,6 +77,8 @@ Vibex 有兩條形式不同的配對路徑，不要混用：
 所有業務操作都經過裝置認證、權限和工作區授權。變更使用有界冪等鍵；檔案操作額外使用內容修訂 / CAS。
 
 - **版本化目錄增量同步（`ListSessionsSince`）**：會話目錄維護單調版本並隨側欄事件下發增量載荷，行動端與多執行個體桌面端按游標拉取增量變更，避免斷線重連後重複拉取完整會話列表；游標過期或出現缺口時自動回退到全量同步。
+- **斷線事件重放（`event_replay_v1`）與事件批次處理（`event_batch_v1`）**：重連時攜帶重放游標即可按增量補發未送達事件，單次最多涵蓋 16 條時間線並受 256 KiB / 128 條事件預算約束，超出視窗時回傳 `replay_out_of_range` / `agent_timeline_catch_up_truncated` 引導重新整理；高頻事件經 `event_batch_v1` 合併打包。
+- **連線協商、直連壓縮與分塊回應（`connection_auth_v1`、`frame_deflate_v1`、`chunked_response_v1`）**：直連模式協商 `frame_deflate_v1` 後對大於等於 `1 KiB` 的非敏感 JSON 訊框附加 `0x01` 前綴做 raw-deflate 壓縮（含憑證等敏感訊框明確標記不可壓縮）；超大 RPC 回應經 `chunked_response_v1` 按 `512 KiB` 分塊傳輸；`project_port.v1` 承載跨執行個體工作區快照與專案遷移串流下載。
 - **即刻入佇型回合 RPC 與併發背壓**：`SendMessage` 等回合傳送操作在權威端接納後即刻回傳回執（不阻塞等待整輪 Agent 生成結束），後續進度經事件流下發；每條連線使用有界併發槽位限制進行中 RPC 數量，並在收到中繼封鎖回應時執行指數退避。
 - **單連線單次鑑權與彙總唯讀稽核**：已認證 WebSocket 連線在握手階段完成裝置認證並在連線生命週期內複用授權上下文，同時將高頻唯讀查詢稽核按時間視窗彙總寫入，降低高併發下的 SQLite 寫鎖競爭。
 - 時間線分頁受單頁位元組預算約束（`REMOTE_TIMELINE_PAGE_MAX_BYTES = 256 KiB`），按回合對齊後的截斷上限同樣硬性低於 Relay 訊框上限，防止超長工具回合觸發 `relay_queue_limit`。
@@ -92,7 +94,7 @@ Vibex 有兩條形式不同的配對路徑，不要混用：
 
 - **能力宣告**：支援虛擬副屏的 Android 客戶端在 `hello` 中宣告 `android_vscreen.v1`；支援即時畫面推流時宣告 `android_vscreen.stream.v1`；支援稀疏無障礙樹本地 OCR 融合時宣告 `android_vscreen.ocr.v1`（OCR 辨識節點帶有 `source: "ocr"`）。
 - **手機虛擬副屏反向 RPC**：涵蓋 `device.phone.status`、`list_apps`、`launch_app`、`observe`、`act`、`handoff`、`app_policy_list|set|reset`、`session_end`、`ocr_status` 與 `stream_start|stop`。錯誤統一回傳 `{code, message, retryable}`；當裝置最後一條活動通訊端斷開時，未完成請求立即失敗並派發 `phone.device_disconnected`。
-- **Compute Worker 反向 RPC**：以 `ComputeWorker` 角色配對的 `vibex-server worker` 節點複用同一反向 RPC 通道處理遠端任務派發與狀態查詢（如 `device.exec.status`）。
+- **Compute Worker 反向 RPC（`compute_exec.jobs.v1`）**：以 `ComputeWorker` 角色配對的 `vibex-server worker` 節點複用同一反向 RPC 通道處理遠端作業派發、狀態輪詢與取消（`device.exec.status`、配合工作區快照同步與安全掃描，供 `vibex_remote_exec` / `vibex_remote_job` / `vibex_remote_job_cancel` 呼叫，詳見[算力節點與專案遷移](/zh-TW/compute-and-port)）。
 - **靜態幀與即時串流隔離**：單步 `observe` 產生的 `phone_screen_frame` 二進位訊框必須繫結經過認證的 `device_id` 與 `request_id`（防止跨裝置偽造）；即時預覽幀攜帶 `phone-stream-*` 前綴的 `stream_id` 且**不帶** `request_id`，兩者皆無的幀會被直接拒絕。即時串流預設 `5 fps / 480 px / quality 55`（高清檔 `8 fps / 720 px / quality 70`），僅在桌面預覽窗開啟時啟流、跳過無變化像素幀，並在每一跳採用 latest-value 丟舊保新與端對端流控。
 
 ## 權限模型
@@ -128,10 +130,11 @@ Relay 上的端點是 `/health`、`/api/info`、`/ws`、`/api/rooms/{room_id}/pa
 
 實作與相容邊界：
 
-- **E2EE 訊框壓縮（`plaintext_deflate_v1`）**：對端在 Relay 握手能力清單裡宣告 `plaintext_deflate_v1` 後，大於等於 `512` 位元組的明文信封會在加密前做 raw-deflate 壓縮並附加 `0x01` 魔數位元組（解壓上限 `16 MiB` 以防 zip bomb），時間線與清單負載可縮減 5–8 倍；對舊版 Relay 與不支援該能力的舊對端完全向後相容。
+- **官方中繼位址與 E2EE 壓縮／二進位分訊框（`plaintext_deflate_v1`、`relay_binary_v1`）**：內建官方 Relay 端點為 `https://relay.vibex-ai.dev`（自動遷移舊版 `https://relay.peatboy.com` 設定）。對端在握手能力清單宣告 `plaintext_deflate_v1` 後，大於等於 `512` 位元組的明文信封會在加密前做 raw-deflate 壓縮並附加 `0x01` 魔數位元組（解壓上限 `16 MiB` 以防 zip bomb），時間線與清單負載可縮減 5–8 倍；協商 `relay_binary_v1` 後改用 `0x02` 原始二進位密文訊框消除雙重 base64 膨脹，同時對舊版 Relay 與舊對端完全向後相容。
+- **五優先順序通道與背壓流控（`flow_ack_v1`）**：Relay 支援 `flow_ack_v1` 跨 5 條優先順序通道執行流控排程，確保快照傳輸、大檔案讀寫或預覽串流不會餓死互動式對話與控制指令。
 - **配對轉錄繫結**：經 Relay 認領配對時，轉錄雜湊與臨時證明必須繫結 `Ready` 訊框攜帶的權限上下文，確保已認識的裝置重新配對時通過轉錄校驗。
 - **會話事件泵生命週期**：桌面端替換或斷開某臺裝置的 Relay 會話時，必須顯式中止該會話的 `GatewayEventTasks` 事件泵，避免殘留任務持續封裝事件造成假流量與心跳逾時。
-- **流量配額與反濫用准入**：Relay 支援可選的全域累計流量配額（`daily` / `weekly` / `monthly` / `total`，按月週期可透過 `VIBEX_RELAY_TRAFFIC_RESET_DAY` 自訂結算日並經 `limits.trafficResetDay` 暴露）、按日上限、單 IP 與單房間按日上限、持續速率與突發權杖桶，以及觸發上限後的遞增式 IP 懲罰名單；全域配額超限時向活動連線傳送 `relay_traffic_limit_exceeded` 並中斷連線，新請求回傳 HTTP 503，但 `/health` 與 `/api/info` 仍回傳 `200 OK` 並報告 `trafficQuota.exceeded: true`。客戶端據此區分官方中繼（`official_relay_traffic_limit_exceeded`）與自建中繼（`relay_traffic_limit_exceeded`）。
+- **流量配額與反濫用准入**：Relay 支援可選的全域累計流量配額（`daily` / `weekly` / `monthly` / `total`，按月週期可透過 `VIBEX_RELAY_TRAFFIC_RESET_DAY` 自訂結算日並經 `limits.trafficResetDay` 暴露）、按日上限、單 IP 與單房間按日上限、持續速率與突發權杖桶，以及觸發上限後的遞增式 IP 懲罰名單（單連線違規按每秒最多 1 次去重計入懲罰，觸發單房間每日上限不會連帶封鎖 IP）；全域配額超限時向活動連線傳送 `relay_traffic_limit_exceeded` 並中斷連線，新請求回傳 HTTP 503，但 `/health` 與 `/api/info` 仍回傳 `200 OK` 並報告 `trafficQuota.exceeded: true`。客戶端據此區分官方中繼（`official_relay_traffic_limit_exceeded`）與自建中繼（`relay_traffic_limit_exceeded`）。
 - **手機即時預覽策略與房間空閒逾時**：Relay 透過 `VIBEX_RELAY_ALLOW_PHONE_LIVE_PREVIEW`（預設 `true`，在 `/api/info` 中暴露為 `features.phoneLivePreview`）控制是否允許經該 Relay 推送手機即時預覽串流；`VIBEX_RELAY_ROOM_TTL_MS` 按最近活躍心跳計算空閒逾時，保持心跳的 PC 房間可跨夜存活；Relay RPC 非同步派發，避免慢操作阻塞轉發迴圈。
 - **重連韌性與活性探測**：客戶端每次重連產生全新的暫時 `RelayPeerId`；Relay 支援同對端槽位接管與半開閒置／離線連線驅逐，並僅向握手時宣告 `ws_ping_v1` 能力的現代客戶端傳送伺服器端 WebSocket Ping 探測（保持舊客戶端向後相容），行動端回到前景或重試時可立即喚醒重連迴圈。
 

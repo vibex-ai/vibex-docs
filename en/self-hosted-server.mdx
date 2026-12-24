@@ -44,17 +44,22 @@ docker exec vibex-server vibex-server pairing-code --json
 ## Commands
 
 ```text
-Usage: vibex-server [serve|status|stop|home|pairing-code|revoke|worker|im|operator|config-check|tui]
+Usage: vibex-server [serve|status|stop|home|pairing-code|revoke|config-check|tui|worker|peer|im|operator]
 
   --agent-delegation-mcp                Agent delegation MCP stdio sidecar
   --browser-mcp                         embedded browser MCP stdio sidecar
   --computer-helper                     computer-use engine helper (spawned by the runtime)
   --computer-mcp                        computer-use MCP stdio sidecar
   computer <command>                    drive the desktop of a running runtime
-  serve [--no-pairing]                  run the authoritative headless runtime
-  pairing-code [--permission full-control] [--compute-worker] [--ttl-ms N] [--json]
-                                        mint a one-time code plus its pairing link;
-                                        --compute-worker mints a worker pairing code
+  serve [--no-pairing] [--webhook-bind ADDR]
+                                        run the authoritative headless runtime (optionally with an
+                                        isolated inbound Forge webhook listener)
+  pairing-code [--permission full-control] [--ttl-ms N] [--json]
+                                        mint a one-time code plus its pairing link
+  pairing-code --compute-worker [--ttl-ms N] [--json]
+                                        mint a code that pairs a compute worker only
+  pairing-code --peer-instance [--permission full-control] [--ttl-ms N] [--json]
+                                        mint a code that pairs a peer Vibex runtime
   status [--json]                       report runtime state and loopback health
   stop                                  stop the runtime owned by this home
   home inspect [--json]                 inspect the current VIBEX_HOME owner and gateway state
@@ -64,9 +69,15 @@ Usage: vibex-server [serve|status|stop|home|pairing-code|revoke|worker|im|operat
   revoke DEVICE_ID [--reason TEXT]      revoke a paired device
   worker pair (--link LINK | --runtime URL --code CODE) [--name NAME] [--home DIR]
                                         pair this machine as a Compute Worker for a remote runtime
-  worker run [--home DIR]               run the Compute Worker daemon and execute dispatched jobs
+  worker run [--home DIR]               run the Compute Worker daemon and execute jobs (Linux/macOS)
   worker status [--json]                inspect Compute Worker queue and connection state
   worker runtimes [--home DIR] [--json] list paired target runtimes
+  peer add <pairing-link> [--id ID] [--name NAME] [--trust same_owner|restricted_peer] [--json]
+                                        pair with a remote Vibex runtime as a federated PeerInstance
+  peer list [--json]                    list registered peer Vibex instances
+  peer remove <instance_id> [--json]    remove a peer instance and its stored credentials
+  peer pair [--permission full-control] [--ttl-ms N] [--json]
+                                        mint a peer-instance pairing code and link
   im list|pair|revoke|bindings|unbind|test|enable|disable
                                         administer IM channels: list, pair, revoke
                                         an identity, read bindings, test, enable
@@ -144,7 +155,12 @@ vibex-server worker runtimes --json
 vibex-server worker status --json
 ```
 
-By default, the worker stores its identity and state in `VIBEX_WORKER_HOME` (falling back to `<VIBEX_HOME>/compute-worker`, or overridden via `--home DIR`), isolated from regular client credentials.
+By default, the worker stores its identity and state in `VIBEX_WORKER_HOME` (falling back to `<VIBEX_HOME>/compute-worker`, or overridden via `--home DIR`), isolated from regular client credentials. See [Compute workers and project port](/en/compute-and-port) for job tools, approval switches, and wipe receipts.
+
+## Peer instance federation (`peer`) and inbound webhooks
+
+- **Cross-instance Bot federation (`vibex-server peer`)**: Mint a peer pairing link with `vibex-server peer pair` and register it on another runtime with `vibex-server peer add <link> --trust same_owner` so [Vibex Bot](/en/vibex-bot#multi-bot-rooms-and-cross-instance-federation) can orchestrate remote workers and run federated multi-Bot rooms.
+- **Inbound Forge webhook listener**: When using [Repo Steward](/en/repo-hub#repo-steward), pass `--webhook-bind 127.0.0.1:8788` (or set `VIBEX_WEBHOOK_BIND` along with `VIBEX_GITHUB_WEBHOOK_SECRET`, `VIBEX_GITLAB_WEBHOOK_TOKEN`, or `VIBEX_FORGEJO_WEBHOOK_SECRET`) to start a dedicated inbound HTTP listener isolated from the Remote v2 device gateway (`POST /webhooks/github|gitlab|forgejo`, `GET /webhooks/health`, 2 MiB body cap).
 
 ## Deployment shapes
 

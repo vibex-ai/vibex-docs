@@ -62,7 +62,7 @@ HTTP JSON API、Streamable HTTP MCP 与 MCP stdio 共用同一套 **168 个工�
 
 | 领域 | 覆盖能力与代表工具 |
 | --- | --- |
-| **会话、队列与定时消息** | 会话列表/读取/时间线/附件读取（`vibex_fetch_timeline`、`vibex_read_timeline_attachment`）、创建/分叉/重命名/归档/删除、发消息（支持显式 `queue` / `steer` 投递模式与回执，以及 `waitMs` 等待）、发送前消息队列观测与控制（`vibex_list_message_queue`、`vibex_manage_message_queue`）、定时消息管理（`vibex_list_scheduled_messages`、`vibex_create_scheduled_message`、`vibex_manage_scheduled_message`）与侧栏文件夹/置顶组织。 |
+| **会话、队列与定时消息** | 会话列表/读取/时间线/附件读取（`vibex_fetch_timeline`、`vibex_read_timeline_attachment`）、创建/分叉/重命名/归档/删除、发消息（支持显式 `queue` / `steer` / `steer_or_interrupt` / `interrupt_and_send` 投递模式与回执，以及 `waitMs` 等待）、发送前消息队列观测与控制（`vibex_list_message_queue`、`vibex_manage_message_queue`）、定时消息管理（`vibex_list_scheduled_messages`、`vibex_create_scheduled_message`、`vibex_manage_scheduled_message`）与侧栏文件夹/置顶组织。 |
 | **运行时、事件与用量** | 列出与切换会话运行时（`vibex_list_runtime_options`、`vibex_set_runtime`）、游标事件轮询（`vibex_poll_events`）与用量查询（`vibex_get_usage`）。 |
 | **委派、团队、目标与审批** | 子 Agent 委派、团队快照与会话树、任务与目标控制、待处理审批列表（`vibex_list_pending_approvals`）、权限与询问表单决策（`vibex_resolve_permission`、`vibex_resolve_elicitation`）。 |
 | **工作区、文件与 Git** | 工作区列表、文件读写/搜索/建目录/改名/删除，以及完整 Git 读写（`status` / `diff` / `log` / `commit_detail` / `blame` / `list_branches` / `stage` / `unstage` / `discard` / `commit` / `branch_create` / `branch_checkout` / `remote_action` / `merge` / `rebase` / `stash`）。 |

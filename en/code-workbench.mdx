@@ -22,7 +22,8 @@ Search never modifies files on its own. Large files, undecodable content, and pa
 - Edit text directly in the editor.
 - Use **Save file** to save the current file (`cmd-s`).
 - Autosave is on by default: an edited file is written back after a typing pause (1000 ms by default) and when the editor or window loses focus. In **Settings → Workbench** you can switch to **Manual** (the `cmd-s` shortcut is the only way to save) or **On focus change**, and adjust the idle delay.
-- The toolbar toggles **soft wrap** and **whitespace** display.
+- The toolbar toggles **soft wrap**, **whitespace**, **Git Blame**, and diagnostics; the editor also provides a right-click context menu, clipboard image paste in Markdown, and split-preview scroll sync.
+- The right activity bar also offers **Side Chat** and docked **Computer use / Phone control** preview tabs so you can ask quick side questions or monitor device views without leaving your editing context.
 - The status bar shows `Ln N, Col N`, the total line count, language, encoding (`UTF-8` / `UTF-8 BOM` / `Binary`), line endings (`LF` / `CRLF` / `Mixed EOL`), and file size.
 - The title bar shows **Modified** (unsaved changes), **Saving**, or **Saved**.
 - An open file follows changes made on disk by another process. If you have unsaved edits, Vibex keeps your buffer and reports the conflict instead of silently overwriting it.
@@ -56,7 +57,7 @@ After the authoritative runtime restarts, Vibex restores unsaved buffers. They a
 
 | Type | Extensions | What you can do |
 | --- | --- | --- |
-| Markdown | `md` `mdx` `markdown` | Rendered view with code blocks, tables, task lists, footnotes, math, and diagrams (Mermaid / PlantUML). |
+| Markdown | `md` `mdx` `markdown` | Rich rendered view with code blocks, tables, task checkboxes, frontmatter, GitHub Alerts, footnotes, LaTeX math, diagrams (Mermaid / PlantUML), and local HTML images, with split edit/preview scroll sync. |
 | Images | `png` `jpg` `jpeg` `gif` `webp` `svg` `bmp` | Preview the image. |
 | PDF | `pdf` | Native PDF preview with **Fit width**, 50%–200% zoom, and page jumping. |
 | Office | `docx` `xlsx` `ods` `pptx` | Read-only content preview. |
@@ -87,7 +88,7 @@ PDF previews are read-only too, with no search, annotations, or forms.
 | `.ipynb` | Opens as JSON text, not as a notebook. |
 
 <Info>
-  Syntax highlighting covers Rust, TypeScript/TSX, JavaScript, JSON, Markdown, TOML, YAML, Python, Go, Java, CSS, HTML, and Shell. Other languages display as plain text.
+  Syntax highlighting covers 35 `tree-sitter` grammars: Astro, Bash/Shell, C, C++, C#, CMake, CSS, Diff, EJS, Elixir, ERB, Go, GraphQL, HTML, Java, JavaScript, JSDoc, Kotlin, Lua, Make, Markdown, PHP, Proto, Python, Ruby, Rust, Scala, SQL, Svelte, Swift, TOML, TSX, TypeScript, YAML, and Zig (plus JSON). Other formats display as plain text.
 </Info>
 
 ## Image editing

@@ -7,7 +7,7 @@ You can view, change, and reset Vibex shortcuts in **Settings → Shortcuts**. C
 
 ## Rebindable shortcuts
 
-These 31 actions can be rebound in **Settings → Shortcuts**:
+These 33 actions can be rebound in **Settings → Shortcuts**:
 
 | Action | Default key | Group |
 | --- | --- | --- |
@@ -42,6 +42,8 @@ These 31 actions can be rebound in **Settings → Shortcuts**:
 | Send selection to chat | `cmd-l` | Editor |
 | Undo image edit | `cmd-z` / `ctrl-z` | Image editor |
 | Redo image edit | `cmd-shift-z` / `ctrl-shift-z` | Image editor |
+| Toggle Bot SayGo | `cmd-shift-l` | Bot SayGo |
+| Toggle Bot SayGo mute | `cmd-shift-m` | Bot SayGo |
 
 <Note>
   The table uses a `cmd-` prefix, which is the Command key on macOS and the Ctrl key on Windows / Linux. Closing a session pane and image-editor undo / redo are defined per platform.
@@ -55,7 +57,8 @@ These shortcuts are fixed behavior:
 
 | Action | Keys | Scope |
 | --- | --- | --- |
-| Accept / dismiss predicted next input | `tab` / `backspace` | Session composer (when the composer is empty and a prediction is shown) |
+| Accept / dismiss predicted next input | `tab` / `escape` | Session composer (when the composer is empty and a prediction is shown) |
+| Switch workbench instance view | `cmd-1` – `cmd-9` | Sidebar / multi-instance workbench (`cmd-1` Local, `cmd-2`–`cmd-7` remote instances, `cmd-8` Online, `cmd-9` All) |
 | Recall an earlier user message | `up` / `down` | Session composer (Up starts only from an empty composer; typing ends the walk; Down steps back toward the newest and restores your draft past it) |
 | Close the current editor tab | `cmd-w` | Non-terminal tabs |
 | Cycle through tabs | `cmd-tab` / `cmd-shift-tab` | Non-terminal tabs |

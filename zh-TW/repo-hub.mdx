@@ -1,17 +1,13 @@
 ---
-title: "倉庫中心（Beta）"
-description: "於桌面端、行動端、Bot、IM 頻道與外部控制中統一管理 GitHub、GitLab、Forgejo 與 Gitea 的 PR、議題、CI 執行、發佈版本與 Projects V2。"
+title: "倉庫中心"
+description: "於桌面端、行動端、Bot、IM 管道與外部控制中統一管理 GitHub、GitLab、Forgejo 與 Gitea 的 PR、議題、CI、發佈、分支圖、Projects V2 與自動化倉庫大管家（Repo Steward）。"
 ---
 
-**倉庫中心（Repo Hub）** 將遠端程式碼託管平台的協作工作流直接帶進 Vibex。你可以在同一個基於 Native Shell（`nsh`）建置的工作台裡瀏覽與操作 Pull Requests / Merge Requests、議題、CI 執行、發佈版本與 GitHub Projects V2 看板，並與 Agent 工作階段、Git 面板、Bot、IM 頻道和外部控制（Operator MCP）打通。
+**倉庫中心（Repo Hub）** 將遠端程式碼託管平台協作與本機 Git 分支拓撲直接帶進 Vibex。你可以在統一的 Native Shell（`nsh`）工作台裡管理 Pull Requests / Merge Requests、議題、CI 執行、發佈版本、GitHub Projects V2 看板、本機與全部分支提交圖，以及基於 Vibex Bot 的 **Repo Steward（倉庫大管家）** 自動化託管。
 
-<Warning>
-  倉庫中心目前處於 **實驗性 Beta** 階段，預設隱藏入口。請先於桌面端開啟 **設定 → 開發者 → 實驗性功能 → 倉庫中心（Beta）**，桌面端與行動端才會顯示倉庫中心入口。
-</Warning>
+## 前置要求
 
-## 前置需求
-
-倉庫中心直接複用權威執行環境所在主機上已登入的託管平台命令列工具，不要求額外儲存平台金鑰：
+倉庫中心直接複用權威執行階段所在主機上已登入的託管平台命令列工具，**不在 Vibex 內持久儲存原始平台金鑰**：
 
 | 平台 | 所需 CLI | 登入方式 |
 | --- | --- | --- |
@@ -20,49 +16,60 @@ description: "於桌面端、行動端、Bot、IM 頻道與外部控制中統一
 | **Forgejo / Gitea** | `tea` | `tea login add` |
 
 <Note>
-  如需於倉庫中心檢視或更新 **GitHub Projects V2** 看板，請確保 `gh` 權杖包含 `project` 權限（執行一次 `gh auth refresh -s project` 即可；權限缺失時，倉庫中心會在看板頁直接顯示設定指引卡片）。
+  - **分支（Branches）** 分頁僅依賴本機 Git 倉庫，無需登入遠端託管 CLI 即可使用。
+  - 檢視或更新 **GitHub Projects V2** 看板時，請確保 `gh` 權杖包含 `project` 權限（執行一次 `gh auth refresh -s project`；權限缺失時看板頁會直接顯示指引卡片）。
 </Note>
 
 ## 啟用與進入
 
-1. 於桌面端開啟 **設定 → 開發者 → 實驗性功能**，開啟 **倉庫中心（Beta）**。
-2. 於側邊欄點擊 **倉庫中心**，或從右側 Git 面板頂部的緊湊 **倉庫中心卡片** 直接跳轉；可於 **目前專案** 與 **全部專案** 範圍間切換。
-3. 於行動端連線同一執行環境後，同樣提供完整的倉庫中心頁面（含搜尋、工作區切換、評審討論串與詳情操作）。
+倉庫中心已從實驗功能正式轉正，入口預設可用並由 **設定 → 工作區 → 倉庫中心** 管理（可於此控制入口顯隱與預設開啟的分頁）：
 
-## 五個核心分頁
+- **桌面端**：點擊側欄頂部 **倉庫中心**，或從右側 Git 面板頂部的緊湊 **倉庫中心卡片** 直接跳轉。頂列採用響應式版面，提供獨立的跨工作區可搜尋倉庫切換器，並於 **目前專案** 與 **全部專案** 範圍間切換。
+- **行動端**：連線同一執行階段後，行動端側欄頂列直接提供原生 **倉庫中心** 入口，精簡為 4 個核心分頁（**PR**、**Issues**、**Actions**、**自動化**），支援唯讀詳情、Markdown 渲染與可關閉表單／抽屜。
+
+## 七個核心分頁（桌面端）
 
 | 分頁 | 主要能力 |
 | --- | --- |
-| **拉取請求** | 清單搜尋與快捷篩選、建立與編輯 PR/MR、標籤與指派管理、評審時間軸、右側檢查器、評審討論串回覆與解決、帶語法高亮的 PR Diff 檔案樹，以及 **堆疊 PR（Stacked PRs）** 檢視。 |
-| **議題** | 依狀態、標籤與指派搜尋和篩選，建立與編輯 Issue，管理標籤與指派人，以及檢視關聯的拉取請求。 |
-| **CI 執行** | 依狀態篩選工作流執行紀錄，展開檢視 Job 與步驟拆解、拉取失敗日誌，並支援重新執行 CI。 |
-| **發佈版本** | 檢視發佈版本中繼資料、渲染後的 Markdown 發佈說明與附件清單。 |
+| **拉取請求** | 清單搜尋與快捷篩選、建立與編輯 PR/MR、標籤與指派管理、評審時間線、右側檢查器、評審討論串回覆與解決、帶語法醒目提示的 PR Diff 檔案樹，以及 **堆疊 PR（Stacked PRs）** 檢視。 |
+| **議題** | 依狀態、標籤與指派搜尋和篩選，建立與編輯 Issue，管理標籤和指派人，以及檢視關聯的拉取請求。 |
+| **CI 執行** | 依狀態篩選工作流程執行記錄，展開檢視 Job 與步驟拆解、拉取失敗日誌、辨識卡死執行（stuck-CI 指示器）、觸發帶參數輸入的 **Workflow Dispatch**，以及重新執行 CI。 |
+| **發佈版本** | 檢視發佈版本中繼資料、渲染後的 Markdown 發佈說明與附件清單，支援透過 **發佈草稿彈窗（Release draft modal）** 起草新版本。 |
 | **專案看板** | 檢視並操作倉庫關聯的 **GitHub Projects V2** 看板與快捷操作。 |
+| **分支** | 純本機 Git 即可使用的寬畫布分支工作台：展示 **本機分支** 與 **全部分支提交拓撲圖**、引用徽章，並支援建立、重新命名與刪除分支。 |
+| **自動化** | **Repo Steward** 即時控制台：綁定負責該倉庫的 Bot、設定關注範圍與自動化策略、檢視執行中的工作流程、待審批外發操作，以及預算與 Worker 健康狀態。 |
 
 倉庫中心採用 SWR 快取、平行載入與漸進式骨架屏，減少切換專案與條目時的等待。
 
-## 自動化、IM 審批與多端協作
+## 倉庫大管家（Repo Steward）
 
-- **排程預審分診（Pre-review triage）**：支援依計畫於背景執行 PR 預審分診，將需要關注的變更與風險提前整理出來。
-- **IM 外發審批卡片**：配合[IM 頻道](/zh-TW/im-channels)使用時，涉及寫入操作的託管平台請求可透過 IM 外發審批卡片推送至已配對聊天中確認。
-- **與 Git 面板聯動**：右側 Git 面板頂部提供可收合/展開的緊湊倉庫卡片，方便於審查本機 diff 與建立/檢視 PR 之間直接切換。
-- **行動端對等體驗**：行動端支援瀏覽倉庫中心、切換工作區、搜尋篩選、檢視與回覆評審討論串以及執行詳情操作。
+於 **倉庫中心 → 自動化** 中，你可以把一個或多個倉庫綁定給指定的 [Vibex Bot](/zh-TW/vibex-bot)，實現受控的 AI 自動化倉庫協作：
+
+### 核心能力
+
+- **關注範圍（Watch scope）**：除接管整個倉庫事件外，還支援 **貢獻者（Contributor / `AuthoredByMe`）** 範圍，僅圍繞你本人參與或提交的 PR / Issue 協同跟進，適合參與開源專案或大型團隊倉庫。
+- **AI 深度與多模型專家 PR 評審**：Bot 透過專用 Forge 工具（`vibex_forge_get_pr_diff`、`vibex_forge_stage_review_draft` 等）審查變更並結合上下文產生深度評審；支援呼叫多個不同模型平行給出專家視角並綜合成審閱意見。
+- **GitHub Actions CI 抖動分診與卡死巡檢**：自動區分偶發抖動（flake）與真實程式碼回歸、依策略重跑或升級人工處理，並對預設分支與長時間卡死的 CI 執行進行巡檢告警。
+- **入站 Webhook 即時驅動**：無頭執行階段可透過 `vibex-server serve --webhook-bind 127.0.0.1:8788`（或環境變數 `VIBEX_WEBHOOK_BIND`）啟動與 Remote v2 閘道隔離的獨立 Webhook 監聽器，接收 `POST /webhooks/github`、`POST /webhooks/gitlab`、`POST /webhooks/forgejo`（及 `GET /webhooks/health`），並配合 `VIBEX_GITHUB_WEBHOOK_SECRET`、`VIBEX_GITLAB_WEBHOOK_TOKEN`、`VIBEX_FORGEJO_WEBHOOK_SECRET` 驗簽，大幅降低輪詢延遲。
+- **宣告式倉庫策略（`.vibex/steward.yml`）**：可於倉庫根目錄放置 `.vibex/steward.yml`（或 `.vibex/steward.yaml`）疊加團隊級自動化規則（例如將 CI 自動重跑收緊為 `draft_or_ask`）。執行階段始終強制執行硬性安全護欄，且使用者私有的 `watch_scope` 不會被倉庫檔案覆蓋。
+- **IM 外發審批卡片與 TUI 連動**：涉及寫入操作的託管平台建議可透過桌面端、行動端、[IM 頻道](/zh-TW/im-channels) 與 TUI 的 Needs-You 浮層送達，一鍵確認或拒絕。
 
 ## 外部控制（Operator MCP）與安全邊界
 
-外部控制（Operator Access）為倉庫中心暴露了 **17 個 `vibex_forge_*` 工具**（詳見[外部控制](/zh-TW/external-control#統一工具面168-個工具)），依唯讀、受控寫入與高風險操作分層保護：
+外部控制（Operator Access）為倉庫中心暴露了 **17 個 `vibex_forge_*` 工具**（詳見[外部控制](/zh-TW/external-control#統一工具面168-個工具)），Bot 同樣於授權倉庫內使用對應 Forge 工具集，並受以下硬性安全不變量約束：
 
-- **唯讀工具**：`vibex_forge_get_status`、`vibex_forge_list_prs`、`vibex_forge_get_pr`、`vibex_forge_get_pr_diff`、`vibex_forge_list_issues`、`vibex_forge_get_issue`、`vibex_forge_list_ci_runs`、`vibex_forge_get_failed_log`。
+- **唯讀工具**：`vibex_forge_get_status`、`vibex_forge_list_prs`、`vibex_forge_get_pr`、`vibex_forge_get_pr_diff`、`vibex_forge_list_issues`、`vibex_forge_get_issue`、`vibex_forge_list_ci_runs`、`vibex_forge_get_failed_log`（Bot 側另含標籤查詢）。
 - **草稿與受控寫入**：`vibex_forge_stage_review_draft`、`vibex_forge_link_session`、`vibex_forge_post_comment`、`vibex_forge_create_pr`、`vibex_forge_submit_review`、`vibex_forge_create_issue`、`vibex_forge_rerun_ci`。
 - **高風險操作**：`vibex_forge_merge_pr`、`vibex_forge_close_pr`。
 
-內建安全不變量：
+內建安全不變量（無論在 Operator、Bot 還是 `.vibex/steward.yml` 中均不可繞過）：
 
-- **禁止自動核准 PR**：`vibex_forge_submit_review` 拒絕自動提交 Approve 結論（回傳 `operator_forge_auto_approve_forbidden`），僅允許提交評論評審或轉交人工審批。
-- **合併與關閉需人工確認與 SHA 固定**：`vibex_forge_merge_pr` 與 `vibex_forge_close_pr` 必須明確攜帶人工批准標記（`humanApproved: true`）與冪等鍵（`idempotencyKey`），合併時還必須校驗 `expectedHeadSha`，防止評審後有新提交推入時誤合併。
+- **禁止自動核准 PR**：`vibex_forge_submit_review` 拒絕自動提交 Approve 結論（回傳 `operator_forge_auto_approve_forbidden`），只允許提交評論評審或轉交人工審批。
+- **合併與關閉需人工確認與 SHA 固定**：`vibex_forge_merge_pr` 與 `vibex_forge_close_pr` 必須顯式攜帶人工核准標記（`humanApproved: true`）與冪等鍵（`idempotencyKey`），合併時還必須校驗 `expectedHeadSha`，防止在評審後有新提交推入時誤合併。
 
 ## 相關頁面
 
-- [Git 工作流](/zh-TW/git) —— 本機變更審查、提交訊息產生、衝突處理與 Worktree。
+- [Vibex Bot](/zh-TW/vibex-bot) —— 配合 Repo Steward 實現自主助手託管。
+- [Git 工作流](/zh-TW/git) —— 本機變更審查、行內 Diff 評審批註、儲藏與 Worktree。
 - [外部控制](/zh-TW/external-control) —— Operator Access 權杖、策略與 168 個統一工具。
-- [IM 頻道](/zh-TW/im-channels) —— 接收外發審批卡片並於聊天中遠端互動。
+- [環境變數參考](/zh-TW/reference/environment-variables#無頭執行環境-vibex-server) —— 入站 Webhook 監聽與金鑰設定。

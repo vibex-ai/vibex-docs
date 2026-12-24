@@ -1,60 +1,85 @@
 ---
-title: "Vibex Bot (beta)"
-description: "Autonomous assistant workspace across desktop and mobile with procedural 3D avatars, persistent memory, multi-bot group rooms, scheduled routines, and project session custody."
+title: "Vibex Bot"
+description: "Autonomous assistant workspace across desktop and mobile with 3D avatars, SayGo voice/vision desktop co-pilot, Bot Live Stage, parallel direct topics, persistent memory, federated multi-Bot rooms, and project session custody."
 ---
 
-**Vibex Bot** is an autonomous assistant workspace backed by the same authoritative Vibex runtime. Unlike one-off project sessions scoped to a single repository, each Bot has a persistent identity, long-term memory, scheduled routines, and a procedural 3D avatar — able to chat 1-on-1, collaborate in multi-bot group rooms, or take custody of project sessions inside isolated Git worktrees.
-
-<Warning>
-  Vibex Bot is currently an **experimental beta** feature and hidden by default. Enable **Settings → Developer → Experimental features → Vibex Bot (Beta)** on desktop to show the **Projects / Bots** switcher on desktop and mobile.
-</Warning>
+**Vibex Bot** is an autonomous assistant workspace hosted on the same authoritative runtime. Unlike single-task coding sessions bound to one repository, each Bot carries a persistent identity, long-term memory, scheduled routines, a procedural 3D avatar, and live voice/vision desktop assistance (**SayGo**). You can run parallel direct topics, collaborate in multi-Bot or cross-instance federated rooms, let Bots operate Browser/Computer/Phone/Canvas surfaces inside **Bot Live Stage**, or hand off project sessions and repository stewardship in isolated Git worktrees.
 
 ## Enable and open
 
-1. On desktop, open **Settings → Developer → Experimental features** and enable **Vibex Bot (Beta)**.
-2. A **Projects / Bots** mode switcher appears in the sidebar; switch to **Bots** to enter the dedicated IM-first workspace built on Native Shell (`nsh`).
-3. On mobile connected to the same runtime, the drawer and top header automatically expose a **horizontal animated Bot strip** and **Bot detail pages**.
+Vibex Bot has graduated from Developer beta into **Settings → Workspace → Bot**:
 
-The desktop Bot workspace uses a three-column layout: the left roster lists direct Bots and group rooms (with activity and inbox badges), the center pane is the chat stage, and the right contact-sheet inspector shows open approvals/items, managed project sessions, memory, and routines.
+1. Open desktop **Settings → Workspace → Bot** and turn on **Enable Bot** (you can also configure **Show Bot-created worktrees**, **Show Bot unread badge**, **Bot inspector width**, and **Reset Bot sidebar organization** here).
+2. A **Projects / Bots** switcher appears at the top of the sidebar. Reorder the tabs under **Settings → Workspace → Workbench → Projects & Bots tab order** — whichever tab comes first is selected by default.
+3. Switch to **Bots** to open the Native Shell (`nsh`) IM-first workspace: per-instance Bot/Room sidebar with custom groups and pinned favorites on the left, chat stage in the center, and the Inspector plus on-demand **Bot Live Stage** on the right.
+4. On mobile connected to the same runtime, **Full Bot Mode** delivers a desktop-style Bot sidebar, pinned favorites showcase, desktop-synced custom groups, multi-Bot **Bot Rooms**, parallel direct topics, native Markdown rendering, and a collapsible projects dock.
 
-## Adoption studio and 3D avatars
+## Adopt a Bot and 3D Avatar Workshop
 
-When creating a Bot, the **adoption studio** lets you configure its name, role, and look:
+Creating a Bot opens the **Adoption Workshop** to configure its name, preset bio, role, and appearance:
 
-- **Procedural 3D volumetric avatars**: choose from 15 animated presets, custom RGB colors, or theme-adaptive monochrome palettes with 18-act idle choreography and press-and-drag 3D rotation.
-- **Per-Bot runtime settings**: assign each Bot its own Agent, provider profile, and model independently of regular project sessions.
-- **In-chat avatar sculpting**: Bots can call the Bot-only `vibex_bot_update_avatar` tool to update their 3D appearance, rendering an inline 3D avatar card in the timeline.
+- **Procedural 3D avatars**: 15 dynamic presets with preset bios, custom RGB or theme-adaptive monochrome palettes, 18 idle animations, and drag-to-orbit 3D rotation.
+- **Independent runtime profile**: Each Bot selects its own Agent, provider profile, and model without interfering with project sessions; the runtime picker sorts by usage frequency and stays open while adjusting options.
+- **Live avatar updates**: A Bot can adjust its 3D look in conversation via `vibex_bot_update_avatar`, rendering an inline 3D avatar card in the chat timeline.
 
-## Persistent memory and dream distillation
+## Vibex Bot SayGo (voice & desktop co-pilot)
 
-Each Bot maintains its own long-term memory in the right inspector's **Memory & DREAM** panel:
+**Vibex Bot SayGo** detaches a Bot into a frameless floating companion pill so you can talk to your Bot to observe and control your computer:
 
-- View, edit, or prune saved preferences, project notes, and conventions directly in the **memory editor**.
-- **Dream distillation** periodically condenses raw conversation logs into structured long-term memory so context stays compact across days.
+- **Launch and shortcuts**: Start **SayGo** from the Bot surface or use `cmd-shift-l` (**Toggle Bot SayGo**) and `cmd-shift-m` (**Toggle Bot SayGo mute**), rebindable under **Settings → Shortcuts**.
+- **Floating companion pill**: Features takeoff/return flight animations, free dragging with left/right/top edge-snap collapse, animated floating subtitles beneath the pill, live audio waveform, and visual states (Listening, Speaking, Watching, Confirming).
+- **Three collaboration modes**:
+  - **Guide**: Observes the screen, speaks, and draws click-through visual guidance while refusing all desktop input.
+  - **CoOp**: Prefers non-focus-stealing background accessibility execution, politely yields to Watching whenever you move the mouse or type, and pauses for confirmation on risky actions.
+  - **Demonstrate**: Records your semantic desktop actions and keyframes so the Bot can replay them or save the procedure to memory upon confirmation.
+- **Capture scope and safety**: Choose **Active window** (privacy-first default), **Display**, or **Virtual desktop**. Every proposed desktop action passes through `ComputerService` risk policies, credential hard-denies, and Emergency Stop. During real-screen SayGo, optionally suppress automatic computer panels under **Settings → Computer use → Auto-open during Bot SayGo**.
+- **Auto-provisioned offline speech**: On first SayGo launch, if no offline speech model is installed yet, Vibex automatically downloads the recommended local model (`SenseVoice Small` + Silero VAD, configurable in **Settings → Speech**, alongside local Whisper and Provider STT) and waits until installation finishes before recording.
 
-## Multi-bot group rooms and routines
+## Bot Live Stage
 
-- **Multi-bot group rooms**: add multiple specialist Bots to one shared thread with configurable reply modes (such as **All Bots** or `@`-mention only) and Bot-to-Bot handoff chains.
-- **Scheduled routines**: schedule recurring checks, proactive greetings, or **daily digests** that surface actionable items into your inbox.
-- **Instant optimistic inbox actions**: clicking approve/deny, dismiss, accept suggestion, snooze, status updates (`Done` / `Canceled`), or inbox state changes (`Read` / `Unread` / `Cleared`) updates cards and Inspector open items immediately and rolls back cleanly if a close guard or backend call fails. Approving a permission request clears the direct-chat Bot avatar's blocked state immediately.
-- **Home session switching and undo**: switch across a Bot's historical home sessions, undo newly created sessions in one click, and keep per-session drafts isolated.
+Bot Space stays conversation-first with zero IDE chrome (no file tree, Git panel, or editor tabs). When a Bot invokes Browser, Computer Use, Phone Control, or an interactive HTML canvas, the resizable **Bot Live Stage** slides open on the right:
 
-## Project session custody
+- **Four modalities in one stage (desktop)**: Hosts **Embedded Browser**, **Computer Use**, **Android Phone Control**, and interactive **Agent Canvas** (`UiSurfaceMode::Html` / `McpApp`) with full parity for live views, user takeover, approvals, Emergency Stop, and phone handoff.
+- **Mobile support**: Mobile Bot sessions render interactive **Agent Canvas** surfaces inline (Browser/Computer/Phone live stages are desktop-only).
+- **Strict isolation**: Opening any live modality from a Bot never drops you into project `CodeWorkbench`.
 
-When you want a Bot to drive work inside a code repository, it can take custody of a project session:
+## Parallel direct topics
 
-- The Bot automatically provisions an isolated **Git worktree** so ongoing work never dirties your primary checkout.
-- While a Bot holds custody, a **docked takeover strip** appears above that project session's composer so you can inspect progress or reclaim manual control at any time.
-- Managed-session status reads `.git` / linked-worktree `HEAD` directly with zero `git status` subprocesses (`current_branch_fast`) and coalesced background refreshes.
+Instead of one monolithic chat per Bot, you can open multiple independent direct topics under the same Bot:
+
+- **Create and manage**: Start, rename, switch, or archive topics directly under a Bot in the sidebar (a compact topics dropdown appears in the header when the left sidebar is collapsed), and delete archived topics when no longer needed.
+- **Slash workflows**:
+  - `/btw`: Fork a context-preserving side topic from the current conversation without interrupting the main thread.
+  - `/reset`: Perform a lazy context reset with one-click **Undo** before your next send.
+- **Standby pre-warming and auto-titling**: Hidden standby topics pre-warm in the background for instant creation, and topics auto-title in real time as conversation unfolds.
+- **Topic MCP tools**: Main Bot sessions can organize topics via `vibex_bot_topic_list`, `vibex_bot_topic_create`, `vibex_bot_topic_rename`, and `vibex_bot_topic_archive`.
+
+## Persistent memory, Inspector, and routines
+
+- **Persistent memory and DREAM distillation**: Each Bot maintains its own long-term memory with split cards editable in the Inspector; periodic DREAM distillation condenses past conversations into structured memories.
+- **Rebuilt Inspector**: Separates **Follow-ups** and **Pending watches** into distinct cards, supports local-timezone snooze, deep-links Needs-You tray cards to highlight Inspector targets, and offers validated **Open PR** actions for pull-request items.
+- **Scheduled routines**: Configure execution modes, bind routines to specific direct topics, and deliver summaries on demand; Bots can manage routines via `vibex_bot_routine_list`, `vibex_bot_routine_create`, `vibex_bot_routine_update`, and `vibex_bot_routine_delete`.
+- **Instant optimistic actions and atomic CAS**: Approving/denying, dismissing, accepting suggestions, snoozing, changing item status, and toggling inbox states update immediately with lossless rollback on failure; `BotItem` updates enforce atomic `expectedStatus` CAS and expose read tools (`vibex_bot_item_get` / `vibex_bot_item_list`).
+
+## Multi-Bot Rooms and cross-instance federation
+
+- **Bot Rooms**: Bring multiple Bots into one shared thread with configurable reply policies (all Bots or `@bot` mentions), handoff chains, and a room activity board, supported across both desktop and mobile.
+- **Cross-instance federation**: Pair multiple Vibex runtimes with `vibex-server pairing-code --peer-instance` and `vibex-server peer add|list|remove|pair` to orchestrate remote workers, inspect cross-instance ledgers, and collaborate in federated multi-Bot rooms.
+- **Sidebar organization**: Custom sidebar groups, inline pin stars, mirrored short tags, and instance tabs/grouped views are isolated per instance and synced across desktop and mobile.
+
+## Project session custody and Repo Steward
+
+- **Project session custody**: Bots can create isolated **Git worktrees** and drive project sessions on your behalf while displaying a docked custody banner above the composer so you can monitor progress or take back control at any time. Custody collection uses zero-subprocess `.git` / linked-worktree `HEAD` reads (`current_branch_fast`).
+- **Repo Steward**: Bind a Bot to a repository in [Repo Hub](/en/repo-hub#repo-steward) to run AI deep and multi-model expert PR reviews, CI flake triage, and stuck-run patrols via `vibex_forge_*` tools while keeping high-risk writes behind explicit owner approval.
 
 ## Isolation and safety boundaries
 
-- **Workspace and mention isolation**: Bot home projects stay hidden from regular project pickers, and Bot sessions are isolated from project session `@` mentions and cross-session read grants.
-- **Same approval guardrails**: Bots and their managed project sessions follow the authoritative runtime's permission rules; protected actions wait for your approval in the Bot workspace, project session, or paired mobile client.
-- **Works with Repo Hub**: when [Repo Hub (beta)](/en/repo-hub) is also enabled, Bots can inspect PRs, Issues, and CI runs and assist with pre-review triage while high-impact writes remain human-approved.
+- **Workspace and reference isolation**: Each Bot's internal home project stays hidden from regular project pickers; `@` mentions and cross-session reads are isolated between Bot and project sessions.
+- **Unchanged approval boundaries**: Bots, SayGo desktop actions, managed project sessions, and Repo Steward remain bound by authoritative runtime permissions; Bots can never auto-approve or auto-merge PRs without explicit human approval.
 
 ## Related pages
 
-- [Agent sessions](/en/sessions) — Regular project sessions, Intelligent UI, and delegation.
-- [Repo Hub (beta)](/en/repo-hub) — Unified PR, Issue, CI, and Release workbench.
-- [Settings](/en/settings#developer) — Enable or disable experimental features.
+- [Repo Hub](/en/repo-hub) — Repository collaboration and autonomous Repo Steward.
+- [Agent sessions](/en/sessions) — Project sessions, Intelligent UI, and delegation.
+- [Computer use](/en/computer-use) — Desktop driver, isolated virtual desktop, and safety approvals.
+- [Settings](/en/settings#bot) — Bot workspace and Speech input preferences.

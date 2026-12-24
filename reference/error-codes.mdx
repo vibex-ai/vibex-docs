@@ -14,6 +14,7 @@ Vibex 的失败以**结构化错误码**返回，界面会显示为 `错误码: 
 | `remote_pairing_link_invalid` | 连接串格式错误，或其中地址不是允许的局域网地址。 | 使用权威端打印的完整连接串。 |
 | `device_revoked` | 设备已被撤销。 | 重新配对。 |
 | `resync_required` | 检测到序号或游标缺口。 | 等待权威端重新同步。 |
+| `agent_timeline_catch_up_truncated` | 断线追平期间时间线增量超出单次补发预算而被截断。 | 刷新当前会话重新加载完整时间线。 |
 | `server_shutdown` | 权威运行时正在关闭。 | 重启后重连。 |
 | `permission_denied` | 当前设备权限级别不足。 | 用更高权限级别重新配对。 |
 
@@ -47,6 +48,7 @@ Vibex 的失败以**结构化错误码**返回，界面会显示为 `错误码: 
 | 错误码 | 含义 | 处理 |
 | --- | --- | --- |
 | `file_external_revision_changed` | 保存时文件已被外部进程修改。 | 重新加载后再决定如何合并。 |
+| `git_stash_oid_mismatch` | 目标暂存项对应的提交对象已变动（例如 stash 列表序号因外部操作偏移）。 | 刷新 Git 面板的 **暂存** 列表后重新应用、弹出或删除。 |
 | `office_legacy_format_unsupported` | `doc` / `xls` / `ppt` 无法渲染。 | 用系统默认应用打开，或转换为新格式。 |
 
 ## 配置与导入
@@ -154,6 +156,19 @@ Vibex 的失败以**结构化错误码**返回，界面会显示为 `错误码: 
 | `operator_query_token_forbidden` | 尝试通过 URL 查询参数传递令牌（被禁止）。 | 改用 `Authorization: Bearer` 请求头传递令牌。 |
 | `operator_idempotency_payload_conflict` | 复用了已有的 `idempotency_key` 但请求参数不一致。 | 重试同一操作时保持参数一致，或为新操作生成新的幂等键。 |
 | `operator_tool_unknown` | 调用了不存在的工具名。 | 通过 `tools/list` 或 `vibex-server operator` 检查可用工具列表。 |
+
+## 工作区快照、项目迁移与 Webhook
+
+| 错误码 | 含义 | 处理 |
+| --- | --- | --- |
+| `snapshot_schema_unsupported` | 快照或清单格式版本不被当前运行时支持。 | 将两端升级到兼容版本后重新导出。 |
+| `snapshot_path_invalid` / `snapshot_path_case_collision` / `snapshot_path_unrepresentable` / `snapshot_symlink_unsupported` | 快照条目路径非法、在大小写不敏感文件系统上冲突、在目标平台无法表示，或包含越界/不支持的符号链接。 | 清理异常路径或排除对应文件后重试迁移或算力作业。 |
+| `snapshot_chunk_corrupt` / `snapshot_part_corrupt` | 传输分块或包体哈希校验失败。 | 触发自动续传或重新发起迁移。 |
+| `snapshot_transfer_scope_denied` / `snapshot_transfer_expired` | 当前账号无权访问该传输，或分块下载令牌已过期。 | 确认来源实例在线并重新发起迁移任务。 |
+| `snapshot_limit_exceeded` / `snapshot_disk_insufficient` | 快照体积超过安全上限，或目标磁盘可用空间不足。 | 缩小工作区或忽略大型构建目录，并清理目标磁盘空间。 |
+| `snapshot_git_prerequisite_missing` | 目标主机缺少执行 Git 还原所需的 `git` 工具或前置条件。 | 在目标主机安装 Git 并确认其在 `PATH` 中。 |
+| `project_port_import_busy` / `project_port_restore_failed` | 目标路径已有正在进行的项目迁移任务，或本地还原步骤失败。 | 等待当前迁移结束，检查目录权限与磁盘空间后重试。 |
+| `webhook_bind_addr_invalid` | `--webhook-bind` 或 `VIBEX_WEBHOOK_BIND` 的监听地址格式无效。 | 使用合法的 `host:port` 地址（例如 `127.0.0.1:8788`）。 |
 
 ## 状态值
 

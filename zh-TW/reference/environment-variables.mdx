@@ -42,6 +42,17 @@ description: "自託管執行階段、Relay 和桌面端的配置項參考。"
 | `VIBEX_COMPUTER_VIRTUAL_DESKTOP` | 設為 `1` 時要求電腦操作 helper 在受支援平台（Linux `Xvfb` / Windows 獨立 Win32 桌面）託管獨立虛擬桌面。 |
 | `VIBEX_COMPUTER_VIRTUAL_DESKTOP_DIR` | 獨立虛擬桌面私有驅動套接字與狀態檔案的存放目錄。 |
 
+## 語音輸入與 Bot SayGo
+
+| 變數 | 說明 |
+| --- | --- |
+| `HF_ENDPOINT` | 可選的 HuggingFace 鏡像基址，用於加速 **設定 → 語音輸入** 中的離線語音辨識模型下載。 |
+| `VIBEX_TRANSCRIBE_RUNTIME_DIR` | 覆蓋本機離線語音轉寫模型與執行環境檔案的存放目錄。 |
+| `VIBEX_SPEECH_WORKER_EXE` | 覆蓋離線語音轉寫 worker 的執行檔路徑。 |
+| `VIBEX_BOT_LIVE_REALTIME_URL` | 覆蓋 Bot SayGo 即時語音對話 WebSocket 端點位址。 |
+| `VIBEX_BOT_LIVE_REALTIME_MODEL` | 覆蓋 Bot SayGo 即時語音對話使用的模型名稱。 |
+| `VIBEX_BOT_LIVE_REALTIME_PROTOCOL` | 覆蓋 Bot SayGo 即時語音連線協定。 |
+
 ## 無頭執行階段 `vibex-server`
 
 ### 路徑與身份
@@ -92,6 +103,15 @@ description: "自託管執行階段、Relay 和桌面端的配置項參考。"
 | `VIBEX_RATE_LIMIT_WINDOW_MS` | 限流視窗長度。 |
 | `VIBEX_MAX_TRACKED_PEERS` | 對端跟蹤表容量上限。 |
 
+### Forge 入站 Webhook
+
+| 變數 | 預設值 | 說明 |
+| --- | --- | --- |
+| `VIBEX_WEBHOOK_BIND` | 未設定（關閉） | 入站 Forge Webhook 監聽器繫結位址（等價於 `--webhook-bind`），用於接收倉庫事件並即時喚醒 Repo Steward。 |
+| `VIBEX_GITHUB_WEBHOOK_SECRET` | 未設定 | GitHub Webhook 簽章驗籤密鑰（HMAC-SHA256）。 |
+| `VIBEX_GITLAB_WEBHOOK_TOKEN` | 未設定 | GitLab Webhook `X-Gitlab-Token` 校驗權杖。 |
+| `VIBEX_FORGEJO_WEBHOOK_SECRET` | 未設定 | Forgejo Webhook 簽章驗籤密鑰。 |
+
 ## 外部控制（Operator Access）
 
 以下變數用於覆寫執行階段內建外部控制監聽器的設定，或作為 `vibex-server operator` CLI 的預設參數（詳見[外部控制（Operator Access）](/zh-TW/external-control)）：
@@ -124,7 +144,7 @@ description: "自託管執行階段、Relay 和桌面端的配置項參考。"
 | `VIBEX_RELAY_MAX_CONNECTIONS_PER_ROOM` | `1` | 每房間 PC 連線數，**固定為 1**。 |
 | `VIBEX_RELAY_MAX_DEVICES_PER_ROOM` | `8` | 每房間裝置數。 |
 | `VIBEX_RELAY_MAX_BODY_BYTES` | `1048576` | HTTP 請求主體上限（1 MiB）。 |
-| `VIBEX_RELAY_MAX_WEBSOCKET_FRAME_BYTES` | `2097152` | Relay WebSocket 訊框上限（2 MiB）；遠端時間線頁限制在 256 KiB，且對端握手可協商 `plaintext_deflate_v1` 對加密前明文做 raw-deflate 壓縮。 |
+| `VIBEX_RELAY_MAX_WEBSOCKET_FRAME_BYTES` | `2097152` | Relay WebSocket 訊框上限（2 MiB）；遠端時間線頁限制在 256 KiB，對端握手支援 `plaintext_deflate_v1` 加密前壓縮與 `relay_binary_v1` 原始二進位密文分訊框（直連隧道另支援 `frame_deflate_v1`）。 |
 | `VIBEX_RELAY_RATE_LIMIT_WINDOW_MS` | `1000` | 房間請求與頻寬限流視窗（毫秒）。 |
 | `VIBEX_RELAY_MAX_REQUESTS_PER_WINDOW_PER_ROOM` | `120` | 每房間每視窗請求數。 |
 | `VIBEX_RELAY_MAX_QUEUE_BYTES_PER_CONNECTION` | `4194304` | 每連線佇列上限（4 MiB）。 |

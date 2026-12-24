@@ -3,7 +3,7 @@ title: "Config Center"
 description: "Manage Agents, shared Providers, MCP servers, Skills, and Prompts in the Config Center."
 ---
 
-**Config Center** is Vibex's configuration entry point, opened from the **Config Center** button in the sidebar or from the system tray. It brings Agent runtimes, model Providers, MCP servers, Skills, and reusable Prompts together and shows status and validation results for each resource.
+**Config Center** is Vibex's configuration entry point, built on a unified full-canvas Native Shell (`nsh`) workbench and accessible from the desktop sidebar, system tray, and the native mobile **Config Center** screen. It brings Agent runtimes, model Providers, MCP servers, Skills, and reusable Prompts together and shows status and validation results for each resource.
 
 ## Sections
 
@@ -67,7 +67,7 @@ Vibex stores credentials through secret references or the operating system's sec
 
 The list is grouped by state: enabled, added but disabled, and not yet added. An Agent's details contain:
 
-- **Agent installation**: install, check for updates, upgrade, roll back to the pinned version, or uninstall the managed runtime.
+- **Agent installation and update policy**: choose runtime preference (**Prefer user CLI** / **Prefer managed** / **Custom command**) across 59 built-in and catalog Agents, install, check for updates, upgrade, set per-Agent automatic update overrides and **Pin current version**, roll back to the pinned version, or uninstall managed runtimes.
 - **Native credentials**: sign in to the Agent's own account, refresh auth methods, verify the account, refresh models, re-authenticate, or sign out.
 - **Model Provider profiles**: this Agent's own addresses, credentials, models, and reasoning depth.
 - **Built-in tools**: per-Agent switches for the terminal, browser, computer use, and other tool panels.
